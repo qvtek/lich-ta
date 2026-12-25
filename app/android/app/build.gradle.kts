@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "top.qvtek.lichta"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications cần 37, cao hơn mặc định của Flutter.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
