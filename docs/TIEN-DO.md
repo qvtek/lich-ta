@@ -30,7 +30,7 @@
 - [x] Chạy bằng một file compose, tự sao lưu mỗi ngày, đã thử khôi phục
 - [x] App: màn hình đồng bộ (chủ dự án đã duyệt mẫu)
 - [x] App: gửi và nhận thay đổi, chạy được khi mất mạng (đã chạy khớp với máy chủ thật trong lúc viết; chưa thử trên điện thoại)
-- [ ] Dựng trên máy chủ của chủ dự án, có HTTPS
+- [x] Dựng trên máy chủ của chủ dự án, có HTTPS (25/12/2026, đã gọi được từ Internet)
 - [ ] Thử thật giữa hai máy
 - [ ] Nút thêm riêng cho Sinh nhật và Giỗ (chủ dự án hỏi, chưa duyệt mẫu)
 
