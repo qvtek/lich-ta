@@ -56,7 +56,7 @@ async function matches(password: string, stored: string): Promise<boolean> {
 /** Tên không có trong máy vẫn phải tính như thật, để khỏi lộ ai có tài khoản. */
 const nobody = hashPassword(randomBytes(16).toString('hex'));
 
-const tokenHash = (token: string) =>
+export const tokenHash = (token: string) =>
   createHash('sha256').update(token).digest();
 
 const cleanName = (name: string) => name.trim().normalize('NFC').toLowerCase();
@@ -149,6 +149,20 @@ export class LoginGuard {
   }
 }
 
+/** Kiểm tra tên và mật khẩu, có chặn dò. */
+export async function checkLogin(
+  db: Db,
+  guard: LoginGuard,
+  name: string,
+  password: string,
+): Promise<User> {
+  guard.begin(name);
+  const user = await verify(db, name, password);
+  if (!user) throw new AccountError('wrong_login');
+  guard.succeeded(name);
+  return user;
+}
+
 export async function login(
   db: Db,
   guard: LoginGuard,
@@ -156,10 +170,7 @@ export async function login(
   password: string,
   device: string,
 ): Promise<{ token: string; user: User }> {
-  guard.begin(name);
-  const user = await verify(db, name, password);
-  if (!user) throw new AccountError('wrong_login');
-  guard.succeeded(name);
+  const user = await checkLogin(db, guard, name, password);
   const token = randomBytes(32).toString('base64url');
   await db.query(
     'INSERT INTO sessions (token_hash, user_id, device) VALUES ($1, $2, $3)',
@@ -185,7 +196,9 @@ export async function logout(db: Db, token: string): Promise<void> {
   ]);
 }
 
-/** Đổi mật khẩu và đăng xuất mọi máy, trừ máy đang giữ [keepToken]. */
+/**
+ * Đổi mật khẩu, đăng xuất mọi máy trừ máy đang giữ [keepToken], và ngắt Claude.
+ */
 export async function setPassword(
   db: Db,
   user: User,
@@ -195,7 +208,9 @@ export async function setPassword(
   checkPassword(password);
   const hash = await hashPassword(password);
   await db.query(
-    `WITH changed AS (UPDATE users SET password_hash = $2 WHERE id = $1)
+    `WITH changed AS (UPDATE users SET password_hash = $2 WHERE id = $1),
+       codes AS (DELETE FROM oauth_codes WHERE user_id = $1),
+       claude AS (DELETE FROM grants WHERE user_id = $1)
      DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $3`,
     [user.id, hash, tokenHash(keepToken ?? '')],
   );
@@ -207,11 +222,7 @@ export async function requirePassword(
   user: User,
   password: string,
 ): Promise<void> {
-  guard.begin(user.username);
-  if (!(await verify(db, user.username, password))) {
-    throw new AccountError('wrong_login');
-  }
-  guard.succeeded(user.username);
+  await checkLogin(db, guard, user.username, password);
 }
 
 /** Xoá tài khoản cùng toàn bộ lịch, lịch sử và các máy đang đăng nhập. */

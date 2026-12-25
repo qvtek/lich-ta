@@ -43,7 +43,7 @@ App lịch miễn phí cho người Việt, ai thích thì xài, thay được G
 ```
 app/       Flutter
 server/    API đồng bộ + MCP (giai đoạn 2 và 3)
-shared/    lunar-test-vectors.json, dùng chung cho test của app và server
+shared/    lunar-test-vectors.json và occurrence-test-vectors.json, dùng chung cho test của app và server
 tools/     lunar_reference.py, bản Python mẫu đã chạy đúng
 .github/workflows/
 ```
@@ -148,7 +148,7 @@ Có `updated_at` và `deleted_at` (xoá mềm) ngay từ đầu để sau này �
 - Đọc tài liệu connector mới nhất của Claude trước khi viết phần OAuth.
 - Các tool:
   - `list_events`, `search_events`, `create_event`, `update_event`, `delete_event`
-  - `list_tasks`, `create_task`, `update_task`, `complete_task`
+  - `list_tasks`, `create_task`, `update_task`, `complete_task`, `delete_task`
   - `find_free_time`
   - `convert_date`: đổi âm dương, để Claude khỏi tự tính
 - Kết quả luôn kèm ngày dương, ngày âm, thứ và múi giờ.

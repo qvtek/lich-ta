@@ -50,6 +50,33 @@ const migrations = [
   );
   CREATE INDEX history_user ON history (user_id, saved_at);
   `,
+  `
+  -- Mỗi lần người dùng cho phép Claude là một dòng. Tách khỏi sessions để chìa
+  -- của Claude không đổi được mật khẩu hay xoá được tài khoản.
+  CREATE TABLE grants (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+    client_id text NOT NULL,
+    access_hash bytea NOT NULL UNIQUE,
+    access_expires_at timestamptz NOT NULL,
+    refresh_hash bytea NOT NULL UNIQUE,
+    -- Chìa làm mới vừa bị thay, và lúc thay.
+    old_refresh_hash bytea UNIQUE,
+    refreshed_at timestamptz NOT NULL DEFAULT now(),
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX grants_user ON grants (user_id);
+
+  CREATE TABLE oauth_codes (
+    code_hash bytea PRIMARY KEY,
+    user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+    client_id text NOT NULL,
+    redirect_uri text NOT NULL,
+    challenge text NOT NULL,
+    expires_at timestamptz NOT NULL
+  );
+  CREATE INDEX oauth_codes_user ON oauth_codes (user_id);
+  `,
 ];
 
 export async function transaction<T>(

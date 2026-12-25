@@ -8,6 +8,7 @@ import { createApp } from '../src/app.ts';
 import { openDb, type Db } from '../src/db.ts';
 
 export const password = 'mat-khau-thu';
+export const host = 'lich.example';
 
 const server =
   process.env.TEST_DATABASE_URL ??
@@ -48,6 +49,15 @@ export function testServer() {
     return { status: response.status, json: (await response.json()) as any };
   }
 
+  /** Gọi thẳng, để xem cả đầu trả lời. Như proxy chuyển vào từ [host]. */
+  const request = (path: string, init: RequestInit = {}) =>
+    Promise.resolve(
+      app.request(path, {
+        ...init,
+        headers: { Host: host, ...(init.headers as Record<string, string>) },
+      }),
+    );
+
   async function login(username: string, device = 'Điện thoại') {
     const { status, json } = await call('/v1/login', {
       username,
@@ -69,7 +79,7 @@ export function testServer() {
   /** Như chạy lại máy chủ trên cùng database. */
   const restart = () => (app = createApp(ctx.db, ctx.guard));
 
-  return { ctx, call, login, person, restart };
+  return { ctx, call, request, login, person, restart };
 }
 
 export const at = (minute: number) =>

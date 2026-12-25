@@ -5,6 +5,8 @@ import { bodyLimit } from 'hono/body-limit';
 
 import * as accounts from './accounts.ts';
 import type { Db } from './db.ts';
+import { mcpRoute } from './mcp.ts';
+import { oauthRoutes } from './oauth.ts';
 import { kinds, pageSize, sync, type Change, type Kind } from './sync.ts';
 
 /** Tăng khi bản app cũ không nói chuyện được với máy chủ nữa. */
@@ -122,6 +124,10 @@ export function createApp(db: Db, guard = new accounts.LoginGuard()) {
     );
     return c.json({ token, username: user.username });
   });
+
+  // Claude vào bằng chìa riêng, không dùng được ở các địa chỉ bên dưới.
+  app.route('/', oauthRoutes(db, guard));
+  app.all('/mcp', mcpRoute(db));
 
   // Từ đây trở xuống đều phải đăng nhập.
   app.use(async (c, next) => {

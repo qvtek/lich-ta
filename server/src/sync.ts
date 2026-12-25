@@ -1,4 +1,4 @@
-import { transaction, type Db } from './db.ts';
+import { transaction, type Db, type Tx } from './db.ts';
 
 export const kinds = [
   'calendar',
@@ -49,6 +49,90 @@ const toChange = (row: Row): Change => ({
 });
 
 /**
+ * Khoá theo người: hai máy của cùng một người gửi cùng lúc thì lần lượt, nên
+ * không máy nào lỡ mất một số thứ tự.
+ */
+export async function lockUser(
+  tx: Tx,
+  userId: string,
+): Promise<{ seq: number; now: Date }> {
+  const { rows } = await tx.query<{ seq: string; now: Date }>(
+    'SELECT seq, clock_timestamp() AS now FROM users WHERE id = $1 FOR UPDATE',
+    [userId],
+  );
+  if (!rows[0]) throw new Error('Tài khoản vừa bị xoá');
+  return { seq: Number(rows[0].seq), now: rows[0].now };
+}
+
+/** Ghi các thay đổi, trả về số thứ tự mới và những bản thua. */
+export async function store(
+  tx: Tx,
+  userId: string,
+  state: { seq: number; now: Date },
+  changes: Change[],
+): Promise<{ seq: number; lost: Change[] }> {
+  let { seq } = state;
+  const { now } = state;
+  const lost: Change[] = [];
+  for (const change of changes) {
+    // Đồng hồ máy chạy nhanh thì không được thắng mãi.
+    const updatedAt = change.updatedAt > now ? now : change.updatedAt;
+    const values = [
+      userId,
+      change.kind,
+      change.id,
+      JSON.stringify(change.data),
+      updatedAt,
+      change.deletedAt,
+    ];
+    const { rows } = await tx.query<{ older: boolean; same: boolean }>(
+      `SELECT $5::timestamptz < updated_at AS older,
+              data = $4::jsonb AND updated_at = $5
+                AND deleted_at IS NOT DISTINCT FROM $6::timestamptz AS same
+       FROM records WHERE user_id = $1 AND kind = $2 AND id = $3`,
+      values,
+    );
+    const current = rows[0];
+    if (current?.same) continue;
+    if (current?.older) {
+      lost.push(change);
+      await tx.query(
+        `INSERT INTO history (user_id, kind, id, data, updated_at, deleted_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        values,
+      );
+      continue;
+    }
+    if (current) {
+      await tx.query(
+        `INSERT INTO history (user_id, kind, id, data, updated_at, deleted_at)
+         SELECT user_id, kind, id, data, updated_at, deleted_at
+         FROM records WHERE user_id = $1 AND kind = $2 AND id = $3`,
+        [userId, change.kind, change.id],
+      );
+    }
+    await tx.query(
+      `INSERT INTO records
+         (user_id, kind, id, data, updated_at, deleted_at, seq)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (user_id, kind, id) DO UPDATE SET
+         data = EXCLUDED.data, updated_at = EXCLUDED.updated_at,
+         deleted_at = EXCLUDED.deleted_at, seq = EXCLUDED.seq`,
+      [...values, ++seq],
+    );
+  }
+  if (changes.length > 0) {
+    await tx.query('UPDATE users SET seq = $2 WHERE id = $1', [userId, seq]);
+    await tx.query(
+      `DELETE FROM history
+       WHERE user_id = $1 AND saved_at < now() - make_interval(days => $2)`,
+      [userId, historyDays],
+    );
+  }
+  return { seq, lost };
+}
+
+/**
  * Nhận thay đổi từ một máy, trả về những gì máy đó chưa có.
  *
  * Trùng thì bản sửa sau thắng. Bằng giờ nhau thì bản gửi tới sau thắng, vì app
@@ -66,74 +150,11 @@ export function sync(
   changes: Change[],
 ): Promise<SyncResult> {
   return transaction(db, async (tx) => {
-    // Khoá theo người: hai máy của cùng một người gửi cùng lúc thì lần lượt,
-    // nên không máy nào lỡ mất một số thứ tự.
-    const { rows: users } = await tx.query<{ seq: string; now: Date }>(
-      'SELECT seq, clock_timestamp() AS now FROM users WHERE id = $1 FOR UPDATE',
-      [userId],
-    );
-    if (!users[0]) throw new Error('Tài khoản vừa bị xoá');
-    let seq = Number(users[0].seq);
-    const now = users[0].now;
+    const state = await lockUser(tx, userId);
     const [sinceEpoch, sinceSeq] = since.split('.');
     const reset = since !== '' && sinceEpoch !== epoch;
 
-    const lost: Change[] = [];
-    for (const change of changes) {
-      // Đồng hồ máy chạy nhanh thì không được thắng mãi.
-      const updatedAt = change.updatedAt > now ? now : change.updatedAt;
-      const values = [
-        userId,
-        change.kind,
-        change.id,
-        JSON.stringify(change.data),
-        updatedAt,
-        change.deletedAt,
-      ];
-      const { rows } = await tx.query<{ older: boolean; same: boolean }>(
-        `SELECT $5::timestamptz < updated_at AS older,
-                data = $4::jsonb AND updated_at = $5
-                  AND deleted_at IS NOT DISTINCT FROM $6::timestamptz AS same
-         FROM records WHERE user_id = $1 AND kind = $2 AND id = $3`,
-        values,
-      );
-      const current = rows[0];
-      if (current?.same) continue;
-      if (current?.older) {
-        lost.push(change);
-        await tx.query(
-          `INSERT INTO history (user_id, kind, id, data, updated_at, deleted_at)
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          values,
-        );
-        continue;
-      }
-      if (current) {
-        await tx.query(
-          `INSERT INTO history (user_id, kind, id, data, updated_at, deleted_at)
-           SELECT user_id, kind, id, data, updated_at, deleted_at
-           FROM records WHERE user_id = $1 AND kind = $2 AND id = $3`,
-          [userId, change.kind, change.id],
-        );
-      }
-      await tx.query(
-        `INSERT INTO records
-           (user_id, kind, id, data, updated_at, deleted_at, seq)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         ON CONFLICT (user_id, kind, id) DO UPDATE SET
-           data = EXCLUDED.data, updated_at = EXCLUDED.updated_at,
-           deleted_at = EXCLUDED.deleted_at, seq = EXCLUDED.seq`,
-        [...values, ++seq],
-      );
-    }
-    if (changes.length > 0) {
-      await tx.query('UPDATE users SET seq = $2 WHERE id = $1', [userId, seq]);
-      await tx.query(
-        `DELETE FROM history
-         WHERE user_id = $1 AND saved_at < now() - make_interval(days => $2)`,
-        [userId, historyDays],
-      );
-    }
+    const { seq, lost } = await store(tx, userId, state, changes);
 
     const from = sinceEpoch === epoch ? Number(sinceSeq) : 0;
     const { rows: page } = await tx.query<Row>(

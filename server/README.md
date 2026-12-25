@@ -32,6 +32,17 @@ docker compose exec server node src/cli.ts add TÊN
 
 Lệnh in ra mật khẩu một lần. Các lệnh khác: `list`, `reset TÊN`, `remove TÊN --yes`.
 
+## Nối Claude
+
+Cần máy chủ mở được từ Internet qua HTTPS, không nằm sau trang đăng nhập SSO.
+
+1. Vào [Connectors](https://claude.ai/customize/connectors) trên web hoặc app máy tính, thêm custom connector với địa chỉ `https://<tên miền>/mcp`.
+2. Bấm kết nối, gõ tên và mật khẩu Lịch Ta trên trang hiện ra rồi bấm **Đăng nhập và cho phép**.
+
+Claude Code thì chạy `claude mcp add --transport http lich-ta https://<tên miền>/mcp`, rồi gõ `/mcp` để đăng nhập.
+
+Mỗi người chỉ thấy lịch của chính mình. Claude giữ một chìa riêng, không đọc được mật khẩu và không đổi được tài khoản. Đổi mật khẩu là ngắt Claude.
+
 ## Cập nhật
 
 ```bash
@@ -73,6 +84,8 @@ Gửi và nhận JSON. Trừ `info` và `login`, mọi đường dẫn cần `Au
 | `POST /v1/sync` | `{since, changes}` → `{cursor, more, reset, changes}` |
 
 `changes` gồm `{kind, id, updatedAt, deletedAt, data}`, tối đa 500 mục mỗi lần; `kind` là `calendar`, `event`, `exception`, `task`, `reminder`. Lần đầu `since` để chuỗi rỗng, lần sau gửi lại `cursor` vừa nhận. `more` là còn nữa, gọi tiếp. `reset` là máy chủ vừa chạy lại (có thể sau khi khôi phục bản cũ), app gửi lại mọi thứ đang có.
+
+Claude vào ở `/mcp` (MCP qua Streamable HTTP), đăng nhập theo OAuth 2.1 ở `/oauth/*`. Mã đăng nhập chỉ gửi về địa chỉ của Claude, xem `src/oauth.ts`.
 
 Trùng thì bản có `updatedAt` sau thắng; bản thua giữ 90 ngày trong bảng `history`.
 
