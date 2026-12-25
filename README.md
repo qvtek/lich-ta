@@ -2,7 +2,7 @@
 
 App lịch âm dương cho người Việt: sự kiện, công việc, giỗ, rằm, mùng 1, nhắc giờ. Miễn phí, không quảng cáo, không cần tài khoản.
 
-Đang phát triển, chưa có bản phát hành.
+Bản mới nhất nằm ở trang [Releases](https://github.com/qvtek/lich-ta/releases).
 
 ## Có gì
 
@@ -13,7 +13,7 @@ App lịch âm dương cho người Việt: sự kiện, công việc, giỗ, r�
 
 ## Cài đặt
 
-Cần Android 7 trở lên. Khi có bản phát hành:
+Cần Android 7 trở lên.
 
 1. Mở trang [Releases](https://github.com/qvtek/lich-ta/releases) trên điện thoại, tải file `.apk`.
 2. Mở file vừa tải. Máy hỏi thì cho phép trình duyệt cài ứng dụng.
