@@ -268,10 +268,19 @@
   "repeatNone": "Không lặp",
   "repeatDaily": "Hằng ngày",
   "repeatWeekly": "Hằng tuần",
-  "repeatMonthly": "Hằng tháng",
-  "repeatYearly": "Hằng năm",
+  "repeatMonthly": "Hằng tháng theo ngày dương",
+  "repeatYearly": "Hằng năm theo ngày dương",
   "repeatLunarMonthly": "Hằng tháng theo ngày âm (rằm, mùng 1)",
   "repeatLunarYearly": "Hằng năm theo ngày âm (giỗ)",
+  "lunarSuggestion": "Giỗ thường tính theo ngày âm. Lặp ngày {date} âm lịch mỗi năm?",
+  "@lunarSuggestion": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "useLunar": "Lặp theo ngày âm",
   "repeatUntil": "Lặp đến",
   "repeatForever": "Mãi mãi",
   "clearUntil": "Bỏ ngày kết thúc",

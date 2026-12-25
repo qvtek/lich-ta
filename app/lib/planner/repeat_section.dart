@@ -22,6 +22,18 @@ enum RepeatKind {
   /// Quy tắc nhập từ app khác mà giao diện chưa sửa được, giữ nguyên.
   custom;
 
+  /// Kiểu lặp hợp với tên của sự kiện mới. Chỉ xét chữ đầu, vì "Mua quà sinh
+  /// nhật" không phải là sinh nhật.
+  static RepeatKind byTitle(String title) {
+    final name = title.trimLeft().toLowerCase();
+    if (_memorial.hasMatch(name)) return lunarYearly;
+    if (_birthday.hasMatch(name)) return yearly;
+    return none;
+  }
+
+  static final _memorial = RegExp('^((đám|ngày) )?giỗ');
+  static final _birthday = RegExp('^(ngày )?sinh nhật');
+
   String label(L10n l10n) => switch (this) {
     none => l10n.repeatNone,
     daily => l10n.repeatDaily,
@@ -204,10 +216,18 @@ class RepeatSection extends StatelessWidget {
     required this.start,
     required this.onChanged,
     required this.onLunarPicked,
+    this.title = '',
   });
 
   final RepeatChoice value;
   final DateTime start;
+
+  /// Tên sự kiện đang nhập, để gợi ý lặp theo ngày âm cho giỗ.
+  final String title;
+
+  bool get _suggestsLunar =>
+      (value.kind == RepeatKind.none || value.kind == RepeatKind.yearly) &&
+      title.toLowerCase().contains('giỗ');
   final ValueChanged<RepeatChoice> onChanged;
 
   /// Người dùng tự chọn ngày âm, ngày bắt đầu phải dời theo.
@@ -282,6 +302,36 @@ class RepeatSection extends StatelessWidget {
           trailing: const Icon(Icons.repeat),
           onTap: () => _pickKind(context),
         ),
+        if (_suggestsLunar)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card.filled(
+              margin: EdgeInsets.zero,
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.lunarSuggestion(
+                        '${value.lunarDay}/${value.lunarMonth}',
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => onChanged(
+                          value.copyWith(kind: RepeatKind.lunarYearly),
+                        ),
+                        child: Text(l10n.useLunar),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (value.kind == RepeatKind.weekly)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

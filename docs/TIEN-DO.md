@@ -10,7 +10,7 @@
 - [x] Actions chạy được, có APK chạy thử
 - [x] Màn hình tháng có ngày âm
 - [x] Database, sự kiện, công việc
-- [x] Lặp theo ngày dương và ngày âm
+- [x] Lặp theo ngày dương và ngày âm (tên bắt đầu bằng "Giỗ" tự lặp ngày âm, "Sinh nhật" tự lặp ngày dương)
 - [x] Chọn ngày đầu tuần, nhớ kiểu xem lần trước
 - [x] Nhắc giờ (chủ dự án thử lại trên máy thật ngày 25/12/2026, khởi động lại máy vẫn báo đúng giờ)
 - [x] Xem tuần, ngày, danh sách

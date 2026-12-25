@@ -98,6 +98,10 @@ class _EventFormState extends State<EventForm> {
   /// Người dùng tự chỉnh lời nhắc thì không tự đổi theo kiểu lặp nữa.
   late bool _ownReminders = widget.reminders != null;
   bool _saving = false;
+
+  /// Người dùng tự chọn kiểu lặp hay cả ngày thì tên không tự đổi nữa.
+  bool _ownRepeat = false;
+  bool _ownAllDay = false;
   late final Object _initial;
 
   @override
@@ -125,6 +129,7 @@ class _EventFormState extends State<EventForm> {
     );
     _reminders = widget.reminders ?? _defaultReminders();
     _initial = _snapshot();
+    if (event == null) _title.addListener(_repeatByTitle);
   }
 
   @override
@@ -149,10 +154,23 @@ class _EventFormState extends State<EventForm> {
     _reminders.join(','),
   );
 
+  /// Giỗ thì lặp theo ngày âm, sinh nhật theo ngày dương, đều cả ngày.
+  void _repeatByTitle() {
+    if (_ownRepeat) return;
+    final kind = RepeatKind.byTitle(_title.text);
+    if (kind == _repeat.kind) return;
+    setState(() {
+      _repeat = _repeat.copyWith(kind: kind);
+      if (!_ownAllDay) _allDay = kind != RepeatKind.none;
+      if (!_ownReminders) _reminders = _defaultReminders();
+    });
+  }
+
   // "15 phút trước" vô nghĩa với mục cả ngày, nên đổi sang lời nhắc mặc định.
   // Ai đã bỏ hết lời nhắc thì vẫn để trống.
   void _changeAllDay(bool value) => setState(() {
     _allDay = value;
+    _ownAllDay = true;
     if (!_ownReminders || _reminders.isNotEmpty) {
       _reminders = _defaultReminders();
     }
@@ -177,6 +195,7 @@ class _EventFormState extends State<EventForm> {
       _allDay = true;
     }
     _repeat = value;
+    _ownRepeat = true;
     if (!_ownReminders) _reminders = _defaultReminders();
   });
 
@@ -199,6 +218,7 @@ class _EventFormState extends State<EventForm> {
         if (!length.isNegative) _end = _start.add(length);
       }
       _repeat = value;
+      _ownRepeat = true;
     });
   }
 
@@ -334,11 +354,15 @@ class _EventFormState extends State<EventForm> {
               ),
             ),
           if (!_isOne)
-            RepeatSection(
-              value: _repeat,
-              start: dayOf(_start),
-              onChanged: _changeRepeat,
-              onLunarPicked: _changeLunar,
+            ValueListenableBuilder(
+              valueListenable: _title,
+              builder: (context, title, _) => RepeatSection(
+                value: _repeat,
+                start: dayOf(_start),
+                title: title.text,
+                onChanged: _changeRepeat,
+                onLunarPicked: _changeLunar,
+              ),
             ),
           if (_untilBeforeStart)
             Padding(

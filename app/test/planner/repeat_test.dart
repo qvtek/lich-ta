@@ -64,6 +64,89 @@ void main() {
     expect(markedDays(tester), {16});
   });
 
+  testWidgets('Giỗ lỡ lặp theo ngày dương: gợi ý đổi sang ngày âm', (
+    tester,
+  ) async {
+    final repository = await pumpApp(tester, now: now);
+    final start = DateTime(2026, 12, 30, 9);
+    await repository.saveEvent(
+      EventDraft.timed(
+        title: 'Giỗ bà',
+        start: start,
+        end: start.add(const Duration(hours: 1)),
+        recurrence: SolarRecurrence.simple(SolarFrequency.yearly),
+      ),
+    );
+    Future<List<DateTime>> in2027() async => [
+      for (final o in await repository.occurrences(
+        DateTime.utc(2027),
+        DateTime.utc(2027, 12, 31),
+      ))
+        o.originalDay,
+    ];
+    expect(await in2027(), [DateTime.utc(2027, 12, 30)]);
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(DateTime.utc(2026, 12, 30))));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Giỗ bà');
+    await tapText(tester, 'Sửa mọi lần');
+    expect(find.text('Hằng năm theo ngày dương'), findsOneWidget);
+    expect(find.textContaining('Lặp ngày 22/11 âm lịch'), findsOneWidget);
+    await tapText(tester, 'Lặp theo ngày âm');
+    expect(find.textContaining('Giỗ thường tính'), findsNothing);
+    expect(find.text('Hằng năm theo ngày âm (giỗ)'), findsOneWidget);
+    await tapText(tester, 'Lưu');
+    expect(await in2027(), [DateTime.utc(2027, 12, 19)]);
+  });
+
+  testWidgets('Tên giỗ tự lặp ngày âm, sinh nhật tự lặp ngày dương', (
+    tester,
+  ) async {
+    final repository = await pumpApp(tester, now: now);
+    Future<void> rename(String title) async {
+      await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), title);
+      await tester.pumpAndSettle();
+    }
+
+    bool allDay() =>
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).value;
+
+    await newEvent(tester, 'Đám giỗ ông');
+    await tester.pumpAndSettle();
+    expect(find.text('Hằng năm theo ngày âm (giỗ)'), findsOneWidget);
+    expect(find.text('Trước 1 ngày, lúc 08:00'), findsOneWidget);
+    expect(allDay(), isTrue);
+
+    await rename('Mua quà sinh nhật');
+    expect(find.text('Không lặp'), findsOneWidget);
+    expect(find.text('Trước 15 phút'), findsOneWidget);
+    expect(allDay(), isFalse);
+
+    await rename('Sinh nhật Nam');
+    expect(find.text('Hằng năm theo ngày dương'), findsOneWidget);
+    expect(allDay(), isTrue);
+    await tapText(tester, 'Lưu');
+    final next = await repository.occurrences(
+      DateTime.utc(2027),
+      DateTime.utc(2027, 12, 31),
+    );
+    expect(next.single.originalDay, DateTime.utc(2027, 12, 25));
+  });
+
+  testWidgets('Đã tự chọn kiểu lặp thì gõ tên không đổi nữa', (tester) async {
+    await pumpApp(tester, now: now);
+    await newEvent(tester, 'Họp');
+    await tapText(tester, 'Lặp lại');
+    await tapText(tester, 'Hằng tuần');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Tên'),
+      'Sinh nhật',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Hằng tuần'), findsOneWidget);
+  });
+
   testWidgets('Hằng tuần nhiều thứ, có ngày kết thúc', (tester) async {
     await pumpApp(tester, now: now);
     await newEvent(tester, 'Đi bơi');
