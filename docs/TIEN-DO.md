@@ -25,5 +25,13 @@
 - [x] Phát hành bản chính thức 1.0.0 ngày 25/12/2026 (bản dựng 6; còn xem lại màu sáng ngoài nắng)
 
 ## Giai đoạn 2: Đồng bộ
+
+- [x] Máy chủ trong `server/`: tài khoản, đồng bộ, lịch sử, xoá tài khoản; có test người này không đọc được lịch người kia
+- [x] Chạy bằng một file compose, tự sao lưu mỗi ngày, đã thử khôi phục
+- [ ] App: màn hình đăng nhập máy chủ (đưa mẫu cho chủ dự án duyệt trước)
+- [ ] App: gửi và nhận thay đổi, chạy được khi mất mạng
+- [ ] Dựng trên máy chủ của chủ dự án, có HTTPS
+- [ ] Thử thật giữa hai máy
+
 ## Giai đoạn 3: Nối Claude
 ## Giai đoạn 4: Widget, Windows, chia sẻ, Telegram

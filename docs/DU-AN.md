@@ -173,7 +173,7 @@ Có `updated_at` và `deleted_at` (xoá mềm) ngay từ đầu để sau này �
 ## 11. Chưa chốt
 
 - [ ] Tên app và package id
-- [ ] Có mở máy chủ đồng bộ chung cho người lạ không, hay chỉ cho tự dựng
+- [x] Máy chủ đồng bộ: trước mắt chỉ cho nhà chủ dự án, chủ máy chủ tạo tài khoản; người khác tự dựng. Dữ liệu vẫn tách theo người để sau này mở được
 - [ ] Có đưa lên Google Play không
 
 ## 12. Việc đầu tiên
