@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bản một màu, dùng khi máy bật biểu tượng theo màu hình nền. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.88"
+        android:scaleY="0.88">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M28,46V39a8,8 0 0 1 8,-8h36a8,8 0 0 1 8,8v7zM40.5,34h0.0a2.5,2.5 0 0 1 2.5,2.5v1.0a2.5,2.5 0 0 1 -2.5,2.5h-0.0a2.5,2.5 0 0 1 -2.5,-2.5v-1.0a2.5,2.5 0 0 1 2.5,-2.5zM67.5,34h0.0a2.5,2.5 0 0 1 2.5,2.5v1.0a2.5,2.5 0 0 1 -2.5,2.5h-0.0a2.5,2.5 0 0 1 -2.5,-2.5v-1.0a2.5,2.5 0 0 1 2.5,-2.5z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M28,49h52v24a8,8 0 0 1 -8,8h-36a8,8 0 0 1 -8,-8zM64.35,70.08 A12,12 0 1 1 54.41,52.01 A10.32,10.32 0 1 0 64.35,70.08 Z" />
+    </group>
+</vector>

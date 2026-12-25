@@ -15,7 +15,7 @@
 - [ ] Nhắc giờ (đã viết, chờ thử trên máy thật: tắt màn hình, khởi động lại)
 - [x] Xem tuần, ngày, danh sách
 - [x] Sao lưu, nhập và xuất .ics (chưa thử với file thật từ Google Lịch)
-- [ ] Biểu tượng app (đã vẽ 4 mẫu, chờ chọn)
+- [x] Biểu tượng app: tờ lịch có trăng
 - [ ] Ký APK (đã cấu hình, chờ tạo khoá và thêm secret)
 - [ ] Phát hành bản đầu trên Releases
 
