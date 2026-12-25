@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../calendar/day_text.dart';
+import '../calendar/month_grid.dart';
 import '../data/days.dart';
 import '../l10n/app_localizations.dart';
 import '../lunar/lunar_calendar.dart';
 import '../recurrence/recurrence.dart';
+import '../settings/app_settings.dart';
 import 'form_parts.dart';
 
 enum RepeatKind {
@@ -286,7 +288,9 @@ class RepeatSection extends StatelessWidget {
             child: Wrap(
               spacing: 6,
               children: [
-                for (var d = 1; d <= 7; d++)
+                for (final d in weekdaysFrom(
+                  SettingsScope.of(context).weekStart,
+                ))
                   FilterChip(
                     label: Text(l10n.weekdayShort('d$d')),
                     showCheckmark: false,

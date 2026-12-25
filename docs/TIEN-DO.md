@@ -11,9 +11,11 @@
 - [x] Màn hình tháng có ngày âm
 - [x] Database, sự kiện, công việc
 - [x] Lặp theo ngày dương và ngày âm
+- [x] Chọn ngày đầu tuần, nhớ kiểu xem lần trước
 - [ ] Nhắc giờ (đã viết, chờ thử trên máy thật: tắt màn hình, khởi động lại)
 - [x] Xem tuần, ngày, danh sách
 - [x] Sao lưu, nhập và xuất .ics (chưa thử với file thật từ Google Lịch)
+- [ ] Biểu tượng app (đã vẽ 4 mẫu, chờ chọn)
 - [ ] Ký APK (đã cấu hình, chờ tạo khoá và thêm secret)
 - [ ] Phát hành bản đầu trên Releases
 

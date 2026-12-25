@@ -8,6 +8,8 @@ import 'reminders/background.dart';
 import 'reminders/device_notifier.dart';
 import 'reminders/reminder_scope.dart';
 import 'reminders/reminder_service.dart';
+import 'settings/app_settings.dart';
+import 'settings/week_start_localizations.dart';
 import 'transfer/file_gateway.dart';
 
 Future<void> main() async {
@@ -32,7 +34,10 @@ Future<void> main() async {
       FlutterErrorDetails(exception: error, stack: stack),
     );
   }
-  runApp(LichTaApp(repository: repository, reminders: reminders));
+  final settings = await AppSettings.load();
+  runApp(
+    LichTaApp(repository: repository, reminders: reminders, settings: settings),
+  );
 }
 
 class LichTaApp extends StatelessWidget {
@@ -40,12 +45,14 @@ class LichTaApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.reminders,
+    required this.settings,
     this.now = DateTime.now,
     this.files = const DeviceFiles(),
   });
 
   final PlannerRepository repository;
   final ReminderService reminders;
+  final AppSettings settings;
   final FileGateway files;
 
   /// Đồng hồ, thay được khi test.
@@ -62,14 +69,22 @@ class LichTaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReminderScope(
       service: reminders,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        onGenerateTitle: (context) => L10n.of(context).appTitle,
-        localizationsDelegates: L10n.localizationsDelegates,
-        supportedLocales: L10n.supportedLocales,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
-        home: HomeScreen(repository: repository, now: now, files: files),
+      child: SettingsScope(
+        settings: settings,
+        child: Builder(
+          builder: (context) => MaterialApp(
+            debugShowCheckedModeBanner: false,
+            onGenerateTitle: (context) => L10n.of(context).appTitle,
+            localizationsDelegates: [
+              WeekStartLocalizations(SettingsScope.of(context).weekStart),
+              ...L10n.localizationsDelegates,
+            ],
+            supportedLocales: L10n.supportedLocales,
+            theme: _theme(Brightness.light),
+            darkTheme: _theme(Brightness.dark),
+            home: HomeScreen(repository: repository, now: now, files: files),
+          ),
+        ),
       ),
     );
   }

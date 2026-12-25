@@ -15,9 +15,14 @@ DateTime firstGridDay(DateTime month, int weekStart) {
   );
 }
 
+/// Bảy thứ trong tuần theo số của [DateTime.weekday], bắt đầu từ [weekStart].
+List<int> weekdaysFrom(int weekStart) => [
+  for (var i = 0; i < 7; i++) (weekStart - 1 + i) % 7 + 1,
+];
+
 /// Hàng tên thứ, bắt đầu từ [weekStart] (1 là thứ Hai, 7 là Chủ Nhật).
 class WeekdayHeader extends StatelessWidget {
-  const WeekdayHeader({super.key, this.weekStart = DateTime.monday});
+  const WeekdayHeader({super.key, required this.weekStart});
 
   final int weekStart;
 
@@ -27,13 +32,13 @@ class WeekdayHeader extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
-        for (var i = 0; i < 7; i++)
+        for (final day in weekdaysFrom(weekStart))
           Expanded(
             child: Center(
               child: Text(
-                l10n.weekdayShort('d${(weekStart - 1 + i) % 7 + 1}'),
+                l10n.weekdayShort('d$day'),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: (weekStart - 1 + i) % 7 == 6
+                  color: day == DateTime.sunday
                       ? colors.primary
                       : colors.onSurfaceVariant,
                 ),
@@ -54,7 +59,7 @@ class MonthGrid extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.hasItems,
-    this.weekStart = DateTime.monday,
+    required this.weekStart,
   });
 
   final DateTime month;

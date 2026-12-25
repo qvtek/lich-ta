@@ -4,7 +4,10 @@ import 'package:lichta/l10n/app_localizations.dart';
 import 'package:lichta/main.dart';
 import 'package:lichta/reminders/reminder_service.dart';
 import 'package:lichta/transfer/file_gateway.dart';
+import 'package:lichta/settings/app_settings.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'data/test_database.dart';
 import 'reminders/fake_notifier.dart';
@@ -17,7 +20,10 @@ Future<PlannerRepository> pumpApp(
   FakeNotifier? notifier,
   FileGateway files = const DeviceFiles(),
   void Function(ReminderService service)? onService,
+  Map<String, Object> settings = const {},
 }) async {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.withData(settings);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -39,6 +45,7 @@ Future<PlannerRepository> pumpApp(
     LichTaApp(
       repository: repository,
       reminders: reminders,
+      settings: await AppSettings.load(),
       now: now,
       files: files,
     ),

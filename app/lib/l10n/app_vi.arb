@@ -391,6 +391,8 @@
     }
   },
   "repeatCustom": "Theo quy tắc của file đã nhập",
+  "settings": "Cài đặt",
+  "weekStart": "Tuần bắt đầu từ",
   "menu": "Thêm mục khác",
   "backup": "Sao lưu và chuyển lịch",
   "backupTitle": "Sao lưu",

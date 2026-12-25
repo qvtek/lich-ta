@@ -13,6 +13,8 @@ import '../planner/event_form.dart';
 import '../planner/planner_items.dart';
 import '../planner/task_form.dart';
 import '../reminders/reminder_screen.dart';
+import '../settings/app_settings.dart';
+import '../settings/settings_screen.dart';
 import '../transfer/backup_screen.dart';
 import '../transfer/file_gateway.dart';
 import 'agenda_list.dart';
@@ -21,9 +23,6 @@ import 'day_detail.dart';
 import 'day_text.dart';
 import 'month_grid.dart';
 import 'time_grid.dart';
-
-/// Cách xem lịch, theo thứ tự trên thanh chọn.
-enum CalendarView { month, week, day, list }
 
 /// Màn hình lịch: tháng, tuần, ngày hoặc danh sách, chung một ngày đang chọn.
 class CalendarScreen extends StatefulWidget {
@@ -52,15 +51,16 @@ class _CalendarScreenState extends State<CalendarScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   static final _firstDay = DateTime.utc(minSupportedYear);
   static final _lastDay = DateTime.utc(maxSupportedYear, 12, 31);
-  static final _firstWeek = _weekOf(_firstDay);
 
   late DateTime _today = _readToday();
   late DateTime _selected = _today;
   late final _tabs = TabController(
     length: CalendarView.values.length,
     vsync: this,
+    initialIndex: _view.index,
   );
-  CalendarView _view = CalendarView.month;
+  late CalendarView _view = SettingsScope.read(context).view;
+  int _weekStart = DateTime.monday;
   late final _scroll = TimeGridScroll(widget.now());
 
   DateTime _readToday() {
@@ -68,8 +68,9 @@ class _CalendarScreenState extends State<CalendarScreen>
     return DateTime.utc(now.year, now.month, now.day);
   }
 
-  static DateTime _weekOf(DateTime day) =>
-      addDays(day, -(day.weekday - DateTime.monday));
+  /// Đầu tuần chứa ngày đầu tiên của lịch.
+  DateTime get _firstWeek =>
+      addDays(_firstDay, -((_firstDay.weekday - _weekStart) % 7));
 
   static int _monthPage(DateTime day) =>
       (day.year - minSupportedYear) * 12 + day.month - 1;
@@ -84,6 +85,12 @@ class _CalendarScreenState extends State<CalendarScreen>
     widget.openDay?.addListener(_openRequestedDay);
     // Mở app bằng cách bấm thông báo thì ngày đã có sẵn từ trước.
     WidgetsBinding.instance.addPostFrameCallback((_) => _openRequestedDay());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _weekStart = SettingsScope.of(context).weekStart;
   }
 
   @override
@@ -125,10 +132,13 @@ class _CalendarScreenState extends State<CalendarScreen>
   void _goToRange(DateTime first, DateTime last) =>
       _goTo(_today.isBefore(first) || _today.isAfter(last) ? first : _today);
 
-  void _show(CalendarView view) => setState(() {
-    _view = view;
-    _tabs.index = view.index;
-  });
+  void _show(CalendarView view) {
+    SettingsScope.read(context).view = view;
+    setState(() {
+      _view = view;
+      _tabs.index = view.index;
+    });
+  }
 
   /// Vừa lưu một mục vào ngày [day]. Danh sách đang thấy ngày đó rồi thì đứng
   /// yên, khỏi mất chỗ đang xem.
@@ -213,7 +223,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         child: Column(
           children: [
             const SizedBox(height: 6),
-            const WeekdayHeader(),
+            WeekdayHeader(weekStart: _weekStart),
             const SizedBox(height: 4),
             Expanded(
               child: DatePager(
@@ -224,13 +234,14 @@ class _CalendarScreenState extends State<CalendarScreen>
                     _goToRange(_monthOf(page), addDays(_monthOf(page + 1), -1)),
                 builder: (context, page) {
                   final month = _monthOf(page);
-                  final first = firstGridDay(month, DateTime.monday);
+                  final first = firstGridDay(month, _weekStart);
                   return PlannerItemsBuilder(
                     repository: widget.repository,
                     first: first,
                     last: addDays(first, 41),
                     builder: (context, items) => MonthGrid(
                       month: month,
+                      weekStart: _weekStart,
                       today: _today,
                       selected: _selected,
                       onSelect: _goTo,
@@ -283,7 +294,8 @@ class _CalendarScreenState extends State<CalendarScreen>
   );
 
   Widget _week() => DatePager(
-    key: const ValueKey(CalendarView.week),
+    // Đổi ngày đầu tuần thì số trang lệch đi, phải dựng lại từ đầu.
+    key: ValueKey((CalendarView.week, _weekStart)),
     selected: _selected,
     pageCount: _lastDay.difference(_firstWeek).inDays ~/ 7 + 1,
     pageOf: (day) => day.difference(_firstWeek).inDays ~/ 7,
@@ -301,7 +313,7 @@ class _CalendarScreenState extends State<CalendarScreen>
             child: Column(
               children: [
                 const SizedBox(height: 6),
-                const WeekdayHeader(),
+                WeekdayHeader(weekStart: _weekStart),
                 SizedBox(
                   height: 60,
                   child: Row(
@@ -458,6 +470,10 @@ class _CalendarScreenState extends State<CalendarScreen>
                   files: widget.files,
                 ),
                 child: Text(l10n.backup),
+              ),
+              PopupMenuItem(
+                value: const SettingsScreen(),
+                child: Text(l10n.settings),
               ),
             ],
           ),
