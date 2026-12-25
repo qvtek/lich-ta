@@ -263,5 +263,48 @@
         "type": "String"
       }
     }
+  },
+  "repeat": "Lặp lại",
+  "repeatNone": "Không lặp",
+  "repeatDaily": "Hằng ngày",
+  "repeatWeekly": "Hằng tuần",
+  "repeatMonthly": "Hằng tháng",
+  "repeatYearly": "Hằng năm",
+  "repeatLunarMonthly": "Hằng tháng theo ngày âm (rằm, mùng 1)",
+  "repeatLunarYearly": "Hằng năm theo ngày âm (giỗ)",
+  "repeatUntil": "Lặp đến",
+  "repeatForever": "Mãi mãi",
+  "clearUntil": "Bỏ ngày kết thúc",
+  "untilBeforeStart": "Ngày kết thúc lặp phải sau ngày bắt đầu",
+  "includeLeap": "Lặp cả ở tháng nhuận",
+  "lunarDateLabel": "Ngày âm",
+  "lunarDay": "Ngày",
+  "lunarMonth": "Tháng",
+  "leapMonth": "Tháng nhuận",
+  "cancel": "Huỷ",
+  "done": "Xong",
+  "editOne": "Sửa lần này",
+  "editAll": "Sửa mọi lần",
+  "occurrenceDeleted": "Đã bỏ lần này",
+  "weekdaysLabel": "Vào các thứ",
+  "lunar30Hint": "Tháng nào chỉ có 29 ngày thì tính ngày 29",
+  "lunarMonthlyOn": "Ngày {day} hằng tháng",
+  "@lunarMonthlyOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarYearlyOn": "Ngày {day} tháng {month}",
+  "@lunarYearlyOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../calendar/day_text.dart';
-import '../data/database.dart';
 import '../data/days.dart';
+import '../data/occurrence.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'event_form.dart';
@@ -24,6 +24,50 @@ class DayAgenda extends StatelessWidget {
   final DateTime Function() now;
   final ValueChanged<DateTime> onSaved;
 
+  /// Sự kiện lặp thì hỏi sửa một lần hay mọi lần trước khi mở.
+  Future<void> _open(BuildContext context, Occurrence occurrence) async {
+    var scope = EditScope.all;
+    if (occurrence.isRecurring) {
+      final picked = await showModalBottomSheet<EditScope>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) {
+          final l10n = L10n.of(context);
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.event),
+                  title: Text(l10n.editOne),
+                  onTap: () => Navigator.pop(context, EditScope.one),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.repeat),
+                  title: Text(l10n.editAll),
+                  onTap: () => Navigator.pop(context, EditScope.all),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      if (picked == null || !context.mounted) return;
+      scope = picked;
+    }
+    final saved = await openEventForm(
+      context,
+      repository: repository,
+      day: day,
+      now: now,
+      occurrence: occurrence,
+      scope: scope,
+    );
+    // Sửa mọi lần thì ở lại ngày đang xem, không nhảy về lần đầu tiên.
+    final stay = occurrence.isRecurring && scope == EditScope.all;
+    if (saved != null && !stay) onSaved(saved);
+  }
+
   @override
   Widget build(BuildContext context) => PlannerItemsBuilder(
     repository: repository,
@@ -31,21 +75,12 @@ class DayAgenda extends StatelessWidget {
     last: day,
     builder: (context, items) => Column(
       children: [
-        for (final e in items.eventsOn(day))
+        for (final o in items.eventsOn(day))
           _EventTile(
-            key: ValueKey(e.id),
-            event: e,
+            key: ValueKey((o.event.id, o.originalDay)),
+            occurrence: o,
             day: day,
-            onTap: () async {
-              final saved = await openEventForm(
-                context,
-                repository: repository,
-                day: day,
-                now: now,
-                event: e,
-              );
-              if (saved != null) onSaved(saved);
-            },
+            onTap: () => _open(context, o),
           ),
         for (final t in items.tasksOn(day))
           TaskTile(
@@ -64,19 +99,19 @@ class DayAgenda extends StatelessWidget {
 class _EventTile extends StatelessWidget {
   const _EventTile({
     super.key,
-    required this.event,
+    required this.occurrence,
     required this.day,
     required this.onTap,
   });
 
-  final Event event;
+  final Occurrence occurrence;
   final DateTime day;
   final VoidCallback onTap;
 
   String _time(L10n l10n) {
-    if (event.allDay) return l10n.allDay;
-    final start = event.startAt.toLocal();
-    final end = event.endAt.toLocal();
+    if (occurrence.allDay) return l10n.allDay;
+    final start = occurrence.startAt.toLocal();
+    final end = occurrence.endAt.toLocal();
     // Qua đêm thì ghi kèm ngày ở đầu không thuộc ngày đang xem.
     String at(DateTime time) => dayOf(time) == day
         ? l10n.timeText(time)
@@ -89,13 +124,16 @@ class _EventTile extends StatelessWidget {
     final l10n = L10n.of(context);
     return ListTile(
       leading: Icon(Icons.event, color: Theme.of(context).colorScheme.tertiary),
-      title: Text(event.title),
+      title: Text(occurrence.title),
       subtitle: Text(
         [
           _time(l10n),
-          if (event.location.isNotEmpty) event.location,
+          if (occurrence.location.isNotEmpty) occurrence.location,
         ].join(' · '),
       ),
+      trailing: occurrence.isRecurring
+          ? Icon(Icons.repeat, size: 20, semanticLabel: l10n.repeat)
+          : null,
       onTap: onTap,
     );
   }

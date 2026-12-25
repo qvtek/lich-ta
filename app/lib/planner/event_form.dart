@@ -2,11 +2,15 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../data/database.dart';
 import '../data/days.dart';
+import '../data/occurrence.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'form_parts.dart';
+import 'repeat_section.dart';
+
+/// Sửa riêng một lần của sự kiện lặp, hay mọi lần.
+enum EditScope { one, all }
 
 /// Mở màn hình thêm hoặc sửa sự kiện. Trả về ngày bắt đầu nếu đã lưu.
 Future<DateTime?> openEventForm(
@@ -14,12 +18,18 @@ Future<DateTime?> openEventForm(
   required PlannerRepository repository,
   required DateTime day,
   required DateTime Function() now,
-  Event? event,
+  Occurrence? occurrence,
+  EditScope scope = EditScope.all,
 }) => Navigator.push(
   context,
   MaterialPageRoute<DateTime>(
-    builder: (_) =>
-        EventForm(repository: repository, day: day, now: now, event: event),
+    builder: (_) => EventForm(
+      repository: repository,
+      day: day,
+      now: now,
+      occurrence: occurrence,
+      scope: scope,
+    ),
   ),
 );
 
@@ -29,7 +39,8 @@ class EventForm extends StatefulWidget {
     required this.repository,
     required this.day,
     required this.now,
-    this.event,
+    this.occurrence,
+    this.scope = EditScope.all,
   });
 
   final PlannerRepository repository;
@@ -37,29 +48,38 @@ class EventForm extends StatefulWidget {
   /// Ngày đang xem, dùng làm ngày mặc định cho sự kiện mới.
   final DateTime day;
   final DateTime Function() now;
-  final Event? event;
+  final Occurrence? occurrence;
+  final EditScope scope;
 
   @override
   State<EventForm> createState() => _EventFormState();
 }
 
 class _EventFormState extends State<EventForm> {
+  /// Sửa mọi lần thì bắt đầu từ lần gốc, không phải lần đang bấm vào.
+  late final Occurrence? _original = switch (widget.occurrence) {
+    final o? when widget.scope == EditScope.all => Occurrence.base(o.event),
+    final o => o,
+  };
+  bool get _isOne => widget.scope == EditScope.one && widget.occurrence != null;
+
   final _formKey = GlobalKey<FormState>();
-  late final _title = TextEditingController(text: widget.event?.title);
-  late final _location = TextEditingController(text: widget.event?.location);
-  late final _note = TextEditingController(text: widget.event?.note);
+  late final _title = TextEditingController(text: _original?.title);
+  late final _location = TextEditingController(text: _original?.location);
+  late final _note = TextEditingController(text: _original?.note);
 
   // Theo giờ của máy. Khi chọn cả ngày thì chỉ dùng phần ngày.
   late DateTime _start;
   late DateTime _end;
-  late bool _allDay = widget.event?.allDay ?? false;
+  late bool _allDay = _original?.allDay ?? false;
+  late RepeatChoice _repeat;
   bool _saving = false;
   late final Object _initial;
 
   @override
   void initState() {
     super.initState();
-    final event = widget.event;
+    final event = _original;
     if (event != null && !event.allDay) {
       _start = event.startAt.toLocal();
       _end = event.endAt.toLocal();
@@ -72,6 +92,11 @@ class _EventFormState extends State<EventForm> {
       _start = DateTime(first.year, first.month, first.day, hour);
       _end = DateTime(last.year, last.month, last.day, hour + 1);
     }
+    _repeat = RepeatChoice.from(
+      event?.event.recurrence,
+      // Quy tắc đã lưu tính theo múi giờ của sự kiện, không phải của máy.
+      event == null ? dayOf(_start) : ruleStartDay(event.event),
+    );
     _initial = _snapshot();
   }
 
@@ -84,7 +109,7 @@ class _EventFormState extends State<EventForm> {
   }
 
   Object _snapshot() =>
-      (_title.text, _location.text, _note.text, _start, _end, _allDay);
+      (_title.text, _location.text, _note.text, _start, _end, _allDay, _repeat);
 
   bool get _endsBeforeStart =>
       _allDay ? dayOf(_end).isBefore(dayOf(_start)) : _end.isBefore(_start);
@@ -92,12 +117,57 @@ class _EventFormState extends State<EventForm> {
   // Dời giờ bắt đầu thì giờ kết thúc dời theo, giữ nguyên độ dài.
   void _changeStart(DateTime value) => setState(() {
     final length = _end.difference(_start);
+    if (dayOf(value) != dayOf(_start)) {
+      _repeat = _repeat.movedTo(dayOf(value), from: dayOf(_start));
+    }
     _start = value;
     if (!length.isNegative) _end = value.add(length);
   });
 
+  void _changeRepeat(RepeatChoice value) => setState(() {
+    // Giỗ, rằm thường là cả ngày; vẫn tắt được.
+    if (widget.occurrence == null && value.isLunar && !_repeat.isLunar) {
+      _allDay = true;
+    }
+    _repeat = value;
+  });
+
+  /// Chọn ngày âm thì dời ngày bắt đầu tới lần gần nhất từ hôm nay.
+  void _changeLunar(RepeatChoice value) {
+    final today = dayOf(widget.now());
+    final next = value.recurrence!
+        .days(start: today, from: today, to: addDays(today, 800))
+        .firstOrNull;
+    setState(() {
+      if (next != null) {
+        final length = _end.difference(_start);
+        _start = DateTime(
+          next.year,
+          next.month,
+          next.day,
+          _start.hour,
+          _start.minute,
+        );
+        if (!length.isNegative) _end = _start.add(length);
+      }
+      _repeat = value;
+    });
+  }
+
+  bool get _untilBeforeStart {
+    final until = _repeat.until;
+    return !_isOne &&
+        _repeat.kind != RepeatKind.none &&
+        until != null &&
+        until.isBefore(dayOf(_start));
+  }
+
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate() || _endsBeforeStart) return;
+    if (!_formKey.currentState!.validate() ||
+        _endsBeforeStart ||
+        _untilBeforeStart) {
+      return;
+    }
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final failed = L10n.of(context).saveFailed;
@@ -106,24 +176,32 @@ class _EventFormState extends State<EventForm> {
     final location = _location.text.trim();
     final note = _note.text.trim();
     try {
-      await widget.repository.saveEvent(
-        _allDay
-            ? EventDraft.allDay(
-                title: title,
-                firstDay: _start,
-                lastDay: _end,
-                location: location,
-                note: note,
-              )
-            : EventDraft.timed(
-                title: title,
-                start: _start,
-                end: _end,
-                location: location,
-                note: note,
-              ),
-        id: widget.event?.id,
-      );
+      final recurrence = _isOne ? null : _repeat.recurrence;
+      final draft = _allDay
+          ? EventDraft.allDay(
+              title: title,
+              firstDay: _start,
+              lastDay: _end,
+              location: location,
+              note: note,
+              recurrence: recurrence,
+            )
+          : EventDraft.timed(
+              title: title,
+              start: _start,
+              end: _end,
+              location: location,
+              note: note,
+              recurrence: recurrence,
+            );
+      if (_isOne) {
+        await widget.repository.saveOccurrence(widget.occurrence!, draft);
+      } else {
+        await widget.repository.saveEvent(
+          draft,
+          id: widget.occurrence?.event.id,
+        );
+      }
     } on Exception {
       if (mounted) setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(failed)));
@@ -137,25 +215,36 @@ class _EventFormState extends State<EventForm> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repository = widget.repository;
-    final id = widget.event!.id;
-    await repository.setEventDeleted(id, true);
+    final occurrence = widget.occurrence!;
+    final isOne = _isOne;
+    Future<void> setDeleted(bool deleted) => isOne
+        ? repository.setOccurrenceCancelled(occurrence, deleted)
+        : repository.setEventDeleted(occurrence.event.id, deleted);
+    await setDeleted(true);
     navigator.pop();
     showDeleted(
       messenger,
-      message: l10n.eventDeleted,
+      message: isOne ? l10n.occurrenceDeleted : l10n.eventDeleted,
       undoLabel: l10n.undo,
-      onUndo: () => repository.setEventDeleted(id, false),
+      onUndo: () => setDeleted(false),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final isNew = widget.event == null;
+    final isNew = widget.occurrence == null;
+    final isSeries = widget.occurrence?.isRecurring ?? false;
     return Form(
       key: _formKey,
       child: FormShell(
-        title: isNew ? l10n.newEvent : l10n.editEvent,
+        title: isNew
+            ? l10n.newEvent
+            : !isSeries
+            ? l10n.editEvent
+            : _isOne
+            ? l10n.editOne
+            : l10n.editAll,
         isDirty: () => _snapshot() != _initial,
         onSave: _saving ? null : _save,
         onDelete: isNew ? null : _delete,
@@ -188,6 +277,21 @@ class _EventFormState extends State<EventForm> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 l10n.endBeforeStart,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          if (!_isOne)
+            RepeatSection(
+              value: _repeat,
+              start: dayOf(_start),
+              onChanged: _changeRepeat,
+              onLunarPicked: _changeLunar,
+            ),
+          if (_untilBeforeStart)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l10n.untilBeforeStart,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),

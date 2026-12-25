@@ -37,8 +37,10 @@ extension DayText on L10n {
     return lunar.isLeap ? lunarMonthLeap(name) : name;
   }
 
+  String lunarDayText(int day) => day <= 10 ? lunarDayEarly(day) : '$day';
+
   String lunarText(LunarDate lunar) => lunarDate(
-    lunar.day <= 10 ? lunarDayEarly(lunar.day) : '${lunar.day}',
+    lunarDayText(lunar.day),
     lunarMonthText(lunar),
     canChiText(canChiOfYear(lunar.year)),
   );

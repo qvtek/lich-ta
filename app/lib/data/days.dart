@@ -9,18 +9,28 @@ DateTime addDays(DateTime day, int count) =>
 /// Thời điểm bắt đầu [day] theo giờ của máy.
 DateTime localMidnight(DateTime day) => DateTime(day.year, day.month, day.day);
 
-extension EventDays on Event {
-  DateTime get firstDay => allDay ? dayOf(startAt) : dayOf(startAt.toLocal());
+/// Khoảng thời gian theo quy ước của bảng Events.
+mixin DaySpan {
+  bool get allDay;
+  DateTime get startAt;
+  DateTime get endAt;
 
-  DateTime get lastDay {
+  late final DateTime firstDay = dayOf(allDay ? startAt : startAt.toLocal());
+
+  late final DateTime lastDay = _lastDay();
+
+  DateTime _lastDay() {
     if (allDay) return addDays(dayOf(endAt), -1);
     if (!endAt.isAfter(startAt)) return firstDay;
     // Kết thúc đúng nửa đêm thì không tính sang ngày sau.
     return dayOf(endAt.toLocal().subtract(const Duration(microseconds: 1)));
   }
 
-  bool occursOn(DateTime day) =>
-      !day.isBefore(firstDay) && !day.isAfter(lastDay);
+  bool occursOn(DateTime day) => overlaps(day, day);
+
+  /// Có diễn ra trong các ngày từ [first] đến hết [last] không.
+  bool overlaps(DateTime first, DateTime last) =>
+      !firstDay.isAfter(last) && !lastDay.isBefore(first);
 }
 
 extension TaskDays on Task {

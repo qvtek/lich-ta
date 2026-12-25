@@ -1,0 +1,404 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../calendar/day_text.dart';
+import '../data/days.dart';
+import '../l10n/app_localizations.dart';
+import '../lunar/lunar_calendar.dart';
+import '../recurrence/recurrence.dart';
+import 'form_parts.dart';
+
+enum RepeatKind {
+  none,
+  daily,
+  weekly,
+  monthly,
+  yearly,
+  lunarMonthly,
+  lunarYearly;
+
+  String label(L10n l10n) => switch (this) {
+    none => l10n.repeatNone,
+    daily => l10n.repeatDaily,
+    weekly => l10n.repeatWeekly,
+    monthly => l10n.repeatMonthly,
+    yearly => l10n.repeatYearly,
+    lunarMonthly => l10n.repeatLunarMonthly,
+    lunarYearly => l10n.repeatLunarYearly,
+  };
+}
+
+/// Lựa chọn lặp lại đang nhập trên màn hình sự kiện.
+@immutable
+class RepeatChoice {
+  const RepeatChoice({
+    required this.kind,
+    required this.weekdays,
+    required this.lunarDay,
+    required this.lunarMonth,
+    required this.lunarLeap,
+    this.includeLeap = false,
+    this.until,
+  });
+
+  /// Lấy từ quy tắc đã lưu; phần nào chưa có thì theo ngày bắt đầu [start].
+  factory RepeatChoice.from(Recurrence? recurrence, DateTime start) {
+    final lunar = solarToLunar(start);
+    final base = RepeatChoice(
+      kind: RepeatKind.none,
+      weekdays: {start.weekday},
+      lunarDay: lunar.day,
+      lunarMonth: lunar.month,
+      lunarLeap: lunar.isLeap,
+    );
+    return switch (recurrence) {
+      null => base,
+      SolarRecurrence() => base.copyWith(
+        kind: switch (recurrence.frequency) {
+          SolarFrequency.daily => RepeatKind.daily,
+          SolarFrequency.weekly => RepeatKind.weekly,
+          SolarFrequency.monthly => RepeatKind.monthly,
+          SolarFrequency.yearly => RepeatKind.yearly,
+          null => RepeatKind.none,
+        },
+        weekdays: {start.weekday, ...recurrence.weekdays},
+        until: () => recurrence.until,
+      ),
+      LunarRecurrence(:final month) => base.copyWith(
+        kind: month == null ? RepeatKind.lunarMonthly : RepeatKind.lunarYearly,
+        lunarDay: recurrence.day,
+        lunarMonth: month,
+        lunarLeap: month == null ? null : recurrence.isLeap,
+        includeLeap: month != null && recurrence.includeLeap,
+        until: () => recurrence.until,
+      ),
+    };
+  }
+
+  final RepeatKind kind;
+
+  /// Luôn có thứ của ngày bắt đầu.
+  final Set<int> weekdays;
+  final int lunarDay;
+  final int lunarMonth;
+  final bool lunarLeap;
+  final bool includeLeap;
+  final DateTime? until;
+
+  bool get isLunar =>
+      kind == RepeatKind.lunarMonthly || kind == RepeatKind.lunarYearly;
+
+  Recurrence? get recurrence => switch (kind) {
+    RepeatKind.none => null,
+    RepeatKind.daily => SolarRecurrence.simple(
+      SolarFrequency.daily,
+      until: until,
+    ),
+    RepeatKind.weekly => SolarRecurrence.simple(
+      SolarFrequency.weekly,
+      weekdays: weekdays,
+      until: until,
+    ),
+    RepeatKind.monthly => SolarRecurrence.simple(
+      SolarFrequency.monthly,
+      until: until,
+    ),
+    RepeatKind.yearly => SolarRecurrence.simple(
+      SolarFrequency.yearly,
+      until: until,
+    ),
+    RepeatKind.lunarMonthly => LunarRecurrence.monthly(
+      day: lunarDay,
+      until: until,
+    ),
+    RepeatKind.lunarYearly => LunarRecurrence.yearly(
+      day: lunarDay,
+      month: lunarMonth,
+      isLeap: lunarLeap,
+      includeLeap: includeLeap,
+      until: until,
+    ),
+  };
+
+  /// Dời ngày bắt đầu thì thứ và ngày âm đi theo.
+  RepeatChoice movedTo(DateTime start, {required DateTime from}) {
+    final lunar = solarToLunar(start);
+    return copyWith(
+      weekdays: {
+        ...weekdays.difference({from.weekday}),
+        start.weekday,
+      },
+      lunarDay: lunar.day,
+      lunarMonth: lunar.month,
+      lunarLeap: lunar.isLeap,
+    );
+  }
+
+  RepeatChoice copyWith({
+    RepeatKind? kind,
+    Set<int>? weekdays,
+    int? lunarDay,
+    int? lunarMonth,
+    bool? lunarLeap,
+    bool? includeLeap,
+    DateTime? Function()? until,
+  }) => RepeatChoice(
+    kind: kind ?? this.kind,
+    weekdays: weekdays ?? this.weekdays,
+    lunarDay: lunarDay ?? this.lunarDay,
+    lunarMonth: lunarMonth ?? this.lunarMonth,
+    lunarLeap: lunarLeap ?? this.lunarLeap,
+    includeLeap: includeLeap ?? this.includeLeap,
+    until: until == null ? this.until : until(),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is RepeatChoice &&
+      other.kind == kind &&
+      setEquals(other.weekdays, weekdays) &&
+      other.lunarDay == lunarDay &&
+      other.lunarMonth == lunarMonth &&
+      other.lunarLeap == lunarLeap &&
+      other.includeLeap == includeLeap &&
+      other.until == until;
+
+  @override
+  int get hashCode => Object.hash(
+    kind,
+    Object.hashAllUnordered(weekdays),
+    lunarDay,
+    lunarMonth,
+    lunarLeap,
+    includeLeap,
+    until,
+  );
+}
+
+/// Phần chọn lặp lại trên màn hình sự kiện.
+class RepeatSection extends StatelessWidget {
+  const RepeatSection({
+    super.key,
+    required this.value,
+    required this.start,
+    required this.onChanged,
+    required this.onLunarPicked,
+  });
+
+  final RepeatChoice value;
+  final DateTime start;
+  final ValueChanged<RepeatChoice> onChanged;
+
+  /// Người dùng tự chọn ngày âm, ngày bắt đầu phải dời theo.
+  final ValueChanged<RepeatChoice> onLunarPicked;
+
+  Future<void> _pickKind(BuildContext context) async {
+    final kind = await showModalBottomSheet<RepeatKind>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              for (final kind in RepeatKind.values)
+                ListTile(
+                  title: Text(kind.label(L10n.of(context))),
+                  selected: kind == value.kind,
+                  trailing: kind == value.kind ? const Icon(Icons.check) : null,
+                  onTap: () => Navigator.pop(context, kind),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (kind != null) onChanged(value.copyWith(kind: kind));
+  }
+
+  Future<void> _pickLunar(BuildContext context) async {
+    final picked = await showDialog<RepeatChoice>(
+      context: context,
+      builder: (_) => _LunarDialog(value: value),
+    );
+    if (picked != null) onLunarPicked(picked);
+  }
+
+  Future<void> _pickUntil(BuildContext context) async {
+    final picked = await pickDate(context, value.until ?? start);
+    if (picked != null) onChanged(value.copyWith(until: () => dayOf(picked)));
+  }
+
+  String _lunarText(L10n l10n) {
+    final day = l10n.lunarDayText(value.lunarDay);
+    if (value.kind == RepeatKind.lunarMonthly) return l10n.lunarMonthlyOn(day);
+    return l10n.lunarYearlyOn(
+      day,
+      l10n.lunarMonthText(
+        LunarDate(
+          value.lunarDay,
+          value.lunarMonth,
+          start.year,
+          isLeap: value.lunarLeap,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final until = value.until;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          title: Text(l10n.repeat),
+          subtitle: Text(value.kind.label(l10n)),
+          trailing: const Icon(Icons.repeat),
+          onTap: () => _pickKind(context),
+        ),
+        if (value.kind == RepeatKind.weekly)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 6,
+              children: [
+                for (var d = 1; d <= 7; d++)
+                  FilterChip(
+                    label: Text(l10n.weekdayShort('d$d')),
+                    showCheckmark: false,
+                    selected: value.weekdays.contains(d),
+                    // Thứ của ngày bắt đầu luôn được chọn.
+                    onSelected: (selected) {
+                      if (d == start.weekday) return;
+                      onChanged(
+                        value.copyWith(
+                          weekdays: selected
+                              ? {...value.weekdays, d}
+                              : value.weekdays.difference({d}),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        if (value.isLunar)
+          ListTile(
+            title: Text(l10n.lunarDateLabel),
+            subtitle: Text(
+              [
+                _lunarText(l10n),
+                if (value.lunarDay == 30) l10n.lunar30Hint,
+              ].join('\n'),
+            ),
+            trailing: const Icon(Icons.edit),
+            onTap: () => _pickLunar(context),
+          ),
+        if (value.kind == RepeatKind.lunarYearly)
+          SwitchListTile(
+            title: Text(l10n.includeLeap),
+            value: value.includeLeap,
+            onChanged: (include) =>
+                onChanged(value.copyWith(includeLeap: include)),
+          ),
+        if (value.kind != RepeatKind.none)
+          ListTile(
+            title: Text(l10n.repeatUntil),
+            subtitle: Text(
+              until == null ? l10n.repeatForever : l10n.shortDateText(until),
+            ),
+            trailing: until == null
+                ? const Icon(Icons.edit_calendar)
+                : IconButton(
+                    tooltip: l10n.clearUntil,
+                    icon: const Icon(Icons.close),
+                    onPressed: () =>
+                        onChanged(value.copyWith(until: () => null)),
+                  ),
+            onTap: () => _pickUntil(context),
+          ),
+      ],
+    );
+  }
+}
+
+class _LunarDialog extends StatefulWidget {
+  const _LunarDialog({required this.value});
+
+  final RepeatChoice value;
+
+  @override
+  State<_LunarDialog> createState() => _LunarDialogState();
+}
+
+class _LunarDialogState extends State<_LunarDialog> {
+  late RepeatChoice _value = widget.value;
+
+  Widget _dropdown(
+    String label,
+    int value,
+    int count,
+    String Function(int) text,
+    ValueChanged<int> onChanged,
+  ) => DropdownButtonFormField<int>(
+    initialValue: value,
+    isExpanded: true,
+    menuMaxHeight: 360,
+    decoration: InputDecoration(labelText: label),
+    items: [
+      for (var i = 1; i <= count; i++)
+        DropdownMenuItem(value: i, child: Text(text(i))),
+    ],
+    onChanged: (v) => setState(() => onChanged(v!)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    return AlertDialog(
+      title: Text(l10n.lunarDateLabel),
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _dropdown(
+            l10n.lunarDay,
+            _value.lunarDay,
+            30,
+            l10n.lunarDayText,
+            (d) => _value = _value.copyWith(lunarDay: d),
+          ),
+          if (_value.kind == RepeatKind.lunarYearly) ...[
+            const SizedBox(height: 12),
+            _dropdown(
+              l10n.lunarMonth,
+              _value.lunarMonth,
+              12,
+              (m) => l10n.lunarMonthName('m$m', m),
+              (m) => _value = _value.copyWith(lunarMonth: m),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.leapMonth),
+              value: _value.lunarLeap,
+              onChanged: (leap) =>
+                  setState(() => _value = _value.copyWith(lunarLeap: leap)),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _value),
+          child: Text(l10n.done),
+        ),
+      ],
+    );
+  }
+}

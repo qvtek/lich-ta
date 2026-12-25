@@ -42,6 +42,8 @@ dependencies:
   drift_flutter: ^0.3.1
   uuid: ^4.7.0
   flutter_timezone: ^5.1.1
+  rrule: ^0.2.18
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

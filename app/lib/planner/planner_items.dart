@@ -2,16 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/days.dart';
+import '../data/occurrence.dart';
 import '../data/planner_repository.dart';
 
 /// Sự kiện và công việc đã đọc từ database.
 class PlannerItems {
   const PlannerItems(this.events, this.tasks);
 
-  final List<Event> events;
+  final List<Occurrence> events;
   final List<Task> tasks;
 
-  List<Event> eventsOn(DateTime day) => [
+  List<Occurrence> eventsOn(DateTime day) => [
     for (final e in events)
       if (e.occursOn(day)) e,
   ];
@@ -46,17 +47,17 @@ class PlannerItemsBuilder extends StatefulWidget {
 }
 
 class _PlannerItemsBuilderState extends State<PlannerItemsBuilder> {
-  late Stream<List<Event>> _events = _watchEvents();
+  late Stream<List<Occurrence>> _events = _watch();
   late final Stream<List<Task>> _tasks = widget.repository.watchTasks();
 
-  Stream<List<Event>> _watchEvents() =>
-      widget.repository.watchEvents(widget.first, widget.last);
+  Stream<List<Occurrence>> _watch() =>
+      widget.repository.watchOccurrences(widget.first, widget.last);
 
   @override
   void didUpdateWidget(PlannerItemsBuilder old) {
     super.didUpdateWidget(old);
     if (old.first != widget.first || old.last != widget.last) {
-      _events = _watchEvents();
+      _events = _watch();
     }
   }
 

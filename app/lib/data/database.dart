@@ -42,9 +42,8 @@ class Events extends Table with Synced {
   BoolColumn get allDay => boolean()();
   TextColumn get timezone => text()();
   TextColumn get calendarId => text().references(Calendars, #id)();
-  TextColumn get recurrenceType => textEnum<RecurrenceType>().withDefault(
-    Constant(RecurrenceType.none.name),
-  )();
+  TextColumn get recurrenceType =>
+      textEnum<RecurrenceType>().withDefault(const Constant('none'))();
   TextColumn get rrule => text().nullable()();
   IntColumn get lunarDay => integer().nullable()();
   IntColumn get lunarMonth => integer().nullable()();
@@ -52,6 +51,9 @@ class Events extends Table with Synced {
   TextColumn get lunarFreq => textEnum<LunarFrequency>().nullable()();
   BoolColumn get lunarIncludeLeap =>
       boolean().withDefault(const Constant(false))();
+
+  /// Ngày cuối còn lặp theo ngày âm. Lặp ngày dương thì nằm trong [rrule].
+  DateTimeColumn get lunarUntil => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -59,6 +61,8 @@ class Events extends Table with Synced {
 }
 
 /// Một lần của sự kiện lặp bị huỷ hoặc sửa riêng. Cột null là giữ như gốc.
+///
+/// [originalDate] là ngày lặp theo quy tắc, dạng 0 giờ UTC mang ngày trên lịch.
 class EventExceptions extends Table with Synced {
   TextColumn get eventId => text().references(Events, #id)();
   DateTimeColumn get originalDate => dateTime()();
@@ -110,7 +114,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(driftDatabase(name: 'lichta'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,6 +128,9 @@ class AppDatabase extends _$AppDatabase {
           updatedAt: DateTime.now().toUtc(),
         ),
       );
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(events, events.lunarUntil);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

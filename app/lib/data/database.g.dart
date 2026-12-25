@@ -490,7 +490,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(RecurrenceType.none.name),
+    defaultValue: const Constant('none'),
   ).withConverter<RecurrenceType>($EventsTable.$converterrecurrenceType);
   static const VerificationMeta _rruleMeta = const VerificationMeta('rrule');
   @override
@@ -561,6 +561,17 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _lunarUntilMeta = const VerificationMeta(
+    'lunarUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lunarUntil = GeneratedColumn<DateTime>(
+    'lunar_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -592,6 +603,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     lunarLeap,
     lunarFreq,
     lunarIncludeLeap,
+    lunarUntil,
     createdAt,
   ];
   @override
@@ -718,6 +730,12 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         ),
       );
     }
+    if (data.containsKey('lunar_until')) {
+      context.handle(
+        _lunarUntilMeta,
+        lunarUntil.isAcceptableOrUnknown(data['lunar_until']!, _lunarUntilMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -811,6 +829,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         DriftSqlType.bool,
         data['${effectivePrefix}lunar_include_leap'],
       )!,
+      lunarUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}lunar_until'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -854,6 +876,9 @@ class Event extends DataClass implements Insertable<Event> {
   final bool? lunarLeap;
   final LunarFrequency? lunarFreq;
   final bool lunarIncludeLeap;
+
+  /// Ngày cuối còn lặp theo ngày âm. Lặp ngày dương thì nằm trong [rrule].
+  final DateTime? lunarUntil;
   final DateTime createdAt;
   const Event({
     required this.updatedAt,
@@ -874,6 +899,7 @@ class Event extends DataClass implements Insertable<Event> {
     this.lunarLeap,
     this.lunarFreq,
     required this.lunarIncludeLeap,
+    this.lunarUntil,
     required this.createdAt,
   });
   @override
@@ -915,6 +941,9 @@ class Event extends DataClass implements Insertable<Event> {
       );
     }
     map['lunar_include_leap'] = Variable<bool>(lunarIncludeLeap);
+    if (!nullToAbsent || lunarUntil != null) {
+      map['lunar_until'] = Variable<DateTime>(lunarUntil);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -951,6 +980,9 @@ class Event extends DataClass implements Insertable<Event> {
           ? const Value.absent()
           : Value(lunarFreq),
       lunarIncludeLeap: Value(lunarIncludeLeap),
+      lunarUntil: lunarUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lunarUntil),
       createdAt: Value(createdAt),
     );
   }
@@ -983,6 +1015,7 @@ class Event extends DataClass implements Insertable<Event> {
         serializer.fromJson<String?>(json['lunarFreq']),
       ),
       lunarIncludeLeap: serializer.fromJson<bool>(json['lunarIncludeLeap']),
+      lunarUntil: serializer.fromJson<DateTime?>(json['lunarUntil']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1012,6 +1045,7 @@ class Event extends DataClass implements Insertable<Event> {
         $EventsTable.$converterlunarFreqn.toJson(lunarFreq),
       ),
       'lunarIncludeLeap': serializer.toJson<bool>(lunarIncludeLeap),
+      'lunarUntil': serializer.toJson<DateTime?>(lunarUntil),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1035,6 +1069,7 @@ class Event extends DataClass implements Insertable<Event> {
     Value<bool?> lunarLeap = const Value.absent(),
     Value<LunarFrequency?> lunarFreq = const Value.absent(),
     bool? lunarIncludeLeap,
+    Value<DateTime?> lunarUntil = const Value.absent(),
     DateTime? createdAt,
   }) => Event(
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1055,6 +1090,7 @@ class Event extends DataClass implements Insertable<Event> {
     lunarLeap: lunarLeap.present ? lunarLeap.value : this.lunarLeap,
     lunarFreq: lunarFreq.present ? lunarFreq.value : this.lunarFreq,
     lunarIncludeLeap: lunarIncludeLeap ?? this.lunarIncludeLeap,
+    lunarUntil: lunarUntil.present ? lunarUntil.value : this.lunarUntil,
     createdAt: createdAt ?? this.createdAt,
   );
   Event copyWithCompanion(EventsCompanion data) {
@@ -1085,6 +1121,9 @@ class Event extends DataClass implements Insertable<Event> {
       lunarIncludeLeap: data.lunarIncludeLeap.present
           ? data.lunarIncludeLeap.value
           : this.lunarIncludeLeap,
+      lunarUntil: data.lunarUntil.present
+          ? data.lunarUntil.value
+          : this.lunarUntil,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1110,6 +1149,7 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('lunarLeap: $lunarLeap, ')
           ..write('lunarFreq: $lunarFreq, ')
           ..write('lunarIncludeLeap: $lunarIncludeLeap, ')
+          ..write('lunarUntil: $lunarUntil, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1135,6 +1175,7 @@ class Event extends DataClass implements Insertable<Event> {
     lunarLeap,
     lunarFreq,
     lunarIncludeLeap,
+    lunarUntil,
     createdAt,
   );
   @override
@@ -1159,6 +1200,7 @@ class Event extends DataClass implements Insertable<Event> {
           other.lunarLeap == this.lunarLeap &&
           other.lunarFreq == this.lunarFreq &&
           other.lunarIncludeLeap == this.lunarIncludeLeap &&
+          other.lunarUntil == this.lunarUntil &&
           other.createdAt == this.createdAt);
 }
 
@@ -1181,6 +1223,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<bool?> lunarLeap;
   final Value<LunarFrequency?> lunarFreq;
   final Value<bool> lunarIncludeLeap;
+  final Value<DateTime?> lunarUntil;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const EventsCompanion({
@@ -1202,6 +1245,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.lunarLeap = const Value.absent(),
     this.lunarFreq = const Value.absent(),
     this.lunarIncludeLeap = const Value.absent(),
+    this.lunarUntil = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1224,6 +1268,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.lunarLeap = const Value.absent(),
     this.lunarFreq = const Value.absent(),
     this.lunarIncludeLeap = const Value.absent(),
+    this.lunarUntil = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : updatedAt = Value(updatedAt),
@@ -1254,6 +1299,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<bool>? lunarLeap,
     Expression<String>? lunarFreq,
     Expression<bool>? lunarIncludeLeap,
+    Expression<DateTime>? lunarUntil,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1276,6 +1322,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (lunarLeap != null) 'lunar_leap': lunarLeap,
       if (lunarFreq != null) 'lunar_freq': lunarFreq,
       if (lunarIncludeLeap != null) 'lunar_include_leap': lunarIncludeLeap,
+      if (lunarUntil != null) 'lunar_until': lunarUntil,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1300,6 +1347,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Value<bool?>? lunarLeap,
     Value<LunarFrequency?>? lunarFreq,
     Value<bool>? lunarIncludeLeap,
+    Value<DateTime?>? lunarUntil,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1322,6 +1370,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       lunarLeap: lunarLeap ?? this.lunarLeap,
       lunarFreq: lunarFreq ?? this.lunarFreq,
       lunarIncludeLeap: lunarIncludeLeap ?? this.lunarIncludeLeap,
+      lunarUntil: lunarUntil ?? this.lunarUntil,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1388,6 +1437,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     if (lunarIncludeLeap.present) {
       map['lunar_include_leap'] = Variable<bool>(lunarIncludeLeap.value);
     }
+    if (lunarUntil.present) {
+      map['lunar_until'] = Variable<DateTime>(lunarUntil.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1418,6 +1470,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('lunarLeap: $lunarLeap, ')
           ..write('lunarFreq: $lunarFreq, ')
           ..write('lunarIncludeLeap: $lunarIncludeLeap, ')
+          ..write('lunarUntil: $lunarUntil, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3461,6 +3514,7 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<bool?> lunarLeap,
   Value<LunarFrequency?> lunarFreq,
   Value<bool> lunarIncludeLeap,
+  Value<DateTime?> lunarUntil,
   required DateTime createdAt,
   Value<int> rowid,
 });
@@ -3483,6 +3537,7 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<bool?> lunarLeap,
   Value<LunarFrequency?> lunarFreq,
   Value<bool> lunarIncludeLeap,
+  Value<DateTime?> lunarUntil,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -3622,6 +3677,11 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<bool> get lunarIncludeLeap => $composableBuilder(
     column: $table.lunarIncludeLeap,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lunarUntil => $composableBuilder(
+    column: $table.lunarUntil,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3773,6 +3833,11 @@ class $$EventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get lunarUntil => $composableBuilder(
+    column: $table.lunarUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3866,6 +3931,11 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<bool> get lunarIncludeLeap => $composableBuilder(
     column: $table.lunarIncludeLeap,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lunarUntil => $composableBuilder(
+    column: $table.lunarUntil,
     builder: (column) => column,
   );
 
@@ -3967,6 +4037,7 @@ class $$EventsTableTableManager
                 Value<bool?> lunarLeap = const Value.absent(),
                 Value<LunarFrequency?> lunarFreq = const Value.absent(),
                 Value<bool> lunarIncludeLeap = const Value.absent(),
+                Value<DateTime?> lunarUntil = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventsCompanion(
@@ -3988,6 +4059,7 @@ class $$EventsTableTableManager
                 lunarLeap: lunarLeap,
                 lunarFreq: lunarFreq,
                 lunarIncludeLeap: lunarIncludeLeap,
+                lunarUntil: lunarUntil,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4011,6 +4083,7 @@ class $$EventsTableTableManager
                 Value<bool?> lunarLeap = const Value.absent(),
                 Value<LunarFrequency?> lunarFreq = const Value.absent(),
                 Value<bool> lunarIncludeLeap = const Value.absent(),
+                Value<DateTime?> lunarUntil = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => EventsCompanion.insert(
@@ -4032,6 +4105,7 @@ class $$EventsTableTableManager
                 lunarLeap: lunarLeap,
                 lunarFreq: lunarFreq,
                 lunarIncludeLeap: lunarIncludeLeap,
+                lunarUntil: lunarUntil,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

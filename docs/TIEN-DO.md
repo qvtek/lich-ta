@@ -10,7 +10,7 @@
 - [x] Actions chạy được, có APK chạy thử
 - [x] Màn hình tháng có ngày âm
 - [x] Database, sự kiện, công việc
-- [ ] Lặp theo ngày dương và ngày âm
+- [x] Lặp theo ngày dương và ngày âm
 - [ ] Nhắc giờ
 - [ ] Xem tuần, ngày, danh sách
 - [ ] Sao lưu, nhập và xuất .ics

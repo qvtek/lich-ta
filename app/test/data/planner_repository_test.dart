@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lichta/data/database.dart';
 import 'package:lichta/data/days.dart';
+import 'package:lichta/data/occurrence.dart';
 import 'package:lichta/data/planner_repository.dart';
 
 import 'test_database.dart';
@@ -22,7 +23,7 @@ void main() {
   tearDown(() => db.close());
 
   final day = DateTime.utc(2026, 12, 25);
-  Future<List<Event>> on(DateTime d) => repo.watchEvents(d, d).first;
+  Future<List<Occurrence>> on(DateTime d) => repo.watchOccurrences(d, d).first;
 
   test('Sự kiện có giờ: ghi, đọc lại đúng giờ', () async {
     await repo.saveEvent(
@@ -36,8 +37,8 @@ void main() {
     final event = (await on(day)).single;
     expect(event.startAt.toLocal(), DateTime(2026, 12, 25, 9, 30));
     expect(event.startAt.isUtc, isTrue);
-    expect(event.timezone, 'Asia/Ho_Chi_Minh');
-    expect(event.recurrenceType, RecurrenceType.none);
+    expect(event.event.timezone, 'Asia/Ho_Chi_Minh');
+    expect(event.event.recurrenceType, RecurrenceType.none);
     expect(await on(addDays(day, 1)), isEmpty);
     expect(await on(addDays(day, -1)), isEmpty);
   });
@@ -98,17 +99,17 @@ void main() {
     await repo.saveEvent(draft('Cũ'));
     final before = (await on(day)).single;
     now = now.add(const Duration(hours: 1));
-    await repo.saveEvent(draft('Mới'), id: before.id);
+    await repo.saveEvent(draft('Mới'), id: before.event.id);
     final after = (await on(day)).single;
     expect(after.title, 'Mới');
-    expect(after.id, before.id);
-    expect(after.createdAt, before.createdAt);
-    expect(after.updatedAt.isAfter(before.updatedAt), isTrue);
+    expect(after.event.id, before.event.id);
+    expect(after.event.createdAt, before.event.createdAt);
+    expect(after.event.updatedAt.isAfter(before.event.updatedAt), isTrue);
 
-    await repo.setEventDeleted(after.id, true);
+    await repo.setEventDeleted(after.event.id, true);
     expect(await on(day), isEmpty);
     expect(await db.select(db.events).get(), hasLength(1));
-    await repo.setEventDeleted(after.id, false);
+    await repo.setEventDeleted(after.event.id, false);
     expect(await on(day), hasLength(1));
   });
 
