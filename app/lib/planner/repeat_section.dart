@@ -51,6 +51,7 @@ enum RepeatKind {
 class RepeatChoice {
   const RepeatChoice({
     required this.kind,
+    required this.start,
     required this.weekdays,
     required this.lunarDay,
     required this.lunarMonth,
@@ -65,6 +66,7 @@ class RepeatChoice {
     final lunar = solarToLunar(start);
     final base = RepeatChoice(
       kind: RepeatKind.none,
+      start: start,
       weekdays: {start.weekday},
       lunarDay: lunar.day,
       lunarMonth: lunar.month,
@@ -102,6 +104,9 @@ class RepeatChoice {
 
   final RepeatKind kind;
 
+  /// Ngày bắt đầu, để biết có phải lùi ở tháng thiếu không.
+  final DateTime start;
+
   /// Luôn có thứ của ngày bắt đầu.
   final Set<int> weekdays;
   final int lunarDay;
@@ -131,10 +136,12 @@ class RepeatChoice {
     RepeatKind.monthly => SolarRecurrence.simple(
       SolarFrequency.monthly,
       until: until,
+      start: start,
     ),
     RepeatKind.yearly => SolarRecurrence.simple(
       SolarFrequency.yearly,
       until: until,
+      start: start,
     ),
     RepeatKind.lunarMonthly => LunarRecurrence.monthly(
       day: lunarDay,
@@ -153,6 +160,7 @@ class RepeatChoice {
   RepeatChoice movedTo(DateTime start, {required DateTime from}) {
     final lunar = solarToLunar(start);
     return copyWith(
+      start: start,
       weekdays: {
         ...weekdays.difference({from.weekday}),
         start.weekday,
@@ -165,6 +173,7 @@ class RepeatChoice {
 
   RepeatChoice copyWith({
     RepeatKind? kind,
+    DateTime? start,
     Set<int>? weekdays,
     int? lunarDay,
     int? lunarMonth,
@@ -174,6 +183,7 @@ class RepeatChoice {
     String? rrule,
   }) => RepeatChoice(
     kind: kind ?? this.kind,
+    start: start ?? this.start,
     weekdays: weekdays ?? this.weekdays,
     lunarDay: lunarDay ?? this.lunarDay,
     lunarMonth: lunarMonth ?? this.lunarMonth,
@@ -187,6 +197,7 @@ class RepeatChoice {
   bool operator ==(Object other) =>
       other is RepeatChoice &&
       other.kind == kind &&
+      other.start == start &&
       setEquals(other.weekdays, weekdays) &&
       other.lunarDay == lunarDay &&
       other.lunarMonth == lunarMonth &&
@@ -198,6 +209,7 @@ class RepeatChoice {
   @override
   int get hashCode => Object.hash(
     kind,
+    start,
     Object.hashAllUnordered(weekdays),
     lunarDay,
     lunarMonth,
@@ -289,6 +301,13 @@ class RepeatSection extends StatelessWidget {
     );
   }
 
+  String? _shortMonthHint(L10n l10n) => switch (value.kind) {
+    RepeatKind.monthly when start.day > 28 => l10n.shortMonthHint(start.day),
+    RepeatKind.yearly when start.month == 2 && start.day == 29 =>
+      l10n.leapDayHint,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
@@ -331,6 +350,11 @@ class RepeatSection extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        if (_shortMonthHint(l10n) case final hint?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(hint, style: Theme.of(context).textTheme.bodyMedium),
           ),
         if (value.kind == RepeatKind.weekly)
           Padding(

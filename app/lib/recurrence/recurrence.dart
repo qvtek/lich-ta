@@ -25,10 +25,14 @@ class SolarRecurrence extends Recurrence {
 
   /// Quy tắc đơn giản tạo từ giao diện. [weekdays] từ 1 (thứ Hai) đến 7, chỉ
   /// dùng khi lặp hằng tuần. [until] là ngày cuối cùng còn lặp.
+  ///
+  /// [start] là ngày gốc: tháng không có ngày đó (29, 30, 31) thì lùi về ngày
+  /// cuối tháng, không bỏ qua.
   factory SolarRecurrence.simple(
     SolarFrequency frequency, {
     Set<int> weekdays = const {},
     DateTime? until,
+    DateTime? start,
   }) {
     final byDay = [
       for (var d = 1; d <= 7; d++)
@@ -40,10 +44,27 @@ class SolarRecurrence extends Recurrence {
         'RRULE:FREQ=${frequency.name.toUpperCase()}',
         if (frequency == SolarFrequency.weekly && byDay.isNotEmpty)
           'BYDAY=${byDay.join(',')}',
+        if (start != null) ..._lastDayParts(frequency, start),
         if (until != null)
           'UNTIL=${until.year}${two(until.month)}${two(until.day)}T235959Z',
       ].join(';'),
     );
+  }
+
+  /// Phần thêm vào quy tắc để ngày gốc [start] không bị mất ở tháng thiếu:
+  /// lấy ngày cuối cùng có thật trong các ngày từ 28 đến ngày gốc.
+  static List<String> _lastDayParts(SolarFrequency frequency, DateTime start) {
+    final monthly = frequency == SolarFrequency.monthly && start.day > 28;
+    final leapDay =
+        frequency == SolarFrequency.yearly &&
+        start.month == DateTime.february &&
+        start.day == 29;
+    if (!monthly && !leapDay) return const [];
+    return [
+      if (leapDay) 'BYMONTH=2',
+      'BYMONTHDAY=${[for (var d = 28; d <= start.day; d++) d].join(',')}',
+      'BYSETPOS=-1',
+    ];
   }
 
   static const _dayCodes = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
@@ -77,7 +98,9 @@ class SolarRecurrence extends Recurrence {
         'BYMONTHDAY': '${start.day}',
       if (f == SolarFrequency.yearly) 'BYMONTH': '${start.month}',
     };
+    final lastDay = f == null ? const <String>[] : _lastDayParts(f, start);
     for (final MapEntry(:key, :value) in parts.entries) {
+      if (lastDay.contains('$key=$value')) continue;
       if (const {'FREQ', 'UNTIL', 'WKST'}.contains(key)) continue;
       if (key == 'BYDAY' &&
           f == SolarFrequency.weekly &&
@@ -91,6 +114,7 @@ class SolarRecurrence extends Recurrence {
       f,
       weekdays: {start.weekday, ...days},
       until: until,
+      start: start,
     );
   }
 

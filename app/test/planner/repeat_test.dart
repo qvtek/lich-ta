@@ -147,6 +147,28 @@ void main() {
     expect(find.text('Hằng tuần'), findsOneWidget);
   });
 
+  testWidgets('Lặp ngày 31 hằng tháng: có ghi chú, tháng thiếu vẫn hiện', (
+    tester,
+  ) async {
+    final repository = await pumpApp(tester, now: now);
+    await tester.tap(find.byKey(ValueKey(DateTime.utc(2026, 12, 31))));
+    await tester.pumpAndSettle();
+    await newEvent(tester, 'Đóng tiền nhà');
+    await tapText(tester, 'Lặp lại');
+    await tapText(tester, 'Hằng tháng theo ngày dương');
+    expect(find.textContaining('không có ngày 31'), findsOneWidget);
+    await tapText(tester, 'Lưu');
+    final february = await repository.occurrences(
+      DateTime.utc(2027, 2),
+      DateTime.utc(2027, 2, 28),
+    );
+    expect(february.single.originalDay, DateTime.utc(2027, 2, 28));
+    // Mở sửa lại vẫn nhận ra là hằng tháng.
+    await tapText(tester, 'Đóng tiền nhà');
+    await tapText(tester, 'Sửa mọi lần');
+    expect(find.text('Hằng tháng theo ngày dương'), findsOneWidget);
+  });
+
   testWidgets('Hằng tuần nhiều thứ, có ngày kết thúc', (tester) async {
     await pumpApp(tester, now: now);
     await newEvent(tester, 'Đi bơi');

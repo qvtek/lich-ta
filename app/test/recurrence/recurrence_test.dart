@@ -139,4 +139,71 @@ void main() {
       }
     });
   });
+
+  group('Ngày không phải tháng nào cũng có', () {
+    List<String> days(SolarFrequency f, DateTime start, DateTime to) {
+      final rule = SolarRecurrence.simple(f, start: start);
+      expect(rule.simplified(start)?.rrule, rule.rrule);
+      final all = rule.days(start: start, from: start, to: to).toList();
+      // Hỏi từ giữa chừng cũng phải ra cùng kết quả.
+      final middle = all[1];
+      expect(rule.days(start: start, from: middle, to: to), all.skip(1));
+      return [for (final d in all) '${d.day}/${d.month}'];
+    }
+
+    test('Ngày 31, 30, 29 hằng tháng lùi về cuối tháng', () {
+      final to = DateTime.utc(2027, 5, 31);
+      expect(days(SolarFrequency.monthly, DateTime.utc(2026, 12, 31), to), [
+        '31/12',
+        '31/1',
+        '28/2',
+        '31/3',
+        '30/4',
+        '31/5',
+      ]);
+      expect(days(SolarFrequency.monthly, DateTime.utc(2027, 1, 30), to), [
+        '30/1',
+        '28/2',
+        '30/3',
+        '30/4',
+        '30/5',
+      ]);
+      expect(
+        days(
+          SolarFrequency.monthly,
+          DateTime.utc(2028, 1, 29),
+          DateTime.utc(2028, 3, 31),
+        ),
+        ['29/1', '29/2', '29/3'],
+      );
+    });
+
+    test('Sinh nhật 29/2: năm không nhuận là 28/2', () {
+      expect(
+        days(
+          SolarFrequency.yearly,
+          DateTime.utc(2024, 2, 29),
+          DateTime.utc(2028, 12, 31),
+        ),
+        ['29/2', '28/2', '28/2', '28/2', '29/2'],
+      );
+    });
+
+    test('Ngày thường thì quy tắc vẫn gọn', () {
+      expect(
+        SolarRecurrence.simple(
+          SolarFrequency.monthly,
+          start: DateTime.utc(2026, 12, 28),
+        ).rrule,
+        'RRULE:FREQ=MONTHLY',
+      );
+      expect(
+        SolarRecurrence.simple(
+          SolarFrequency.yearly,
+          start: DateTime.utc(2026, 12, 31),
+        ).rrule,
+        'RRULE:FREQ=YEARLY',
+      );
+    });
+  });
 }

@@ -217,7 +217,8 @@ class _EventFormState extends State<EventForm> {
         );
         if (!length.isNegative) _end = _start.add(length);
       }
-      _repeat = value;
+      final start = dayOf(_start);
+      _repeat = value.copyWith(start: start, weekdays: {start.weekday});
       _ownRepeat = true;
     });
   }

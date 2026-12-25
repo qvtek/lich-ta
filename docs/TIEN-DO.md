@@ -17,6 +17,7 @@
 - [x] Sao lưu, nhập và xuất .ics (sao lưu, khôi phục đã thử đạt trên máy thật; chưa thử với file thật từ Google Lịch)
 - [x] Biểu tượng app: tờ lịch có trăng
 - [x] Mục Giới thiệu, hướng dẫn cài trong README
+- [x] Lời giới thiệu bản phát hành (`docs/loi-phat-hanh.md`)
 - [ ] Ký APK (đã cấu hình, chờ tạo khoá và thêm secret)
 - [ ] Phát hành bản đầu trên Releases
 

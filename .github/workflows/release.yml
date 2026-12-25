@@ -58,4 +58,4 @@ jobs:
           F="lich-ta-${GITHUB_REF_NAME}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$F"
           sha256sum "$F" > "$F.sha256"
-          gh release create "$GITHUB_REF_NAME" "$F" "$F.sha256" --draft --generate-notes
+          gh release create "$GITHUB_REF_NAME" "$F" "$F.sha256" --draft --title "Lịch Ta ${GITHUB_REF_NAME#v}" --notes-file ../docs/loi-phat-hanh.md

@@ -280,6 +280,15 @@
       }
     }
   },
+  "shortMonthHint": "Tháng nào không có ngày {day} thì tính ngày cuối tháng",
+  "@shortMonthHint": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "leapDayHint": "Năm không nhuận thì tính ngày 28/2",
   "useLunar": "Lặp theo ngày âm",
   "repeatUntil": "Lặp đến",
   "repeatForever": "Mãi mãi",
