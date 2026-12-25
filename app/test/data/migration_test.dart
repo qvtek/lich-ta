@@ -23,7 +23,7 @@ void main() {
         "'2026-12-25T00:00:00.000Z')",
       );
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, 3);
     final event = await db.select(db.events).getSingle();
     expect(event.title, 'Cũ');
     expect(event.lunarUntil, isNull);

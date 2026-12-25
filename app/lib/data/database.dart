@@ -107,7 +107,44 @@ class Reminders extends Table with Synced {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Calendars, Events, EventExceptions, Tasks, Reminders])
+/// Tài khoản đồng bộ của máy này, nhiều nhất một dòng. Không nằm trong file
+/// sao lưu.
+class SyncAccounts extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  TextColumn get server => text()();
+  TextColumn get username => text()();
+  TextColumn get token => text()();
+
+  /// Chỗ đã nhận tới, do máy chủ đặt.
+  TextColumn get cursor => text().withDefault(const Constant(''))();
+  DateTimeColumn get lastSyncAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Bản của từng mục mà máy này và máy chủ đã khớp nhau lần gần nhất. Khác với
+/// bản đang có trong máy nghĩa là còn thay đổi chưa gửi.
+class SyncBases extends Table {
+  TextColumn get kind => text()();
+  TextColumn get id => text()();
+  TextColumn get content => text()();
+
+  @override
+  Set<Column> get primaryKey => {kind, id};
+}
+
+@DriftDatabase(
+  tables: [
+    Calendars,
+    Events,
+    EventExceptions,
+    Tasks,
+    Reminders,
+    SyncAccounts,
+    SyncBases,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -121,7 +158,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -138,6 +175,10 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(events, events.lunarUntil);
+      if (from < 3) {
+        await m.createTable(syncAccounts);
+        await m.createTable(syncBases);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

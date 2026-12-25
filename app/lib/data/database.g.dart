@@ -3172,6 +3172,657 @@ class RemindersCompanion extends UpdateCompanion<Reminder> {
   }
 }
 
+class $SyncAccountsTable extends SyncAccounts
+    with TableInfo<$SyncAccountsTable, SyncAccount> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncAccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _serverMeta = const VerificationMeta('server');
+  @override
+  late final GeneratedColumn<String> server = GeneratedColumn<String>(
+    'server',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tokenMeta = const VerificationMeta('token');
+  @override
+  late final GeneratedColumn<String> token = GeneratedColumn<String>(
+    'token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cursorMeta = const VerificationMeta('cursor');
+  @override
+  late final GeneratedColumn<String> cursor = GeneratedColumn<String>(
+    'cursor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    server,
+    username,
+    token,
+    cursor,
+    lastSyncAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncAccount> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('server')) {
+      context.handle(
+        _serverMeta,
+        server.isAcceptableOrUnknown(data['server']!, _serverMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverMeta);
+    }
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usernameMeta);
+    }
+    if (data.containsKey('token')) {
+      context.handle(
+        _tokenMeta,
+        token.isAcceptableOrUnknown(data['token']!, _tokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tokenMeta);
+    }
+    if (data.containsKey('cursor')) {
+      context.handle(
+        _cursorMeta,
+        cursor.isAcceptableOrUnknown(data['cursor']!, _cursorMeta),
+      );
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncAccount map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncAccount(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      server: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server'],
+      )!,
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      )!,
+      cursor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cursor'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+    );
+  }
+
+  @override
+  $SyncAccountsTable createAlias(String alias) {
+    return $SyncAccountsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncAccount extends DataClass implements Insertable<SyncAccount> {
+  final int id;
+  final String server;
+  final String username;
+  final String token;
+
+  /// Chỗ đã nhận tới, do máy chủ đặt.
+  final String cursor;
+  final DateTime? lastSyncAt;
+  const SyncAccount({
+    required this.id,
+    required this.server,
+    required this.username,
+    required this.token,
+    required this.cursor,
+    this.lastSyncAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['server'] = Variable<String>(server);
+    map['username'] = Variable<String>(username);
+    map['token'] = Variable<String>(token);
+    map['cursor'] = Variable<String>(cursor);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
+    }
+    return map;
+  }
+
+  SyncAccountsCompanion toCompanion(bool nullToAbsent) {
+    return SyncAccountsCompanion(
+      id: Value(id),
+      server: Value(server),
+      username: Value(username),
+      token: Value(token),
+      cursor: Value(cursor),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+    );
+  }
+
+  factory SyncAccount.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncAccount(
+      id: serializer.fromJson<int>(json['id']),
+      server: serializer.fromJson<String>(json['server']),
+      username: serializer.fromJson<String>(json['username']),
+      token: serializer.fromJson<String>(json['token']),
+      cursor: serializer.fromJson<String>(json['cursor']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'server': serializer.toJson<String>(server),
+      'username': serializer.toJson<String>(username),
+      'token': serializer.toJson<String>(token),
+      'cursor': serializer.toJson<String>(cursor),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
+    };
+  }
+
+  SyncAccount copyWith({
+    int? id,
+    String? server,
+    String? username,
+    String? token,
+    String? cursor,
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+  }) => SyncAccount(
+    id: id ?? this.id,
+    server: server ?? this.server,
+    username: username ?? this.username,
+    token: token ?? this.token,
+    cursor: cursor ?? this.cursor,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+  );
+  SyncAccount copyWithCompanion(SyncAccountsCompanion data) {
+    return SyncAccount(
+      id: data.id.present ? data.id.value : this.id,
+      server: data.server.present ? data.server.value : this.server,
+      username: data.username.present ? data.username.value : this.username,
+      token: data.token.present ? data.token.value : this.token,
+      cursor: data.cursor.present ? data.cursor.value : this.cursor,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncAccount(')
+          ..write('id: $id, ')
+          ..write('server: $server, ')
+          ..write('username: $username, ')
+          ..write('token: $token, ')
+          ..write('cursor: $cursor, ')
+          ..write('lastSyncAt: $lastSyncAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, server, username, token, cursor, lastSyncAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncAccount &&
+          other.id == this.id &&
+          other.server == this.server &&
+          other.username == this.username &&
+          other.token == this.token &&
+          other.cursor == this.cursor &&
+          other.lastSyncAt == this.lastSyncAt);
+}
+
+class SyncAccountsCompanion extends UpdateCompanion<SyncAccount> {
+  final Value<int> id;
+  final Value<String> server;
+  final Value<String> username;
+  final Value<String> token;
+  final Value<String> cursor;
+  final Value<DateTime?> lastSyncAt;
+  const SyncAccountsCompanion({
+    this.id = const Value.absent(),
+    this.server = const Value.absent(),
+    this.username = const Value.absent(),
+    this.token = const Value.absent(),
+    this.cursor = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+  });
+  SyncAccountsCompanion.insert({
+    this.id = const Value.absent(),
+    required String server,
+    required String username,
+    required String token,
+    this.cursor = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+  }) : server = Value(server),
+       username = Value(username),
+       token = Value(token);
+  static Insertable<SyncAccount> custom({
+    Expression<int>? id,
+    Expression<String>? server,
+    Expression<String>? username,
+    Expression<String>? token,
+    Expression<String>? cursor,
+    Expression<DateTime>? lastSyncAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (server != null) 'server': server,
+      if (username != null) 'username': username,
+      if (token != null) 'token': token,
+      if (cursor != null) 'cursor': cursor,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+    });
+  }
+
+  SyncAccountsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? server,
+    Value<String>? username,
+    Value<String>? token,
+    Value<String>? cursor,
+    Value<DateTime?>? lastSyncAt,
+  }) {
+    return SyncAccountsCompanion(
+      id: id ?? this.id,
+      server: server ?? this.server,
+      username: username ?? this.username,
+      token: token ?? this.token,
+      cursor: cursor ?? this.cursor,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (server.present) {
+      map['server'] = Variable<String>(server.value);
+    }
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (cursor.present) {
+      map['cursor'] = Variable<String>(cursor.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncAccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('server: $server, ')
+          ..write('username: $username, ')
+          ..write('token: $token, ')
+          ..write('cursor: $cursor, ')
+          ..write('lastSyncAt: $lastSyncAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncBasesTable extends SyncBases
+    with TableInfo<$SyncBasesTable, SyncBase> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncBasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, id, content];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_bases';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncBase> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, id};
+  @override
+  SyncBase map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncBase(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncBasesTable createAlias(String alias) {
+    return $SyncBasesTable(attachedDatabase, alias);
+  }
+}
+
+class SyncBase extends DataClass implements Insertable<SyncBase> {
+  final String kind;
+  final String id;
+  final String content;
+  const SyncBase({required this.kind, required this.id, required this.content});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['id'] = Variable<String>(id);
+    map['content'] = Variable<String>(content);
+    return map;
+  }
+
+  SyncBasesCompanion toCompanion(bool nullToAbsent) {
+    return SyncBasesCompanion(
+      kind: Value(kind),
+      id: Value(id),
+      content: Value(content),
+    );
+  }
+
+  factory SyncBase.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncBase(
+      kind: serializer.fromJson<String>(json['kind']),
+      id: serializer.fromJson<String>(json['id']),
+      content: serializer.fromJson<String>(json['content']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'id': serializer.toJson<String>(id),
+      'content': serializer.toJson<String>(content),
+    };
+  }
+
+  SyncBase copyWith({String? kind, String? id, String? content}) => SyncBase(
+    kind: kind ?? this.kind,
+    id: id ?? this.id,
+    content: content ?? this.content,
+  );
+  SyncBase copyWithCompanion(SyncBasesCompanion data) {
+    return SyncBase(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+      content: data.content.present ? data.content.value : this.content,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncBase(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('content: $content')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, id, content);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncBase &&
+          other.kind == this.kind &&
+          other.id == this.id &&
+          other.content == this.content);
+}
+
+class SyncBasesCompanion extends UpdateCompanion<SyncBase> {
+  final Value<String> kind;
+  final Value<String> id;
+  final Value<String> content;
+  final Value<int> rowid;
+  const SyncBasesCompanion({
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.content = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncBasesCompanion.insert({
+    required String kind,
+    required String id,
+    required String content,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       id = Value(id),
+       content = Value(content);
+  static Insertable<SyncBase> custom({
+    Expression<String>? kind,
+    Expression<String>? id,
+    Expression<String>? content,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (content != null) 'content': content,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncBasesCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? id,
+    Value<String>? content,
+    Value<int>? rowid,
+  }) {
+    return SyncBasesCompanion(
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      content: content ?? this.content,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncBasesCompanion(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('content: $content, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3182,6 +3833,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $TasksTable tasks = $TasksTable(this);
   late final $RemindersTable reminders = $RemindersTable(this);
+  late final $SyncAccountsTable syncAccounts = $SyncAccountsTable(this);
+  late final $SyncBasesTable syncBases = $SyncBasesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3192,6 +3845,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     eventExceptions,
     tasks,
     reminders,
+    syncAccounts,
+    syncBases,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -5154,6 +5809,393 @@ typedef $$RemindersTableProcessedTableManager =
       Reminder,
       PrefetchHooks Function()
     >;
+typedef $$SyncAccountsTableCreateCompanionBuilder =
+    SyncAccountsCompanion Function({
+      Value<int> id,
+      required String server,
+      required String username,
+      required String token,
+      Value<String> cursor,
+      Value<DateTime?> lastSyncAt,
+    });
+typedef $$SyncAccountsTableUpdateCompanionBuilder =
+    SyncAccountsCompanion Function({
+      Value<int> id,
+      Value<String> server,
+      Value<String> username,
+      Value<String> token,
+      Value<String> cursor,
+      Value<DateTime?> lastSyncAt,
+    });
+
+class $$SyncAccountsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncAccountsTable> {
+  $$SyncAccountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get server => $composableBuilder(
+    column: $table.server,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncAccountsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncAccountsTable> {
+  $$SyncAccountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get server => $composableBuilder(
+    column: $table.server,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncAccountsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncAccountsTable> {
+  $$SyncAccountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get server =>
+      $composableBuilder(column: $table.server, builder: (column) => column);
+
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<String> get token =>
+      $composableBuilder(column: $table.token, builder: (column) => column);
+
+  GeneratedColumn<String> get cursor =>
+      $composableBuilder(column: $table.cursor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncAccountsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncAccountsTable,
+          SyncAccount,
+          $$SyncAccountsTableFilterComposer,
+          $$SyncAccountsTableOrderingComposer,
+          $$SyncAccountsTableAnnotationComposer,
+          $$SyncAccountsTableCreateCompanionBuilder,
+          $$SyncAccountsTableUpdateCompanionBuilder,
+          (
+            SyncAccount,
+            BaseReferences<_$AppDatabase, $SyncAccountsTable, SyncAccount>,
+          ),
+          SyncAccount,
+          PrefetchHooks Function()
+        > {
+  $$SyncAccountsTableTableManager(_$AppDatabase db, $SyncAccountsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncAccountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncAccountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncAccountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> server = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<String> token = const Value.absent(),
+                Value<String> cursor = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+              }) => SyncAccountsCompanion(
+                id: id,
+                server: server,
+                username: username,
+                token: token,
+                cursor: cursor,
+                lastSyncAt: lastSyncAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String server,
+                required String username,
+                required String token,
+                Value<String> cursor = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+              }) => SyncAccountsCompanion.insert(
+                id: id,
+                server: server,
+                username: username,
+                token: token,
+                cursor: cursor,
+                lastSyncAt: lastSyncAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncAccountsTable, SyncAccount>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncAccountsTable,
+                    SyncAccount
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncAccountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncAccountsTable,
+      SyncAccount,
+      $$SyncAccountsTableFilterComposer,
+      $$SyncAccountsTableOrderingComposer,
+      $$SyncAccountsTableAnnotationComposer,
+      $$SyncAccountsTableCreateCompanionBuilder,
+      $$SyncAccountsTableUpdateCompanionBuilder,
+      (
+        SyncAccount,
+        BaseReferences<_$AppDatabase, $SyncAccountsTable, SyncAccount>,
+      ),
+      SyncAccount,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncBasesTableCreateCompanionBuilder = SyncBasesCompanion Function({
+  required String kind,
+  required String id,
+  required String content,
+  Value<int> rowid,
+});
+typedef $$SyncBasesTableUpdateCompanionBuilder = SyncBasesCompanion Function({
+  Value<String> kind,
+  Value<String> id,
+  Value<String> content,
+  Value<int> rowid,
+});
+
+class $$SyncBasesTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncBasesTable> {
+  $$SyncBasesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncBasesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncBasesTable> {
+  $$SyncBasesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncBasesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncBasesTable> {
+  $$SyncBasesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+}
+
+class $$SyncBasesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncBasesTable,
+          SyncBase,
+          $$SyncBasesTableFilterComposer,
+          $$SyncBasesTableOrderingComposer,
+          $$SyncBasesTableAnnotationComposer,
+          $$SyncBasesTableCreateCompanionBuilder,
+          $$SyncBasesTableUpdateCompanionBuilder,
+          (SyncBase, BaseReferences<_$AppDatabase, $SyncBasesTable, SyncBase>),
+          SyncBase,
+          PrefetchHooks Function()
+        > {
+  $$SyncBasesTableTableManager(_$AppDatabase db, $SyncBasesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncBasesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncBasesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncBasesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncBasesCompanion(
+                kind: kind,
+                id: id,
+                content: content,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required String id,
+                required String content,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncBasesCompanion.insert(
+                kind: kind,
+                id: id,
+                content: content,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncBasesTable, SyncBase>(table),
+                  BaseReferences<_$AppDatabase, $SyncBasesTable, SyncBase>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncBasesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncBasesTable,
+      SyncBase,
+      $$SyncBasesTableFilterComposer,
+      $$SyncBasesTableOrderingComposer,
+      $$SyncBasesTableAnnotationComposer,
+      $$SyncBasesTableCreateCompanionBuilder,
+      $$SyncBasesTableUpdateCompanionBuilder,
+      (SyncBase, BaseReferences<_$AppDatabase, $SyncBasesTable, SyncBase>),
+      SyncBase,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5168,4 +6210,8 @@ class $AppDatabaseManager {
       $$TasksTableTableManager(_db, _db.tasks);
   $$RemindersTableTableManager get reminders =>
       $$RemindersTableTableManager(_db, _db.reminders);
+  $$SyncAccountsTableTableManager get syncAccounts =>
+      $$SyncAccountsTableTableManager(_db, _db.syncAccounts);
+  $$SyncBasesTableTableManager get syncBases =>
+      $$SyncBasesTableTableManager(_db, _db.syncBases);
 }

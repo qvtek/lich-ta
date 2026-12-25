@@ -7,6 +7,7 @@ import 'database.dart';
 import 'days.dart';
 import 'occurrence.dart';
 import 'planner_data.dart';
+import '../sync/sync_store.dart';
 
 /// Múi giờ đang đặt trên máy, ví dụ Asia/Ho_Chi_Minh.
 Future<String> deviceTimezone() async =>
@@ -90,6 +91,9 @@ class PlannerRepository {
 
   /// Sao lưu, khôi phục, nhập và xuất.
   late final transfer = PlannerTransfer(_db);
+
+  /// Phần đồng bộ với máy chủ.
+  late final syncStore = SyncStore(_db);
 
   Future<String> timezone() => _timezone();
 
@@ -330,8 +334,16 @@ class PlannerRepository {
     });
   }
 
-  /// Báo mỗi khi có dữ liệu thay đổi.
-  Stream<void> get changes => _db.tableUpdates();
+  /// Báo mỗi khi có dữ liệu lịch thay đổi.
+  Stream<void> get changes => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([
+      _db.calendars,
+      _db.events,
+      _db.eventExceptions,
+      _db.tasks,
+      _db.reminders,
+    ]),
+  );
 
   Future<List<Reminder>> allReminders() =>
       (_db.select(_db.reminders)..where((r) => r.deletedAt.isNull())).get();
