@@ -22,6 +22,8 @@ docker compose up -d --build
 
 Máy chủ nghe ở `127.0.0.1:8080`. Trỏ reverse proxy (Caddy, Nginx, Cloudflare Tunnel...) có **HTTPS** vào đó. Muốn đổi địa chỉ thì xem `.env.example`.
 
+Máy đã có Traefik (đọc nhãn Docker) thì không cần bước trỏ: điền phần Traefik trong `.env` theo `.env.example` rồi chạy lại lệnh trên. Đừng gắn trang đăng nhập SSO trước địa chỉ này, app sẽ không vào được.
+
 ## Tài khoản
 
 ```bash

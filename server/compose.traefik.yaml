@@ -1,0 +1,19 @@
+# Đi qua Traefik có sẵn trên máy. Bật bằng dòng COMPOSE_FILE trong .env.
+services:
+  server:
+    # Traefik gọi thẳng vào container, không cần mở cổng.
+    ports: !reset []
+    networks: [default, traefik]
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: ${TRAEFIK_NETWORK:?chưa đặt trong file .env}
+      traefik.http.routers.lichta.rule: Host(`${LICHTA_DOMAIN:?chưa đặt trong file .env}`)
+      traefik.http.routers.lichta.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.lichta.tls: 'true'
+      traefik.http.routers.lichta.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-}
+      traefik.http.services.lichta.loadbalancer.server.port: '8080'
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK}
