@@ -164,7 +164,7 @@ Có `updated_at` và `deleted_at` (xoá mềm) ngay từ đầu để sau này �
 ## 10. GitHub và phát hành
 
 - Mỗi lần push: chạy phân tích code và test.
-- Gắn tag `v*`: build APK ký, đưa lên Releases kèm mã SHA-256.
+- Chạy tay workflow "Phát hành" với số phiên bản: build APK ký, tạo bản nháp trên Releases kèm mã SHA-256. Bấm Publish mới công khai và tạo tag.
 - Keystore và mật khẩu nằm trong GitHub Secrets. Giữ thêm một bản sao lưu ngoài GitHub, mất là không ra bản cập nhật cài đè được.
 - Repo public: không commit token, mật khẩu, địa chỉ IP nội bộ hay dữ liệu lịch thật.
 - Google đang siết việc cài app từ nhà phát triển chưa xác minh, dự kiến áp dụng toàn cầu trong 2027. Trước khi phát rộng, đăng ký Android Developer Console và package id: https://developer.android.com/developer-verification

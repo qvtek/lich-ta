@@ -1,19 +1,30 @@
-# Gắn tag v1.0.0 thì build APK ký và tạo bản nháp trên Releases.
+# Vào Actions, chọn "Phát hành", bấm Run workflow, nhập số phiên bản: build APK
+# ký và tạo bản nháp trên Releases. Tag được tạo khi bấm Publish.
 # Tải bản nháp về thử trên máy thật rồi mới bấm Publish.
 # Cần 2 secret: KEYSTORE_BASE64, KEYSTORE_PASSWORD
 name: Phát hành
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Số phiên bản, ví dụ 0.1.0'
+        required: true
+        default: '0.1.0'
 permissions:
   contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
     defaults:
       run:
         working-directory: app
     steps:
+      - name: Kiểm tra số phiên bản
+        working-directory: .
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Số phiên bản phải dạng 1.0.0, không có chữ v"; exit 1; }
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
@@ -45,7 +56,7 @@ jobs:
         run: |
           flutter pub get
           flutter test
-          flutter build apk --release --build-name="${GITHUB_REF_NAME#v}" --build-number="$GITHUB_RUN_NUMBER"
+          flutter build apk --release --build-name="$VERSION" --build-number="$GITHUB_RUN_NUMBER"
       - name: Kiểm tra ký đúng khoá phát hành
         env:
           # Dấu vân tay của chứng chỉ, công khai được. Khác đi là máy đã cài không cập nhật được.
@@ -58,7 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          F="lich-ta-${GITHUB_REF_NAME}.apk"
+          F="lich-ta-$VERSION.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$F"
           sha256sum "$F" > "$F.sha256"
-          gh release create "$GITHUB_REF_NAME" "$F" "$F.sha256" --draft --title "Lịch Ta ${GITHUB_REF_NAME#v}" --notes-file ../docs/loi-phat-hanh.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" "$F" "$F.sha256" --draft --title "Lịch Ta $VERSION" --notes-file ../docs/loi-phat-hanh.md
