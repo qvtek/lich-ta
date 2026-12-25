@@ -165,6 +165,7 @@ Có `updated_at` và `deleted_at` (xoá mềm) ngay từ đầu để sau này �
 
 - Mỗi lần push: chạy phân tích code và test.
 - Chạy tay workflow "Phát hành" với số phiên bản: build APK ký, tạo bản nháp trên Releases kèm mã SHA-256. Bấm Publish mới công khai và tạo tag.
+- **Đánh số:** trước khi tăng số phiên bản phải hỏi chủ dự án. Sửa nhẹ thì gom lại hoặc thay file, giữ nguyên số; tính năng mới lên 1.1, 1.2; lỗi nặng thì đề nghị tăng số. Số bản dựng trong mục Giới thiệu tự tăng để phân biệt.
 - Keystore và mật khẩu nằm trong GitHub Secrets. Giữ thêm một bản sao lưu ngoài GitHub, mất là không ra bản cập nhật cài đè được.
 - Repo public: không commit token, mật khẩu, địa chỉ IP nội bộ hay dữ liệu lịch thật.
 - Google đang siết việc cài app từ nhà phát triển chưa xác minh, dự kiến áp dụng toàn cầu trong 2027. Trước khi phát rộng, đăng ký Android Developer Console và package id: https://developer.android.com/developer-verification

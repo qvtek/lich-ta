@@ -120,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Cài đặt');
     await tapText(tester, 'Giới thiệu');
-    expect(find.text('1.2.3'), findsOneWidget);
+    expect(find.text('1.2.3 (bản dựng 4)'), findsOneWidget);
     expect(find.textContaining('Hồ Ngọc Đức'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Xem giấy phép'), findsOneWidget);
   });

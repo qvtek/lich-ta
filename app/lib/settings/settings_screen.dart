@@ -16,7 +16,7 @@ class SettingsScreen extends StatelessWidget {
     showAboutDialog(
       context: context,
       applicationName: l10n.appTitle,
-      applicationVersion: info.version,
+      applicationVersion: l10n.versionBuild(info.version, info.buildNumber),
       children: [Text(l10n.aboutBody)],
     );
   }

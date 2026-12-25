@@ -1,5 +1,7 @@
 # Vào Actions, chọn "Phát hành", bấm Run workflow, nhập số phiên bản: build APK
 # ký và tạo bản nháp trên Releases. Tag được tạo khi bấm Publish.
+# Số đã có bản nháp thì thay file trong bản nháp đó. Số đã công khai thì phải
+# đánh dấu ô thay file. Đổi số phiên bản phải hỏi chủ dự án trước.
 # Tải bản nháp về thử trên máy thật rồi mới bấm Publish.
 # Cần 2 secret: KEYSTORE_BASE64, KEYSTORE_PASSWORD
 name: Phát hành
@@ -9,7 +11,11 @@ on:
       version:
         description: 'Số phiên bản, ví dụ 0.1.0'
         required: true
-        default: '0.1.0'
+        default: '1.0.0'
+      replace:
+        description: 'Thay file của bản đã công khai, giữ nguyên số'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -26,6 +32,23 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Số phiên bản phải dạng 1.0.0, không có chữ v"; exit 1; }
       - uses: actions/checkout@v7
+      - name: Xem số này đã phát hành chưa
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPLACE: ${{ inputs.replace }}
+        run: |
+          DRAFT=$(gh release list --limit 100 --json tagName,isDraft --jq ".[] | select(.tagName == \"v$VERSION\") | .isDraft")
+          case "$DRAFT" in
+            '') STATE=new ;;
+            true) STATE=draft ;;
+            false) STATE=public ;;
+            *) echo "Có nhiều bản cùng số $VERSION, xoá bớt trước"; exit 1 ;;
+          esac
+          if [ "$STATE" = public ] && [ "$REPLACE" != true ]; then
+            echo "Bản $VERSION đã công khai. Muốn thay file thì đánh dấu ô thay file."; exit 1
+          fi
+          echo "STATE=$STATE" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -65,11 +88,18 @@ jobs:
           SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
           grep -qi "SHA-256 digest: $CERT" certs.txt || { echo "APK không ký bằng khoá phát hành"; exit 1; }
-      - name: Tạo bản nháp trên Releases
+      - name: Đưa lên Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           F="lich-ta-$VERSION.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$F"
           sha256sum "$F" > "$F.sha256"
-          gh release create "v$VERSION" --target "$GITHUB_SHA" "$F" "$F.sha256" --draft --title "Lịch Ta $VERSION" --notes-file ../docs/loi-phat-hanh.md
+          NOTES=../docs/loi-phat-hanh.md
+          case "$STATE" in
+            new) gh release create "v$VERSION" --target "$GITHUB_SHA" "$F" "$F.sha256" --draft --title "Lịch Ta $VERSION" --notes-file "$NOTES" ;;
+            draft)
+              gh release upload "v$VERSION" "$F" "$F.sha256" --clobber
+              gh release edit "v$VERSION" --draft --target "$GITHUB_SHA" --notes-file "$NOTES" ;;
+            public) gh release upload "v$VERSION" "$F" "$F.sha256" --clobber ;;
+          esac

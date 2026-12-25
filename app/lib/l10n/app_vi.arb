@@ -524,5 +524,16 @@
         "type": "int"
       }
     }
+  },
+  "versionBuild": "{version} (bản dựng {build})",
+  "@versionBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
   }
 }
