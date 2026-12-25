@@ -1,0 +1,180 @@
+{
+  "@@locale": "vi",
+  "appTitle": "Lịch Ta",
+  "today": "Hôm nay",
+  "pickDate": "Chọn ngày",
+  "monthTitle": "Tháng {month}, {year}",
+  "@monthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, d1{T2} d2{T3} d3{T4} d4{T5} d5{T6} d6{T7} d7{CN} other{}}",
+  "@weekdayShort": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayLong": "{day, select, d1{Thứ Hai} d2{Thứ Ba} d3{Thứ Tư} d4{Thứ Năm} d5{Thứ Sáu} d6{Thứ Bảy} d7{Chủ Nhật} other{}}",
+  "@weekdayLong": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "solarDate": "{weekday}, {day} tháng {month}, {year}",
+  "@solarDate": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarDate": "Ngày {day} tháng {month} năm {year}",
+  "@lunarDate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarDayEarly": "mùng {day}",
+  "@lunarDayEarly": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "lunarMonthLeap": "{month} nhuận",
+  "@lunarMonthLeap": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarMonthName": "{month, select, m1{giêng} m12{chạp} other{{number}}}",
+  "@lunarMonthName": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lunarFirstLeap": "{day}/{month}N",
+  "@lunarFirstLeap": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "lunarMonthSize": "{size, select, full{Tháng đủ (30 ngày)} other{Tháng thiếu (29 ngày)}}",
+  "@lunarMonthSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "canChi": "{can} {chi}",
+  "@canChi": {
+    "placeholders": {
+      "can": {
+        "type": "String"
+      },
+      "chi": {
+        "type": "String"
+      }
+    }
+  },
+  "can": "{name, select, giap{Giáp} at{Ất} binh{Bính} dinh{Đinh} mau{Mậu} ky{Kỷ} canh{Canh} tan{Tân} nham{Nhâm} quy{Quý} other{}}",
+  "@can": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chi": "{name, select, ty{Tý} suu{Sửu} dan{Dần} mao{Mão} thin{Thìn} ti{Tỵ} ngo{Ngọ} mui{Mùi} than{Thân} dau{Dậu} tuat{Tuất} hoi{Hợi} other{}}",
+  "@chi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holiday": "{name, select, newYear{Tết Dương lịch} partyDay{Ngày thành lập Đảng} doctorsDay{Ngày Thầy thuốc Việt Nam} womensDay{Quốc tế Phụ nữ} reunification{Ngày Giải phóng miền Nam} labourDay{Quốc tế Lao động} childrensDay{Quốc tế Thiếu nhi} invalidsDay{Ngày Thương binh Liệt sĩ} nationalDay{Quốc khánh} vietnameseWomensDay{Ngày Phụ nữ Việt Nam} teachersDay{Ngày Nhà giáo Việt Nam} cultureDay{Ngày Văn hóa Việt Nam} armyDay{Ngày thành lập Quân đội} christmas{Giáng sinh} tet1{Mùng 1 Tết} tet2{Mùng 2 Tết} tet3{Mùng 3 Tết} firstFullMoon{Tết Nguyên tiêu} coldFood{Tết Hàn thực} hungKings{Giỗ Tổ Hùng Vương} vesak{Lễ Phật đản} midYear{Tết Đoan ngọ} vuLan{Lễ Vu lan} midAutumn{Tết Trung thu} kitchenGods{Ông Công ông Táo} newYearsEve{Giao thừa} other{}}",
+  "@holiday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayCanChi": "Ngày {name}",
+  "@dayCanChi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "monthCanChi": "Tháng {name}",
+  "@monthCanChi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yearCanChi": "Năm {name}",
+  "@yearCanChi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cellLabel": "{solar}. Âm lịch: {lunar}",
+  "@cellLabel": {
+    "placeholders": {
+      "solar": {
+        "type": "String"
+      },
+      "lunar": {
+        "type": "String"
+      }
+    }
+  }
+}
