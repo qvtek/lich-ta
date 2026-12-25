@@ -1,6 +1,6 @@
 # Gắn tag v1.0.0 thì build APK ký và tạo bản nháp trên Releases.
 # Tải bản nháp về thử trên máy thật rồi mới bấm Publish.
-# Cần 2 secret, tạo bằng tools/tao-khoa-ky.ps1: KEYSTORE_BASE64, KEYSTORE_PASSWORD
+# Cần 2 secret: KEYSTORE_BASE64, KEYSTORE_PASSWORD
 name: Phát hành
 on:
   push:
@@ -46,11 +46,14 @@ jobs:
           flutter pub get
           flutter test
           flutter build apk --release --build-name="${GITHUB_REF_NAME#v}" --build-number="$GITHUB_RUN_NUMBER"
-      - name: Kiểm tra không ký nhầm khoá debug
+      - name: Kiểm tra ký đúng khoá phát hành
+        env:
+          # Dấu vân tay của chứng chỉ, công khai được. Khác đi là máy đã cài không cập nhật được.
+          CERT: 417032e94471483e47d45ac308eacf682dcfd595cd84cb061d556a2c1944d92c
         run: |
           SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$SIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
-          if grep -qi "Android Debug" certs.txt; then echo "APK đang ký bằng khoá debug"; exit 1; fi
+          grep -qi "SHA-256 digest: $CERT" certs.txt || { echo "APK không ký bằng khoá phát hành"; exit 1; }
       - name: Tạo bản nháp trên Releases
         env:
           GH_TOKEN: ${{ github.token }}
