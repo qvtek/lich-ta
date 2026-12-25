@@ -172,7 +172,7 @@ class _BackupScreenState extends State<BackupScreen> {
         reminders: [
           ...data.reminders,
           for (final e in events)
-            for (final m in defaultReminders(allDay: false, isLunar: false))
+            for (final m in defaultReminders(allDay: false))
               Reminder(
                 id: const Uuid().v4(),
                 ownerType: ReminderOwner.event,

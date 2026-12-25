@@ -152,6 +152,7 @@ void main() {
       await tester.enterText(name, title);
       await tester.pumpAndSettle();
       expect(find.text(repeat), findsOneWidget);
+      expect(find.text('Trước 1 ngày, lúc 08:00'), findsOneWidget);
       await tapText(tester, 'Lưu');
     }
     final next = await repository.occurrences(

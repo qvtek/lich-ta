@@ -147,8 +147,14 @@ class _EventFormState extends State<EventForm> {
     super.dispose();
   }
 
-  List<int> _defaultReminders() =>
-      defaultReminders(allDay: _allDay, isLunar: _repeat.isLunar);
+  List<int> _defaultReminders() => defaultReminders(
+    allDay: _allDay,
+    dayBefore:
+        _repeat.isLunar ||
+        // Sinh nhật lặp hằng năm theo ngày dương.
+        (_repeat.kind == RepeatKind.yearly &&
+            RepeatKind.byTitle(_title.text) == RepeatKind.yearly),
+  );
 
   Object _snapshot() => (
     _title.text,

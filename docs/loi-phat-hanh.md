@@ -3,6 +3,7 @@ Lịch Ta: lịch âm dương cho người Việt, miễn phí, không quảng c
 **Mới trong bản 1.1.0**
 
 - Đồng bộ nhiều máy, bật trong Cài đặt. Cần một máy chủ do bạn hoặc người quen tự dựng, [xem cách dựng](https://github.com/qvtek/lich-ta/tree/main/server). Không bật thì app vẫn chạy như cũ, không gọi mạng.
+- Bấm dấu + có thêm mục Sinh nhật (lặp theo ngày dương) và Giỗ (lặp theo ngày âm), đều nhắc trước 1 ngày.
 
 **Có gì**
 

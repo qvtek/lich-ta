@@ -41,8 +41,9 @@ DateTime reminderTime({
   );
 }
 
-/// Lời nhắc có sẵn khi tạo mới. Giỗ, rằm nhắc trước một ngày.
-List<int> defaultReminders({required bool allDay, required bool isLunar}) {
+/// Lời nhắc có sẵn khi tạo mới. [dayBefore] là loại cần biết sớm: giỗ, rằm,
+/// sinh nhật.
+List<int> defaultReminders({required bool allDay, bool dayBefore = false}) {
   if (!allDay) return const [15];
-  return isLunar ? [allDayReminder(daysBefore: 1)] : const [];
+  return dayBefore ? [allDayReminder(daysBefore: 1)] : const [];
 }
