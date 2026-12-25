@@ -24,6 +24,7 @@ Future<DateTime?> openEventForm(
   Occurrence? occurrence,
   EditScope scope = EditScope.all,
   DateTime? start,
+  String? titlePrefix,
 }) async {
   final reminders = occurrence == null
       ? null
@@ -40,6 +41,7 @@ Future<DateTime?> openEventForm(
         scope: scope,
         reminders: reminders,
         start: start,
+        titlePrefix: titlePrefix,
       ),
     ),
   );
@@ -55,6 +57,7 @@ class EventForm extends StatefulWidget {
     this.scope = EditScope.all,
     this.reminders,
     this.start,
+    this.titlePrefix,
   });
 
   final PlannerRepository repository;
@@ -70,6 +73,9 @@ class EventForm extends StatefulWidget {
 
   /// Giờ bắt đầu gợi ý cho sự kiện mới, khi bấm vào một khung giờ.
   final DateTime? start;
+
+  /// Đầu tên điền sẵn cho sự kiện mới, như "Sinh nhật"; cách lặp tự theo tên.
+  final String? titlePrefix;
 
   @override
   State<EventForm> createState() => _EventFormState();
@@ -128,8 +134,9 @@ class _EventFormState extends State<EventForm> {
       event == null ? dayOf(_start) : ruleStartDay(event.event),
     );
     _reminders = widget.reminders ?? _defaultReminders();
-    _initial = _snapshot();
     if (event == null) _title.addListener(_repeatByTitle);
+    if (widget.titlePrefix case final prefix?) _title.text = '$prefix ';
+    _initial = _snapshot();
   }
 
   @override

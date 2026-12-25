@@ -24,7 +24,11 @@ void main() {
   Future<void> openAdd(WidgetTester tester, String kind) async {
     await tester.tap(find.byTooltip('Thêm'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, kind));
+    final item = find.widgetWithText(ListTile, kind);
+    // Màn nhỏ, chữ to thì phải vuốt mới tới mục cuối.
+    await tester.ensureVisible(item);
+    await tester.pumpAndSettle();
+    await tester.tap(item);
     await tester.pumpAndSettle();
   }
 

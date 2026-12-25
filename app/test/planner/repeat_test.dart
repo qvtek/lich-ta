@@ -134,6 +134,40 @@ void main() {
     expect(next.single.originalDay, DateTime.utc(2027, 12, 25));
   });
 
+  testWidgets('Nút thêm Sinh nhật và Giỗ điền sẵn tên, lặp đúng lịch', (
+    tester,
+  ) async {
+    final repository = await pumpApp(tester, now: now);
+    for (final (kind, title, repeat) in [
+      ('Sinh nhật', 'Sinh nhật mẹ', 'Hằng năm theo ngày dương'),
+      ('Giỗ', 'Giỗ ông nội', 'Hằng năm theo ngày âm (giỗ)'),
+    ]) {
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, kind));
+      await tester.pumpAndSettle();
+      final name = find.widgetWithText(TextFormField, 'Tên');
+      expect(tester.widget<TextFormField>(name).controller!.text, '$kind ');
+      expect(find.text(repeat), findsOneWidget);
+      await tester.enterText(name, title);
+      await tester.pumpAndSettle();
+      expect(find.text(repeat), findsOneWidget);
+      await tapText(tester, 'Lưu');
+    }
+    final next = await repository.occurrences(
+      DateTime.utc(2027),
+      DateTime.utc(2027, 12, 31),
+    );
+    // 25/12/2026 là 17/11 âm, năm 2027 rơi vào 14/12.
+    expect(
+      {for (final o in next) o.title: o.originalDay},
+      {
+        'Sinh nhật mẹ': DateTime.utc(2027, 12, 25),
+        'Giỗ ông nội': DateTime.utc(2027, 12, 14),
+      },
+    );
+  });
+
   testWidgets('Đã tự chọn kiểu lặp thì gõ tên không đổi nữa', (tester) async {
     await pumpApp(tester, now: now);
     await newEvent(tester, 'Họp');

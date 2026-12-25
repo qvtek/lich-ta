@@ -647,5 +647,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "birthday": "Sinh nhật",
+  "birthdayHint": "Mỗi năm, theo ngày dương",
+  "memorial": "Giỗ",
+  "memorialHint": "Mỗi năm, theo ngày âm"
 }
