@@ -4,6 +4,9 @@ CLAUDE.local.md
 # Khoá ký và bí mật
 *.jks
 *.keystore
+*.pfx
+*.p12
+LichTa-khoa-ky/
 key.properties
 .env
 .env.*
