@@ -1,15 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lichta/data/planner_repository.dart';
+import 'package:lichta/l10n/app_localizations.dart';
 import 'package:lichta/main.dart';
+import 'package:lichta/reminders/reminder_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/test_database.dart';
+import 'reminders/fake_notifier.dart';
 
 /// Mở cả app trên database trống trong bộ nhớ.
 Future<PlannerRepository> pumpApp(
   WidgetTester tester, {
   required DateTime Function() now,
   Size size = const Size(390, 844),
+  FakeNotifier? notifier,
+  void Function(ReminderService service)? onService,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -21,7 +26,16 @@ Future<PlannerRepository> pumpApp(
     timezone: () async => 'Asia/Ho_Chi_Minh',
     now: now,
   );
-  await tester.pumpWidget(LichTaApp(repository: repository, now: now));
+  final reminders = ReminderService(
+    repository: repository,
+    notifier: notifier ?? FakeNotifier(),
+    l10n: lookupL10n(const Locale('vi')),
+    now: now,
+  );
+  onService?.call(reminders);
+  await tester.pumpWidget(
+    LichTaApp(repository: repository, reminders: reminders, now: now),
+  );
   await tester.pumpAndSettle();
   return repository;
 }

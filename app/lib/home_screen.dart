@@ -4,6 +4,7 @@ import 'calendar/month_screen.dart';
 import 'data/planner_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'planner/tasks_screen.dart';
+import 'reminders/reminder_scope.dart';
 
 /// Khung chính với hai thẻ: lịch và công việc.
 class HomeScreen extends StatefulWidget {
@@ -18,6 +19,26 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  late final _openDay = ReminderScope.of(context).openDay;
+
+  // Bấm thông báo lúc đang ở thẻ Công việc thì chuyển về lịch.
+  void _showCalendar() {
+    if (_openDay.value != null) setState(() => _tab = 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _openDay
+      ..removeListener(_showCalendar)
+      ..addListener(_showCalendar);
+  }
+
+  @override
+  void dispose() {
+    _openDay.removeListener(_showCalendar);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _tab,
         children: [
-          MonthScreen(repository: widget.repository, now: widget.now),
+          MonthScreen(
+            repository: widget.repository,
+            now: widget.now,
+            openDay: _openDay,
+          ),
           TasksScreen(repository: widget.repository, now: widget.now),
         ],
       ),

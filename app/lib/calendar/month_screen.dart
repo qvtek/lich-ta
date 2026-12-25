@@ -10,6 +10,7 @@ import '../lunar/lunar_calendar.dart';
 import '../planner/add_menu.dart';
 import '../planner/day_agenda.dart';
 import '../planner/planner_items.dart';
+import '../reminders/reminder_screen.dart';
 import 'day_detail.dart';
 import 'day_text.dart';
 import 'month_grid.dart';
@@ -20,9 +21,13 @@ class MonthScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.now = DateTime.now,
+    this.openDay,
   });
 
   final PlannerRepository repository;
+
+  /// Ngày được yêu cầu mở từ bên ngoài, như khi bấm vào thông báo.
+  final ValueNotifier<DateTime?>? openDay;
 
   /// Đồng hồ, thay được khi test.
   final DateTime Function() now;
@@ -57,13 +62,24 @@ class _MonthScreenState extends State<MonthScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.openDay?.addListener(_openRequestedDay);
+    // Mở app bằng cách bấm thông báo thì ngày đã có sẵn từ trước.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openRequestedDay());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.openDay?.removeListener(_openRequestedDay);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _openRequestedDay() {
+    final day = widget.openDay?.value;
+    if (day == null || !mounted) return;
+    widget.openDay!.value = null;
+    _goTo(day);
   }
 
   // Mở lại app sang ngày hôm sau thì ô "hôm nay" phải nhảy theo.
@@ -168,7 +184,22 @@ class _MonthScreenState extends State<MonthScreen> with WidgetsBindingObserver {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => _goTo(_today), child: Text(l10n.today)),
+          IconButton(
+            tooltip: l10n.reminders,
+            icon: const Icon(Icons.notifications_none),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ReminderScreen()),
+            ),
+          ),
+          // Chữ hệ thống phóng to quá thì nút này đẩy mất tên tháng.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: TextButton(
+              onPressed: () => _goTo(_today),
+              child: Text(l10n.today),
+            ),
+          ),
           const SizedBox(width: 8),
         ],
       ),

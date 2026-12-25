@@ -1,10 +1,15 @@
 import 'package:drift/drift.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:uuid/uuid.dart';
 
 import '../recurrence/recurrence.dart';
 import 'database.dart';
 import 'days.dart';
 import 'occurrence.dart';
+
+/// Múi giờ đang đặt trên máy, ví dụ Asia/Ho_Chi_Minh.
+Future<String> deviceTimezone() async =>
+    (await FlutterTimezone.getLocalTimezone()).identifier;
 
 /// Nội dung người dùng nhập cho một sự kiện.
 class EventDraft {
@@ -16,6 +21,7 @@ class EventDraft {
     this.location = '',
     this.note = '',
     this.recurrence,
+    this.reminders = const [],
   }) : allDay = false,
        startAt = start.toUtc(),
        endAt = end.toUtc();
@@ -28,6 +34,7 @@ class EventDraft {
     this.location = '',
     this.note = '',
     this.recurrence,
+    this.reminders = const [],
   }) : allDay = true,
        startAt = dayOf(firstDay),
        endAt = addDays(lastDay, 1);
@@ -41,6 +48,9 @@ class EventDraft {
 
   /// null là không lặp.
   final Recurrence? recurrence;
+
+  /// Số phút nhắc trước, xem reminder_time.dart.
+  final List<int> reminders;
 }
 
 /// Nội dung người dùng nhập cho một công việc.
@@ -51,6 +61,7 @@ class TaskDraft {
     DateTime? due,
     this.dueAllDay = true,
     this.important = false,
+    this.reminders = const [],
     this.note = '',
   }) : dueAt = due == null ? null : (dueAllDay ? dayOf(due) : due.toUtc());
 
@@ -59,6 +70,9 @@ class TaskDraft {
   final DateTime? dueAt;
   final bool dueAllDay;
   final bool important;
+
+  /// Số phút nhắc trước, xem reminder_time.dart.
+  final List<int> reminders;
 }
 
 /// Đọc và ghi sự kiện, công việc trong máy.
@@ -76,35 +90,51 @@ class PlannerRepository {
   DateTime get _utcNow => _now().toUtc();
 
   /// Mọi lần diễn ra của sự kiện trong các ngày từ [first] đến hết [last].
-  Stream<List<Occurrence>> watchOccurrences(DateTime first, DateTime last) {
+  Stream<List<Occurrence>> watchOccurrences(DateTime first, DateTime last) =>
+      _occurrenceQuery(
+        first,
+        last,
+      ).watch().map((rows) => _expandRows(rows, first, last));
+
+  /// Như [watchOccurrences] nhưng chỉ đọc một lần.
+  Future<List<Occurrence>> occurrences(DateTime first, DateTime last) async =>
+      _expandRows(await _occurrenceQuery(first, last).get(), first, last);
+
+  JoinedSelectStatement<HasResultSet, dynamic> _occurrenceQuery(
+    DateTime first,
+    DateTime last,
+  ) {
     final events = _db.events;
     final exceptions = _db.eventExceptions;
-    final query =
-        _db.select(events).join([
-          leftOuterJoin(
-            exceptions,
-            exceptions.eventId.equalsExp(events.id) &
-                exceptions.deletedAt.isNull(),
-          ),
-        ])..where(
-          events.deletedAt.isNull() &
-              // Lấy dư một ngày mỗi đầu cho mọi múi giờ, lọc đúng ở dưới.
-              (events.recurrenceType.equalsValue(RecurrenceType.none).not() |
-                  (events.startAt.isSmallerThanValue(addDays(last, 2)) &
-                      events.endAt.isBiggerOrEqualValue(addDays(first, -1)))),
-        );
-    return query.watch().map((rows) {
-      final byEvent = <Event, List<EventException>>{};
-      for (final row in rows) {
-        final list = byEvent.putIfAbsent(row.readTable(events), () => []);
-        final exception = row.readTableOrNull(exceptions);
-        if (exception != null) list.add(exception);
-      }
-      return [
-        for (final MapEntry(:key, :value) in byEvent.entries)
-          ...expandEvent(key, value, first, last),
-      ]..sort(_byTime);
-    });
+    return _db.select(events).join([
+      leftOuterJoin(
+        exceptions,
+        exceptions.eventId.equalsExp(events.id) & exceptions.deletedAt.isNull(),
+      ),
+    ])..where(
+      events.deletedAt.isNull() &
+          // Lấy dư một ngày mỗi đầu cho mọi múi giờ, lọc đúng khi trải ra.
+          (events.recurrenceType.equalsValue(RecurrenceType.none).not() |
+              (events.startAt.isSmallerThanValue(addDays(last, 2)) &
+                  events.endAt.isBiggerOrEqualValue(addDays(first, -1)))),
+    );
+  }
+
+  List<Occurrence> _expandRows(
+    List<TypedResult> rows,
+    DateTime first,
+    DateTime last,
+  ) {
+    final byEvent = <Event, List<EventException>>{};
+    for (final row in rows) {
+      final list = byEvent.putIfAbsent(row.readTable(_db.events), () => []);
+      final exception = row.readTableOrNull(_db.eventExceptions);
+      if (exception != null) list.add(exception);
+    }
+    return [
+      for (final MapEntry(:key, :value) in byEvent.entries)
+        ...expandEvent(key, value, first, last),
+    ]..sort(_byTime);
   }
 
   static int _byTime(Occurrence a, Occurrence b) {
@@ -114,7 +144,12 @@ class PlannerRepository {
   }
 
   /// Mọi công việc: có hạn trước, gần nhất trước; cùng hạn thì quan trọng trước.
-  Stream<List<Task>> watchTasks() {
+  Stream<List<Task>> watchTasks() => _taskQuery().watch();
+
+  /// Như [watchTasks] nhưng chỉ đọc một lần.
+  Future<List<Task>> tasks() => _taskQuery().get();
+
+  Selectable<Task> _taskQuery() {
     final query = _db.select(_db.tasks)
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
@@ -122,7 +157,7 @@ class PlannerRepository {
         (t) => OrderingTerm.desc(t.priority),
         (t) => OrderingTerm.asc(t.createdAt),
       ]);
-    return query.watch();
+    return query;
   }
 
   /// Thêm mới, hoặc sửa nếu có [id]. Sự kiện lặp thì sửa mọi lần.
@@ -139,19 +174,22 @@ class PlannerRepository {
       timezone: Value(timezone),
       updatedAt: Value(now),
     );
-    if (id == null) {
-      await _db
-          .into(_db.events)
-          .insert(
-            values.copyWith(
-              id: Value(const Uuid().v4()),
-              calendarId: const Value(defaultCalendarId),
-              createdAt: Value(now),
-            ),
-          );
-      return;
-    }
     await _db.transaction(() async {
+      if (id == null) {
+        final newId = const Uuid().v4();
+        await _db
+            .into(_db.events)
+            .insert(
+              values.copyWith(
+                id: Value(newId),
+                calendarId: const Value(defaultCalendarId),
+                createdAt: Value(now),
+              ),
+            );
+        await _saveReminders(ReminderOwner.event, newId, draft.reminders);
+        return;
+      }
+      await _saveReminders(ReminderOwner.event, id, draft.reminders);
       final old = await (_db.select(
         _db.events,
       )..where((e) => e.id.equals(id))).getSingle();
@@ -273,15 +311,70 @@ class PlannerRepository {
       priority: Value(draft.important ? 1 : 0),
       updatedAt: Value(now),
     );
-    if (id != null) {
-      await _updateTask(id, values);
-      return;
-    }
-    await _db
-        .into(_db.tasks)
-        .insert(
-          values.copyWith(id: Value(const Uuid().v4()), createdAt: Value(now)),
+    await _db.transaction(() async {
+      final taskId = id ?? const Uuid().v4();
+      if (id != null) {
+        await _updateTask(id, values);
+      } else {
+        await _db
+            .into(_db.tasks)
+            .insert(values.copyWith(id: Value(taskId), createdAt: Value(now)));
+      }
+      await _saveReminders(ReminderOwner.task, taskId, draft.reminders);
+    });
+  }
+
+  /// Báo mỗi khi có dữ liệu thay đổi.
+  Stream<void> get changes => _db.tableUpdates();
+
+  Future<List<Reminder>> allReminders() =>
+      (_db.select(_db.reminders)..where((r) => r.deletedAt.isNull())).get();
+
+  /// Số phút nhắc trước của một mục, gần lúc bắt đầu nhất đứng trước.
+  Future<List<int>> remindersOf(ReminderOwner type, String id) async {
+    final rows =
+        await (_db.select(_db.reminders)
+              ..where((r) => _belongsTo(r, type, id))
+              ..orderBy([(r) => OrderingTerm.asc(r.minutesBefore)]))
+            .get();
+    return [for (final r in rows) r.minutesBefore];
+  }
+
+  static Expression<bool> _belongsTo(
+    $RemindersTable r,
+    ReminderOwner type,
+    String id,
+  ) =>
+      r.ownerType.equalsValue(type) &
+      r.ownerId.equals(id) &
+      r.deletedAt.isNull();
+
+  Future<void> _saveReminders(
+    ReminderOwner type,
+    String id,
+    List<int> minutes,
+  ) async {
+    final now = _utcNow;
+    final old = await remindersOf(type, id);
+    await (_db.update(_db.reminders)..where(
+          (r) => _belongsTo(r, type, id) & r.minutesBefore.isNotIn(minutes),
+        ))
+        .write(
+          RemindersCompanion(deletedAt: Value(now), updatedAt: Value(now)),
         );
+    for (final m in minutes.toSet().difference(old.toSet())) {
+      await _db
+          .into(_db.reminders)
+          .insert(
+            RemindersCompanion.insert(
+              id: const Uuid().v4(),
+              ownerType: type,
+              ownerId: id,
+              minutesBefore: m,
+              updatedAt: now,
+            ),
+          );
+    }
   }
 
   Future<void> setTaskDone(String id, bool done) => _updateTask(

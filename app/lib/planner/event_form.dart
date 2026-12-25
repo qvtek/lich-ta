@@ -2,11 +2,14 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/database.dart';
 import '../data/days.dart';
 import '../data/occurrence.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../reminders/reminder_time.dart';
 import 'form_parts.dart';
+import 'reminder_section.dart';
 import 'repeat_section.dart';
 
 /// Sửa riêng một lần của sự kiện lặp, hay mọi lần.
@@ -20,18 +23,25 @@ Future<DateTime?> openEventForm(
   required DateTime Function() now,
   Occurrence? occurrence,
   EditScope scope = EditScope.all,
-}) => Navigator.push(
-  context,
-  MaterialPageRoute<DateTime>(
-    builder: (_) => EventForm(
-      repository: repository,
-      day: day,
-      now: now,
-      occurrence: occurrence,
-      scope: scope,
+}) async {
+  final reminders = occurrence == null
+      ? null
+      : await repository.remindersOf(ReminderOwner.event, occurrence.event.id);
+  if (!context.mounted) return null;
+  return Navigator.push(
+    context,
+    MaterialPageRoute<DateTime>(
+      builder: (_) => EventForm(
+        repository: repository,
+        day: day,
+        now: now,
+        occurrence: occurrence,
+        scope: scope,
+        reminders: reminders,
+      ),
     ),
-  ),
-);
+  );
+}
 
 class EventForm extends StatefulWidget {
   const EventForm({
@@ -41,6 +51,7 @@ class EventForm extends StatefulWidget {
     required this.now,
     this.occurrence,
     this.scope = EditScope.all,
+    this.reminders,
   });
 
   final PlannerRepository repository;
@@ -50,6 +61,9 @@ class EventForm extends StatefulWidget {
   final DateTime Function() now;
   final Occurrence? occurrence;
   final EditScope scope;
+
+  /// Lời nhắc đang có; null khi thêm mới.
+  final List<int>? reminders;
 
   @override
   State<EventForm> createState() => _EventFormState();
@@ -73,6 +87,10 @@ class _EventFormState extends State<EventForm> {
   late DateTime _end;
   late bool _allDay = _original?.allDay ?? false;
   late RepeatChoice _repeat;
+  late List<int> _reminders;
+
+  /// Người dùng tự chỉnh lời nhắc thì không tự đổi theo kiểu lặp nữa.
+  late bool _ownReminders = widget.reminders != null;
   bool _saving = false;
   late final Object _initial;
 
@@ -97,6 +115,7 @@ class _EventFormState extends State<EventForm> {
       // Quy tắc đã lưu tính theo múi giờ của sự kiện, không phải của máy.
       event == null ? dayOf(_start) : ruleStartDay(event.event),
     );
+    _reminders = widget.reminders ?? _defaultReminders();
     _initial = _snapshot();
   }
 
@@ -108,8 +127,28 @@ class _EventFormState extends State<EventForm> {
     super.dispose();
   }
 
-  Object _snapshot() =>
-      (_title.text, _location.text, _note.text, _start, _end, _allDay, _repeat);
+  List<int> _defaultReminders() =>
+      defaultReminders(allDay: _allDay, isLunar: _repeat.isLunar);
+
+  Object _snapshot() => (
+    _title.text,
+    _location.text,
+    _note.text,
+    _start,
+    _end,
+    _allDay,
+    _repeat,
+    _reminders.join(','),
+  );
+
+  // "15 phút trước" vô nghĩa với mục cả ngày, nên đổi sang lời nhắc mặc định.
+  // Ai đã bỏ hết lời nhắc thì vẫn để trống.
+  void _changeAllDay(bool value) => setState(() {
+    _allDay = value;
+    if (!_ownReminders || _reminders.isNotEmpty) {
+      _reminders = _defaultReminders();
+    }
+  });
 
   bool get _endsBeforeStart =>
       _allDay ? dayOf(_end).isBefore(dayOf(_start)) : _end.isBefore(_start);
@@ -130,6 +169,7 @@ class _EventFormState extends State<EventForm> {
       _allDay = true;
     }
     _repeat = value;
+    if (!_ownReminders) _reminders = _defaultReminders();
   });
 
   /// Chọn ngày âm thì dời ngày bắt đầu tới lần gần nhất từ hôm nay.
@@ -185,6 +225,7 @@ class _EventFormState extends State<EventForm> {
               location: location,
               note: note,
               recurrence: recurrence,
+              reminders: _reminders,
             )
           : EventDraft.timed(
               title: title,
@@ -193,6 +234,7 @@ class _EventFormState extends State<EventForm> {
               location: location,
               note: note,
               recurrence: recurrence,
+              reminders: _reminders,
             );
       if (_isOne) {
         await widget.repository.saveOccurrence(widget.occurrence!, draft);
@@ -206,6 +248,9 @@ class _EventFormState extends State<EventForm> {
       if (mounted) setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(failed)));
       return;
+    }
+    if (!_isOne && _reminders.isNotEmpty && mounted) {
+      await askForNotifications(context);
     }
     navigator.pop(dayOf(_start));
   }
@@ -258,7 +303,7 @@ class _EventFormState extends State<EventForm> {
           SwitchListTile(
             title: Text(l10n.allDay),
             value: _allDay,
-            onChanged: (value) => setState(() => _allDay = value),
+            onChanged: _changeAllDay,
           ),
           DateTimeRow(
             label: l10n.starts,
@@ -294,6 +339,15 @@ class _EventFormState extends State<EventForm> {
                 l10n.untilBeforeStart,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
+            ),
+          if (!_isOne)
+            ReminderSection(
+              value: _reminders,
+              allDay: _allDay,
+              onChanged: (value) => setState(() {
+                _reminders = value;
+                _ownReminders = true;
+              }),
             ),
           FormText(controller: _location, label: l10n.locationLabel),
           FormText(controller: _note, label: l10n.noteLabel, multiline: true),

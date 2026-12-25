@@ -5,6 +5,7 @@ import '../data/days.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'form_parts.dart';
+import 'reminder_section.dart';
 
 /// Mở màn hình thêm hoặc sửa công việc.
 ///
@@ -15,19 +16,39 @@ Future<DateTime?> openTaskForm(
   required PlannerRepository repository,
   DateTime? day,
   Task? task,
-}) => Navigator.push(
-  context,
-  MaterialPageRoute<DateTime>(
-    builder: (_) => TaskForm(repository: repository, day: day, task: task),
-  ),
-);
+}) async {
+  final reminders = task == null
+      ? null
+      : await repository.remindersOf(ReminderOwner.task, task.id);
+  if (!context.mounted) return null;
+  return Navigator.push(
+    context,
+    MaterialPageRoute<DateTime>(
+      builder: (_) => TaskForm(
+        repository: repository,
+        day: day,
+        task: task,
+        reminders: reminders,
+      ),
+    ),
+  );
+}
 
 class TaskForm extends StatefulWidget {
-  const TaskForm({super.key, required this.repository, this.day, this.task});
+  const TaskForm({
+    super.key,
+    required this.repository,
+    this.day,
+    this.task,
+    this.reminders,
+  });
 
   final PlannerRepository repository;
   final DateTime? day;
   final Task? task;
+
+  /// Lời nhắc đang có; null khi thêm mới.
+  final List<int>? reminders;
 
   @override
   State<TaskForm> createState() => _TaskFormState();
@@ -42,6 +63,7 @@ class _TaskFormState extends State<TaskForm> {
   DateTime? _due;
   late bool _hasTime = !(widget.task?.dueAllDay ?? true);
   late bool _important = (widget.task?.priority ?? 0) > 0;
+  late List<int> _reminders = widget.reminders ?? const [];
   bool _saving = false;
   late final Object _initial;
 
@@ -68,7 +90,14 @@ class _TaskFormState extends State<TaskForm> {
   /// Giờ gợi ý khi người dùng bấm thêm giờ.
   DateTime _atNine(DateTime day) => DateTime(day.year, day.month, day.day, 9);
 
-  Object _snapshot() => (_title.text, _note.text, _due, _hasTime, _important);
+  Object _snapshot() => (
+    _title.text,
+    _note.text,
+    _due,
+    _hasTime,
+    _important,
+    _reminders.join(','),
+  );
 
   Future<void> _addDate() async {
     final picked = await pickDate(context, DateTime.now());
@@ -81,6 +110,8 @@ class _TaskFormState extends State<TaskForm> {
     setState(() {
       _due = picked;
       _hasTime = true;
+      // Đặt giờ là muốn được nhắc đúng giờ đó.
+      _reminders = const [0];
     });
   }
 
@@ -99,6 +130,7 @@ class _TaskFormState extends State<TaskForm> {
           due: due,
           dueAllDay: !_hasTime,
           important: _important,
+          reminders: _reminders,
         ),
         id: widget.task?.id,
       );
@@ -107,6 +139,7 @@ class _TaskFormState extends State<TaskForm> {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
       return;
     }
+    if (_reminders.isNotEmpty && mounted) await askForNotifications(context);
     navigator.pop(due == null ? null : dayOf(due));
   }
 
@@ -164,7 +197,10 @@ class _TaskFormState extends State<TaskForm> {
                 children: [
                   TextButton(
                     onPressed: _hasTime
-                        ? () => setState(() => _hasTime = false)
+                        ? () => setState(() {
+                            _hasTime = false;
+                            _reminders = const [];
+                          })
                         : _addTime,
                     child: Text(_hasTime ? l10n.clearTime : l10n.addTime),
                   ),
@@ -172,11 +208,17 @@ class _TaskFormState extends State<TaskForm> {
                     onPressed: () => setState(() {
                       _due = null;
                       _hasTime = false;
+                      _reminders = const [];
                     }),
                     child: Text(l10n.clearDueDate),
                   ),
                 ],
               ),
+            ),
+            ReminderSection(
+              value: _reminders,
+              allDay: !_hasTime,
+              onChanged: (value) => setState(() => _reminders = value),
             ),
           ],
           SwitchListTile(

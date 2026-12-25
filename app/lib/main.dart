@@ -1,28 +1,49 @@
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
 import 'data/planner_repository.dart';
 import 'home_screen.dart';
 import 'l10n/app_localizations.dart';
+import 'reminders/background.dart';
+import 'reminders/device_notifier.dart';
+import 'reminders/reminder_scope.dart';
+import 'reminders/reminder_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final l10n = lookupL10n(const Locale('vi'));
   final repository = PlannerRepository(
     AppDatabase.onDevice(),
-    timezone: () async => (await FlutterTimezone.getLocalTimezone()).identifier,
+    timezone: deviceTimezone,
   );
-  runApp(LichTaApp(repository: repository));
+  final notifier = DeviceNotifier(l10n);
+  final reminders = ReminderService(
+    repository: repository,
+    notifier: notifier,
+    l10n: l10n,
+  );
+  // Nhắc giờ có trục trặc thì lịch vẫn phải mở được.
+  try {
+    await notifier.initialize(onOpen: (day) => reminders.openDay.value = day);
+    await registerBackgroundSync();
+  } on Exception catch (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack),
+    );
+  }
+  runApp(LichTaApp(repository: repository, reminders: reminders));
 }
 
 class LichTaApp extends StatelessWidget {
   const LichTaApp({
     super.key,
     required this.repository,
+    required this.reminders,
     this.now = DateTime.now,
   });
 
   final PlannerRepository repository;
+  final ReminderService reminders;
 
   /// Đồng hồ, thay được khi test.
   final DateTime Function() now;
@@ -36,14 +57,17 @@ class LichTaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      onGenerateTitle: (context) => L10n.of(context).appTitle,
-      localizationsDelegates: L10n.localizationsDelegates,
-      supportedLocales: L10n.supportedLocales,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
-      home: HomeScreen(repository: repository, now: now),
+    return ReminderScope(
+      service: reminders,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        onGenerateTitle: (context) => L10n.of(context).appTitle,
+        localizationsDelegates: L10n.localizationsDelegates,
+        supportedLocales: L10n.supportedLocales,
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        home: HomeScreen(repository: repository, now: now),
+      ),
     );
   }
 }

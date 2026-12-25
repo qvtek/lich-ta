@@ -306,5 +306,74 @@
         "type": "String"
       }
     }
+  },
+  "tomorrow": "Ngày mai",
+  "reminders": "Nhắc giờ",
+  "remindersChannel": "Nhắc sự kiện, công việc, giỗ, rằm",
+  "addReminder": "Thêm lời nhắc",
+  "noReminder": "Không nhắc",
+  "atStart": "Đúng giờ",
+  "daysBeforeLabel": "Nhắc trước",
+  "timeLabel": "Lúc",
+  "sameDay": "Đúng ngày",
+  "testTitle": "Thông báo thử",
+  "testBody": "Lịch Ta nhắc được rồi đó.",
+  "askTitle": "Cho Lịch Ta gửi thông báo?",
+  "askBody": "Mục này có lời nhắc. Phải cho phép thông báo thì tới giờ máy mới báo được.",
+  "allow": "Cho phép",
+  "later": "Để sau",
+  "notificationsOn": "Thông báo đang bật",
+  "notificationsOff": "Thông báo đang tắt, app không nhắc được",
+  "turnOn": "Bật thông báo",
+  "sendTest": "Thử thông báo",
+  "sendTestHint": "Bấm rồi tắt màn hình, 10 giây sau máy phải báo.",
+  "testSent": "Đã đặt, tắt màn hình rồi chờ 10 giây",
+  "batteryTitle": "Máy không báo, hoặc báo trễ?",
+  "batteryBody": "Nhiều máy tự tắt app chạy nền để tiết kiệm pin, làm mất lời nhắc. Mở cài đặt của Lịch Ta rồi chỉnh theo hãng máy. Tên mục có thể hơi khác tuỳ đời máy.",
+  "openAppSettings": "Mở cài đặt của Lịch Ta",
+  "brandSamsung": "Samsung",
+  "brandSamsungSteps": "Pin → chọn Không hạn chế. Trong cài đặt Pin của máy, bỏ Lịch Ta khỏi danh sách Ứng dụng ở chế độ ngủ sâu.",
+  "brandXiaomi": "Xiaomi, Redmi, POCO",
+  "brandXiaomiSteps": "Bật Tự khởi chạy. Tiết kiệm pin → chọn Không hạn chế.",
+  "brandOppo": "Oppo, Realme, OnePlus",
+  "brandOppoSteps": "Sử dụng pin → bật Cho phép hoạt động nền và Cho phép tự khởi chạy.",
+  "brandVivo": "Vivo",
+  "brandVivoSteps": "Pin → cho phép mức tiêu thụ pin nền cao. Quyền → bật Tự khởi chạy.",
+  "brandOther": "Máy khác",
+  "brandOtherSteps": "Pin → chọn Không hạn chế.",
+  "minutesBefore": "Trước {count} phút",
+  "@minutesBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursBefore": "Trước {count} giờ",
+  "@hoursBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysBefore": "Trước {count} ngày",
+  "@daysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderAt": "{day}, lúc {time}",
+  "@reminderAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

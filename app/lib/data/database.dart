@@ -111,7 +111,14 @@ class Reminders extends Table with Synced {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  AppDatabase.onDevice() : super(driftDatabase(name: 'lichta'));
+  /// Dùng chung một kết nối giữa app và tác vụ nền.
+  AppDatabase.onDevice()
+    : super(
+        driftDatabase(
+          name: 'lichta',
+          native: const DriftNativeOptions(shareAcrossIsolates: true),
+        ),
+      );
 
   @override
   int get schemaVersion => 2;
