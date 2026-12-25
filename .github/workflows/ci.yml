@@ -48,3 +48,39 @@ jobs:
           archive: false
           path: app/lich-ta-thu-*.apk
           retention-days: 7
+
+  server:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Dựng thật bằng Docker, tạo tài khoản, sao lưu
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
+          curl -fsS http://127.0.0.1:8080/v1/info
+          docker compose exec -T server node src/cli.ts add thu | grep 'Mật khẩu'
+          docker compose exec -T backup sh /backup.sh
+          file=$(docker compose exec -T backup sh -c 'ls -1 /backups/*.dump | tail -1')
+          docker compose exec -T server node src/cli.ts remove thu --yes
+          docker compose stop server
+          docker compose exec -T backup pg_restore --clean --if-exists --single-transaction -d lichta "$file"
+          docker compose start server
+          docker compose exec -T server node src/cli.ts list | grep '^thu:'

@@ -1,0 +1,55 @@
+name: lichta
+
+services:
+  server:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?chưa đặt trong file .env}
+    ports:
+      # Mặc định chỉ máy này gọi được; ra Internet thì đi qua reverse proxy có HTTPS.
+      - ${LICHTA_LISTEN:-127.0.0.1:8080}:8080
+    healthcheck:
+      test: [CMD, wget, -qO-, 'http://127.0.0.1:8080/v1/info']
+      interval: 30s
+      start_period: 30s
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lichta
+      POSTGRES_DB: lichta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?chưa đặt trong file .env}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      # Gọi qua mạng, để lúc database còn đang khởi tạo thì chưa tính là xong.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, lichta]
+      interval: 5s
+      retries: 20
+
+  # Mỗi ngày một bản sao lưu trong thư mục backups/, giữ 14 bản.
+  backup:
+    image: postgres:18-alpine
+    init: true
+    restart: unless-stopped
+    depends_on:
+      # Chờ máy chủ tạo bảng xong, để bản đầu tiên không rỗng.
+      server:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: lichta
+      PGPASSWORD: ${POSTGRES_PASSWORD:?chưa đặt trong file .env}
+    volumes:
+      - ./backups:/backups
+      - ./backup.sh:/backup.sh:ro
+    command: [sh, -c, 'while true; do sh /backup.sh; sleep 86400; done']
+
+volumes:
+  db:

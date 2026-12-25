@@ -31,5 +31,7 @@ local.properties
 Thumbs.db
 
 # Lịch thật
+server/backups/
+*.dump
 *.ics
 !**/test/**/*.ics
