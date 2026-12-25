@@ -535,5 +535,117 @@
         "type": "String"
       }
     }
+  },
+  "sync": "Đồng bộ",
+  "syncTitle": "Đồng bộ nhiều máy",
+  "syncOff": "Đang tắt. Lịch chỉ nằm trong máy này",
+  "syncLead": "Để điện thoại, máy tính cùng xem một lịch. Không bật thì app vẫn dùng bình thường.",
+  "syncServer": "Địa chỉ máy chủ",
+  "syncServerHint": "lich.example.com",
+  "syncName": "Tên",
+  "syncPassword": "Mật khẩu",
+  "showPassword": "Hiện mật khẩu",
+  "hidePassword": "Ẩn mật khẩu",
+  "signIn": "Đăng nhập",
+  "signInAgain": "Đăng nhập lại",
+  "fieldRequired": "Chưa nhập",
+  "syncMerge": "Lịch đang có trong máy này sẽ được gộp với lịch trên máy chủ, không mất mục nào.",
+  "syncTrust": "Người giữ máy chủ có thể đọc được lịch của bạn. Chỉ đăng nhập vào máy chủ bạn tin. Chưa có tài khoản thì hỏi người đó.",
+  "syncDone": "Đã đồng bộ",
+  "syncing": "Đang đồng bộ",
+  "syncWaiting": "Chưa đồng bộ",
+  "syncNow": "Đồng bộ ngay",
+  "tryAgain": "Thử lại",
+  "syncOffline": "Chưa kết nối được",
+  "syncSignedOut": "Cần đăng nhập lại",
+  "syncSignedOutBody": "Mật khẩu đã đổi hoặc tài khoản không còn. Lịch trong máy vẫn nguyên.",
+  "syncServerError": "Máy chủ gặp lỗi",
+  "syncServerErrorBody": "Lịch trong máy vẫn nguyên. Thử lại sau, vẫn lỗi thì báo người giữ máy chủ.",
+  "syncOfflineBody": "Có mạng là tự gửi, bạn cứ dùng tiếp.",
+  "justNow": "Vừa xong",
+  "account": "Tài khoản",
+  "server": "Máy chủ",
+  "changePassword": "Đổi mật khẩu",
+  "currentPassword": "Mật khẩu hiện tại",
+  "newPassword": "Mật khẩu mới",
+  "newPasswordHint": "Ít nhất 8 ký tự",
+  "passwordChanged": "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại.",
+  "signOut": "Đăng xuất",
+  "signOutHint": "Lịch vẫn còn trong máy này",
+  "signOutConfirm": "Đăng xuất khỏi máy chủ?",
+  "signOutBody": "Lịch vẫn còn trong máy này, nhưng không còn tự cập nhật với các máy khác.",
+  "deleteAccount": "Xoá tài khoản",
+  "deleteAccountHint": "Xoá hết lịch trên máy chủ",
+  "deleteAccountBody": "Tài khoản và toàn bộ lịch trên máy chủ sẽ bị xoá, không lấy lại được. Lịch trong máy này vẫn còn. Nhập mật khẩu để xoá.",
+  "accountDeleted": "Đã xoá tài khoản",
+  "problemOffline": "Không kết nối được. Xem lại mạng và địa chỉ máy chủ.",
+  "problemBadAddress": "Địa chỉ không đúng. Ví dụ: lich.example.com",
+  "problemInsecure": "Địa chỉ này không an toàn, cần bắt đầu bằng https.",
+  "problemNotServer": "Địa chỉ này không phải máy chủ Lịch Ta.",
+  "problemNewerServer": "Máy chủ dùng bản khác với app. Cập nhật app rồi thử lại.",
+  "problemWrongLogin": "Sai tên hoặc mật khẩu.",
+  "problemWrongPassword": "Mật khẩu hiện tại không đúng.",
+  "problemTooManyTries": "Nhập sai nhiều lần quá. Chờ 15 phút rồi thử lại.",
+  "problemBadPassword": "Mật khẩu cần ít nhất 8 ký tự.",
+  "problemSignedOut": "Phiên này đã hết. Đăng xuất rồi đăng nhập lại.",
+  "problemServer": "Máy chủ gặp lỗi. Thử lại sau.",
+  "minutesAgo": "{count} phút trước",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncLast": "Lần gần nhất: {time}",
+  "@syncLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncTimeToday": "{time} hôm nay",
+  "@syncTimeToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncTimeOther": "{time}, {date}",
+  "@syncTimeOther": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPending": "{count} thay đổi đang chờ.",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncUnsent": "Còn {count} thay đổi chưa gửi lên máy chủ.",
+  "@syncUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncTooLong": "{count} mục có ghi chú quá dài, chỉ nằm trong máy này.",
+  "@syncTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

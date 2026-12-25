@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Chỉ dùng khi người dùng bật đồng bộ. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- App lịch được dùng báo thức chính xác, Android 13 trở lên tự cấp. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />

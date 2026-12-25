@@ -12,6 +12,8 @@ import 'reminders/reminder_scope.dart';
 import 'reminders/reminder_service.dart';
 import 'settings/app_settings.dart';
 import 'settings/week_start_localizations.dart';
+import 'sync/sync_scope.dart';
+import 'sync/sync_service.dart';
 import 'transfer/file_gateway.dart';
 
 Future<void> main() async {
@@ -39,7 +41,15 @@ Future<void> main() async {
   }
   final settings = await AppSettings.load();
   runApp(
-    LichTaApp(repository: repository, reminders: reminders, settings: settings),
+    LichTaApp(
+      repository: repository,
+      reminders: reminders,
+      settings: settings,
+      sync: SyncService(
+        repository: repository,
+        setBackground: setServerSyncInBackground,
+      ),
+    ),
   );
 }
 
@@ -49,6 +59,7 @@ class LichTaApp extends StatelessWidget {
     required this.repository,
     required this.reminders,
     required this.settings,
+    required this.sync,
     this.now = DateTime.now,
     this.files = const DeviceFiles(),
   });
@@ -56,6 +67,7 @@ class LichTaApp extends StatelessWidget {
   final PlannerRepository repository;
   final ReminderService reminders;
   final AppSettings settings;
+  final SyncService sync;
   final FileGateway files;
 
   /// Đồng hồ, thay được khi test.
@@ -65,24 +77,30 @@ class LichTaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReminderScope(
       service: reminders,
-      child: SettingsScope(
-        settings: settings,
-        child: Builder(
-          builder: (context) => MaterialApp(
-            debugShowCheckedModeBanner: false,
-            onGenerateTitle: (context) => L10n.of(context).appTitle,
-            localizationsDelegates: [
-              WeekStartLocalizations(SettingsScope.of(context).weekStart),
-              ...L10n.localizationsDelegates,
-            ],
-            supportedLocales: L10n.supportedLocales,
-            theme: lookTheme(SettingsScope.of(context).look, Brightness.light),
-            darkTheme: lookTheme(
-              SettingsScope.of(context).look,
-              Brightness.dark,
+      child: SyncScope(
+        service: sync,
+        child: SettingsScope(
+          settings: settings,
+          child: Builder(
+            builder: (context) => MaterialApp(
+              debugShowCheckedModeBanner: false,
+              onGenerateTitle: (context) => L10n.of(context).appTitle,
+              localizationsDelegates: [
+                WeekStartLocalizations(SettingsScope.of(context).weekStart),
+                ...L10n.localizationsDelegates,
+              ],
+              supportedLocales: L10n.supportedLocales,
+              theme: lookTheme(
+                SettingsScope.of(context).look,
+                Brightness.light,
+              ),
+              darkTheme: lookTheme(
+                SettingsScope.of(context).look,
+                Brightness.dark,
+              ),
+              themeMode: SettingsScope.of(context).brightness,
+              home: HomeScreen(repository: repository, now: now, files: files),
             ),
-            themeMode: SettingsScope.of(context).brightness,
-            home: HomeScreen(repository: repository, now: now, files: files),
           ),
         ),
       ),

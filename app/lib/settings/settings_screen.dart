@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../l10n/app_localizations.dart';
 import '../look/look_picker.dart';
 import '../look/look_widgets.dart';
+import '../sync/sync_screen.dart';
 import 'app_settings.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -33,6 +34,8 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: [
               const LookPicker(),
+              const Divider(height: 32),
+              const SyncTile(),
               const Divider(height: 32),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

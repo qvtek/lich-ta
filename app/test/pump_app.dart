@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lichta/data/planner_repository.dart';
 import 'package:lichta/l10n/app_localizations.dart';
 import 'package:lichta/main.dart';
 import 'package:lichta/reminders/reminder_service.dart';
 import 'package:lichta/transfer/file_gateway.dart';
 import 'package:lichta/settings/app_settings.dart';
+import 'package:lichta/sync/sync_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -23,6 +26,7 @@ Future<PlannerRepository> pumpApp(
   FileGateway files = const DeviceFiles(),
   void Function(ReminderService service)? onService,
   Map<String, Object> settings = const {},
+  http.Client Function()? server,
 }) async {
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.withData({'look': 'moon', ...settings});
@@ -48,6 +52,10 @@ Future<PlannerRepository> pumpApp(
       repository: repository,
       reminders: reminders,
       settings: await AppSettings.load(),
+      sync: SyncService(
+        repository: repository,
+        http: server ?? () => MockClient((_) => throw StateError('chưa bật')),
+      ),
       now: now,
       files: files,
     ),
