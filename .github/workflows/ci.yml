@@ -38,8 +38,9 @@ jobs:
           dart format --output=none --set-exit-if-changed .
           flutter analyze
           flutter test
-          flutter build apk --debug
-          cp build/app/outputs/flutter-apk/app-debug.apk "lich-ta-thu-$GITHUB_RUN_NUMBER.apk"
+          # Bản thử cũng rút gọn code như bản phát hành, chỉ khác khoá ký.
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk "lich-ta-thu-$GITHUB_RUN_NUMBER.apk"
       - uses: actions/upload-artifact@v7
         if: steps.co_app.outputs.co == 'true'
         with:

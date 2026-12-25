@@ -4,6 +4,25 @@ App lịch âm dương cho người Việt: sự kiện, công việc, giỗ, r�
 
 Đang phát triển, chưa có bản phát hành.
 
+## Có gì
+
+- Xem tháng, tuần, ngày, danh sách; ngày nào cũng có ngày âm, can chi, ngày lễ Việt Nam.
+- Sự kiện và công việc, lặp theo ngày dương hoặc ngày âm (giỗ, rằm, mùng 1).
+- Nhắc giờ, không cần mạng.
+- Sao lưu và khôi phục ra file; nhập và xuất `.ics`, nhận thẳng file `.zip` của Google Lịch.
+
+## Cài đặt
+
+Cần Android 7 trở lên. Khi có bản phát hành:
+
+1. Mở trang [Releases](https://github.com/qvtek/lich-ta/releases) trên điện thoại, tải file `.apk`.
+2. Mở file vừa tải. Máy hỏi thì cho phép trình duyệt cài ứng dụng.
+3. Máy Xiaomi, Oppo, Vivo, Samsung: vào dấu ba chấm, "Nhắc giờ", làm theo hướng dẫn tắt tiết kiệm pin để lời nhắc kêu đúng giờ.
+
+Có bản mới thì tải về cài đè, dữ liệu còn nguyên. Trước khi gỡ app, nhớ lưu dữ liệu ra file.
+
+## Tài liệu
+
 - [Mô tả dự án](docs/DU-AN.md)
 - [Tiến độ](docs/TIEN-DO.md)
 

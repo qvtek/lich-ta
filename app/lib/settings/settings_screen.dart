@@ -1,10 +1,23 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n/app_localizations.dart';
 import 'app_settings.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _showAbout(BuildContext context) async {
+    final info = await PackageInfo.fromPlatform();
+    if (!context.mounted) return;
+    final l10n = L10n.of(context);
+    showAboutDialog(
+      context: context,
+      applicationName: l10n.appTitle,
+      applicationVersion: info.version,
+      children: [Text(l10n.aboutBody)],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +44,11 @@ class SettingsScreen extends StatelessWidget {
                   value: day,
                   title: Text(l10n.weekdayLong('d$day')),
                 ),
+              const Divider(height: 32),
+              ListTile(
+                title: Text(l10n.about),
+                onTap: () => _showAbout(context),
+              ),
             ],
           ),
         ),

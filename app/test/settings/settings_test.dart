@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lichta/calendar/month_grid.dart';
 import 'package:lichta/settings/app_settings.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -102,6 +103,26 @@ void main() {
     await pumpApp(tester, now: now, settings: {'calendarView': 'list'});
     expect(tester.widget<TabBar>(find.byType(TabBar)).controller!.index, 3);
     expect(find.byType(WeekdayHeader), findsNothing);
+  });
+
+  testWidgets('Giới thiệu có số phiên bản và giấy phép các thư viện', (
+    tester,
+  ) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'Lịch Ta',
+      packageName: 'top.qvtek.lichta',
+      version: '1.2.3',
+      buildNumber: '4',
+      buildSignature: '',
+    );
+    await pumpApp(tester, now: now);
+    await tester.tap(find.byTooltip('Thêm mục khác'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Cài đặt');
+    await tapText(tester, 'Giới thiệu');
+    expect(find.text('1.2.3'), findsOneWidget);
+    expect(find.textContaining('Hồ Ngọc Đức'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Xem giấy phép'), findsOneWidget);
   });
 
   test('Cài đặt được lưu; giá trị lạ thì về mặc định', () async {

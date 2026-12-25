@@ -392,6 +392,8 @@
   },
   "repeatCustom": "Theo quy tắc của file đã nhập",
   "settings": "Cài đặt",
+  "about": "Giới thiệu",
+  "aboutBody": "Lịch âm dương miễn phí, mã nguồn mở. Không quảng cáo, không theo dõi, dữ liệu nằm trong máy của bạn.\n\nLịch âm tính theo thuật toán của Hồ Ngọc Đức, múi giờ UTC+7.\n\nMã nguồn: github.com/qvtek/lich-ta",
   "weekStart": "Tuần bắt đầu từ",
   "menu": "Thêm mục khác",
   "backup": "Sao lưu và chuyển lịch",
