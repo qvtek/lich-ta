@@ -1,24 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lichta/calendar/day_detail.dart';
 import 'package:lichta/calendar/month_grid.dart';
-import 'package:lichta/main.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../pump_app.dart';
 
 void main() {
   var now = DateTime(2026, 12, 25, 9);
 
   setUp(() => now = DateTime(2026, 12, 25, 9));
 
-  Future<void> open(
-    WidgetTester tester, {
-    Size size = const Size(390, 844),
-  }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(LichTaApp(now: () => now));
-    await tester.pumpAndSettle();
-  }
+  Future<void> open(WidgetTester tester, {Size size = const Size(390, 844)}) =>
+      pumpApp(tester, now: () => now, size: size);
 
   Finder cell(DateTime date) => find.byKey(ValueKey(date));
   Finder inDetail(String text) =>

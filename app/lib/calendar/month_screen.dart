@@ -2,16 +2,27 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/days.dart';
+import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../lunar/can_chi.dart';
 import '../lunar/lunar_calendar.dart';
+import '../planner/add_menu.dart';
+import '../planner/day_agenda.dart';
+import '../planner/planner_items.dart';
 import 'day_detail.dart';
 import 'day_text.dart';
 import 'month_grid.dart';
 
 /// Màn hình tháng, vuốt ngang để đổi tháng.
 class MonthScreen extends StatefulWidget {
-  const MonthScreen({super.key, this.now = DateTime.now});
+  const MonthScreen({
+    super.key,
+    required this.repository,
+    this.now = DateTime.now,
+  });
+
+  final PlannerRepository repository;
 
   /// Đồng hồ, thay được khi test.
   final DateTime Function() now;
@@ -102,6 +113,16 @@ class _MonthScreenState extends State<MonthScreen> with WidgetsBindingObserver {
     _goTo(DateTime.utc(picked.year, picked.month, picked.day));
   }
 
+  Future<void> _add() async {
+    final day = await showAddMenu(
+      context,
+      repository: widget.repository,
+      day: _selected,
+      now: widget.now,
+    );
+    if (day != null && mounted) _goTo(day);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
@@ -151,6 +172,12 @@ class _MonthScreenState extends State<MonthScreen> with WidgetsBindingObserver {
           const SizedBox(width: 8),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'add-calendar',
+        tooltip: l10n.add,
+        onPressed: _add,
+        child: const Icon(Icons.add),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, box) {
@@ -165,22 +192,45 @@ class _MonthScreenState extends State<MonthScreen> with WidgetsBindingObserver {
                       controller: _controller,
                       itemCount: _pageCount,
                       onPageChanged: _onPageChanged,
-                      itemBuilder: (context, page) => MonthGrid(
-                        month: _monthOf(page),
-                        today: _today,
-                        selected: _selected,
-                        onSelect: _goTo,
-                      ),
+                      itemBuilder: (context, page) {
+                        final month = _monthOf(page);
+                        final first = firstGridDay(month, DateTime.monday);
+                        return PlannerItemsBuilder(
+                          repository: widget.repository,
+                          first: first,
+                          last: addDays(first, 41),
+                          builder: (context, items) => MonthGrid(
+                            month: month,
+                            today: _today,
+                            selected: _selected,
+                            onSelect: _goTo,
+                            hasItems: items.hasOpenItemsOn,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
               ),
             );
             final detail = SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: DayDetail(date: _selected),
+              // Chừa chỗ dưới cùng cho nút thêm.
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 88),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: DayDetail(date: _selected),
+                  ),
+                  const SizedBox(height: 8),
+                  DayAgenda(
+                    repository: widget.repository,
+                    day: _selected,
+                    now: widget.now,
+                    onSaved: _goTo,
+                  ),
+                ],
               ),
             );
             if (box.maxWidth > box.maxHeight) {
@@ -195,7 +245,7 @@ class _MonthScreenState extends State<MonthScreen> with WidgetsBindingObserver {
             return Column(
               children: [
                 SizedBox(
-                  height: min(box.maxHeight * 0.68, 480),
+                  height: min(box.maxHeight * 0.62, 460),
                   child: calendar,
                 ),
                 const Divider(height: 1),

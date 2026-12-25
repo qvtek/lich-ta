@@ -176,5 +176,92 @@
         "type": "String"
       }
     }
+  },
+  "tabCalendar": "Lịch",
+  "tabTasks": "Công việc",
+  "add": "Thêm",
+  "event": "Sự kiện",
+  "task": "Công việc",
+  "newEvent": "Thêm sự kiện",
+  "editEvent": "Sửa sự kiện",
+  "newTask": "Thêm công việc",
+  "editTask": "Sửa công việc",
+  "save": "Lưu",
+  "delete": "Xoá",
+  "undo": "Hoàn tác",
+  "titleLabel": "Tên",
+  "titleRequired": "Nhập tên đã",
+  "locationLabel": "Địa điểm",
+  "noteLabel": "Ghi chú",
+  "allDay": "Cả ngày",
+  "starts": "Bắt đầu",
+  "ends": "Kết thúc",
+  "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu",
+  "dueDate": "Hạn",
+  "noDueDate": "Không có hạn",
+  "addTime": "Thêm giờ",
+  "clearTime": "Bỏ giờ",
+  "clearDueDate": "Bỏ hạn",
+  "important": "Quan trọng",
+  "discardTitle": "Bỏ những gì vừa nhập?",
+  "discard": "Bỏ",
+  "keepEditing": "Nhập tiếp",
+  "noTasks": "Chưa có công việc nào",
+  "overdue": "Quá hạn",
+  "eventDeleted": "Đã xoá sự kiện",
+  "taskDeleted": "Đã xoá công việc",
+  "saveFailed": "Chưa lưu được, thử lại nhé",
+  "hasItems": "Có việc",
+  "doneCount": "Đã xong ({count})",
+  "@doneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shortDate": "{weekday}, {day}/{month}/{year}",
+  "@shortDate": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarShort": "{date} âm lịch",
+  "@lunarShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarShortLeap": "{date} nhuận, âm lịch",
+  "@lunarShortLeap": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeRange": "{start} – {end}",
+  "@timeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
   }
 }

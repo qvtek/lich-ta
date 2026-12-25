@@ -53,6 +53,7 @@ class MonthGrid extends StatelessWidget {
     required this.today,
     required this.selected,
     required this.onSelect,
+    required this.hasItems,
     this.weekStart = DateTime.monday,
   });
 
@@ -60,6 +61,9 @@ class MonthGrid extends StatelessWidget {
   final DateTime today;
   final DateTime selected;
   final ValueChanged<DateTime> onSelect;
+
+  /// Ngày có sự kiện hoặc công việc chưa xong.
+  final bool Function(DateTime day) hasItems;
   final int weekStart;
 
   @override
@@ -99,6 +103,7 @@ class MonthGrid extends StatelessWidget {
       inMonth: date.month == month.month,
       isToday: date == today,
       isSelected: date == selected,
+      hasItems: hasItems(date),
       onTap: () => onSelect(date),
     );
   }
@@ -111,6 +116,7 @@ class DayCell extends StatelessWidget {
     required this.inMonth,
     required this.isToday,
     required this.isSelected,
+    required this.hasItems,
     required this.onTap,
   });
 
@@ -118,6 +124,7 @@ class DayCell extends StatelessWidget {
   final bool inMonth;
   final bool isToday;
   final bool isSelected;
+  final bool hasItems;
   final VoidCallback onTap;
 
   @override
@@ -146,6 +153,7 @@ class DayCell extends StatelessWidget {
       label: [
         l10n.cellLabel(l10n.solarText(date), l10n.lunarText(lunar)),
         for (final h in holidays) l10n.holiday(h.name),
+        if (hasItems) l10n.hasItems,
       ].join('. '),
       excludeSemantics: true,
       onTap: onTap,
@@ -195,15 +203,16 @@ class DayCell extends StatelessWidget {
                             : FontWeight.w400,
                       ),
                     ),
-                    // Luôn chừa chỗ cho chấm ngày lễ để các ô thẳng hàng.
-                    Container(
-                      width: 5,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: holidays.isEmpty
-                            ? Colors.transparent
-                            : colors.primary,
+                    // Luôn chừa chỗ cho hàng chấm để các ô thẳng hàng.
+                    SizedBox(
+                      height: 6,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 3,
+                        children: [
+                          if (holidays.isNotEmpty) _Dot(colors.primary),
+                          if (hasItems) _Dot(colors.tertiary),
+                        ],
                       ),
                     ),
                   ],
@@ -215,4 +224,17 @@ class DayCell extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 6,
+    height: 6,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+  );
 }

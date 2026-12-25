@@ -11,6 +11,24 @@ extension DayText on L10n {
     '${date.year}',
   );
 
+  String shortDateText(DateTime date) => shortDate(
+    weekdayShort('d${date.weekday}'),
+    date.day,
+    date.month,
+    '${date.year}',
+  );
+
+  /// Ngày âm viết gọn, ví dụ "17/11 âm lịch".
+  String lunarShortText(DateTime date) {
+    final lunar = solarToLunar(date);
+    final text = '${lunar.day}/${lunar.month}';
+    return lunar.isLeap ? lunarShortLeap(text) : lunarShort(text);
+  }
+
+  String timeText(DateTime time) =>
+      '${time.hour.toString().padLeft(2, '0')}:'
+      '${time.minute.toString().padLeft(2, '0')}';
+
   String canChiText(CanChi value) =>
       canChi(can(value.$1.name), chi(value.$2.name));
 

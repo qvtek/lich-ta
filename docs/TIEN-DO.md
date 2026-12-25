@@ -7,9 +7,9 @@
 - [ ] Chốt tên app và package id
 - [x] Tạo khung Flutter trong `app/`
 - [x] Lịch âm bằng Dart, test khớp hết bảng
-- [ ] Actions chạy được, có APK chạy thử
+- [x] Actions chạy được, có APK chạy thử
 - [x] Màn hình tháng có ngày âm
-- [ ] Database, sự kiện, công việc
+- [x] Database, sự kiện, công việc
 - [ ] Lặp theo ngày dương và ngày âm
 - [ ] Nhắc giờ
 - [ ] Xem tuần, ngày, danh sách
