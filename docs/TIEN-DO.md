@@ -28,10 +28,11 @@
 
 - [x] Máy chủ trong `server/`: tài khoản, đồng bộ, lịch sử, xoá tài khoản; có test người này không đọc được lịch người kia
 - [x] Chạy bằng một file compose, tự sao lưu mỗi ngày, đã thử khôi phục
-- [ ] App: màn hình đăng nhập máy chủ (đưa mẫu cho chủ dự án duyệt trước)
-- [ ] App: gửi và nhận thay đổi, chạy được khi mất mạng
+- [x] App: màn hình đồng bộ (chủ dự án đã duyệt mẫu)
+- [x] App: gửi và nhận thay đổi, chạy được khi mất mạng (đã chạy khớp với máy chủ thật trong lúc viết; chưa thử trên điện thoại)
 - [ ] Dựng trên máy chủ của chủ dự án, có HTTPS
 - [ ] Thử thật giữa hai máy
+- [ ] Nút thêm riêng cho Sinh nhật và Giỗ (chủ dự án hỏi, chưa duyệt mẫu)
 
 ## Giai đoạn 3: Nối Claude
 ## Giai đoạn 4: Widget, Windows, chia sẻ, Telegram

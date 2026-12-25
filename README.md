@@ -26,7 +26,7 @@ Có bản mới thì tải về cài đè, dữ liệu còn nguyên. Trước kh
 
 - [Mô tả dự án](docs/DU-AN.md)
 - [Tiến độ](docs/TIEN-DO.md)
-- [Máy chủ đồng bộ](server/README.md) (đang làm, app chưa nối được)
+- [Máy chủ đồng bộ](server/README.md) (tự chọn, app nối được từ bản sau 1.0.0)
 
 Lịch âm tính theo thuật toán của Hồ Ngọc Đức, múi giờ UTC+7.
 
