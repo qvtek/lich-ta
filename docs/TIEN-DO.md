@@ -14,7 +14,7 @@
 - [x] Chọn ngày đầu tuần, nhớ kiểu xem lần trước
 - [x] Nhắc giờ (chủ dự án thử lại trên máy thật ngày 25/12/2026, khởi động lại máy vẫn báo đúng giờ)
 - [x] Xem tuần, ngày, danh sách
-- [x] Sao lưu, nhập và xuất .ics (chưa thử với file thật từ Google Lịch)
+- [x] Sao lưu, nhập và xuất .ics (sao lưu, khôi phục đã thử đạt trên máy thật; chưa thử với file thật từ Google Lịch)
 - [x] Biểu tượng app: tờ lịch có trăng
 - [x] Mục Giới thiệu, hướng dẫn cài trong README
 - [ ] Ký APK (đã cấu hình, chờ tạo khoá và thêm secret)
