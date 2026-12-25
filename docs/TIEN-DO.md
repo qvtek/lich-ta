@@ -44,7 +44,8 @@
 ## Giai đoạn 4: Widget, Windows, chia sẻ, Telegram
 
 - [x] Widget "Hôm nay" và "Lịch tháng" có ngày âm, theo giao diện đang chọn, tự sang ngày lúc 0 giờ (gói `app/packages/lichta_widget`)
-- [ ] Chủ dự án duyệt mẫu widget và thử trên điện thoại
+- [x] Chủ dự án duyệt mẫu widget (25/12/2026)
+- [ ] Thử widget trên điện thoại bằng bản nháp 1.2.0
 - [ ] Bản Windows
 - [ ] Chia sẻ lịch
 - [ ] Nhắc qua Telegram
@@ -53,4 +54,4 @@
 
 - [x] Đổi tên app thành "Lịch", giữ package id
 - [x] Lịch vạn niên trong màn hình tháng: nạp âm, tiết khí, thần sát, trực, giờ hoàng đạo, việc nên làm và nên tránh theo trực
-- [ ] Chủ dự án duyệt mẫu lịch vạn niên
+- [x] Chủ dự án duyệt mẫu lịch vạn niên (25/12/2026)
