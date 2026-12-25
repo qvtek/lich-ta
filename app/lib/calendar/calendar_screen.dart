@@ -1,0 +1,489 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../data/days.dart';
+import '../data/planner_repository.dart';
+import '../l10n/app_localizations.dart';
+import '../lunar/can_chi.dart';
+import '../lunar/lunar_calendar.dart';
+import '../planner/add_menu.dart';
+import '../planner/day_agenda.dart';
+import '../planner/event_form.dart';
+import '../planner/planner_items.dart';
+import '../planner/task_form.dart';
+import '../reminders/reminder_screen.dart';
+import 'agenda_list.dart';
+import 'date_pager.dart';
+import 'day_detail.dart';
+import 'day_text.dart';
+import 'month_grid.dart';
+import 'time_grid.dart';
+
+/// Cách xem lịch, theo thứ tự trên thanh chọn.
+enum CalendarView { month, week, day, list }
+
+/// Màn hình lịch: tháng, tuần, ngày hoặc danh sách, chung một ngày đang chọn.
+class CalendarScreen extends StatefulWidget {
+  const CalendarScreen({
+    super.key,
+    required this.repository,
+    this.now = DateTime.now,
+    this.openDay,
+  });
+
+  final PlannerRepository repository;
+
+  /// Ngày được yêu cầu mở từ bên ngoài, như khi bấm vào thông báo.
+  final ValueNotifier<DateTime?>? openDay;
+
+  /// Đồng hồ, thay được khi test.
+  final DateTime Function() now;
+
+  @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends State<CalendarScreen>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  static final _firstDay = DateTime.utc(minSupportedYear);
+  static final _lastDay = DateTime.utc(maxSupportedYear, 12, 31);
+  static final _firstWeek = _weekOf(_firstDay);
+
+  late DateTime _today = _readToday();
+  late DateTime _selected = _today;
+  late final _tabs = TabController(
+    length: CalendarView.values.length,
+    vsync: this,
+  );
+  CalendarView _view = CalendarView.month;
+  late final _scroll = TimeGridScroll(widget.now());
+
+  DateTime _readToday() {
+    final now = widget.now();
+    return DateTime.utc(now.year, now.month, now.day);
+  }
+
+  static DateTime _weekOf(DateTime day) =>
+      addDays(day, -(day.weekday - DateTime.monday));
+
+  static int _monthPage(DateTime day) =>
+      (day.year - minSupportedYear) * 12 + day.month - 1;
+
+  static DateTime _monthOf(int page) =>
+      DateTime.utc(minSupportedYear, 1 + page);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.openDay?.addListener(_openRequestedDay);
+    // Mở app bằng cách bấm thông báo thì ngày đã có sẵn từ trước.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openRequestedDay());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.openDay?.removeListener(_openRequestedDay);
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _openRequestedDay() {
+    final day = widget.openDay?.value;
+    if (day == null || !mounted) return;
+    widget.openDay!.value = null;
+    _goTo(day);
+  }
+
+  // Mở lại app sang ngày hôm sau thì ô "hôm nay" phải nhảy theo.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final today = _readToday();
+    if (today == _today) return;
+    final followToday = _selected == _today;
+    setState(() => _today = today);
+    if (followToday) _goTo(today);
+  }
+
+  void _goTo(DateTime date) => setState(() {
+    if (date.isBefore(_firstDay)) {
+      _selected = _firstDay;
+    } else {
+      _selected = date.isAfter(_lastDay) ? _lastDay : date;
+    }
+  });
+
+  /// Vuốt sang khoảng [first] đến [last]: chọn hôm nay nếu có, không thì ngày
+  /// đầu.
+  void _goToRange(DateTime first, DateTime last) =>
+      _goTo(_today.isBefore(first) || _today.isAfter(last) ? first : _today);
+
+  void _show(CalendarView view) => setState(() {
+    _view = view;
+    _tabs.index = view.index;
+  });
+
+  /// Vừa lưu một mục vào ngày [day]. Danh sách đang thấy ngày đó rồi thì đứng
+  /// yên, khỏi mất chỗ đang xem.
+  void _onSaved(DateTime day) {
+    if (_view == CalendarView.list) {
+      final offset = day.difference(_selected).inDays;
+      if (offset >= 0 && offset < AgendaList.chunk) return;
+    }
+    _goTo(day);
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selected,
+      firstDate: _firstDay,
+      lastDate: _lastDay,
+    );
+    if (picked == null || !mounted) return;
+    _goTo(DateTime.utc(picked.year, picked.month, picked.day));
+  }
+
+  Future<void> _add() async {
+    final day = await showAddMenu(
+      context,
+      repository: widget.repository,
+      day: _selected,
+      now: widget.now,
+    );
+    if (day != null && mounted) _onSaved(day);
+  }
+
+  late final _gridActions = TimeGridActions(
+    onEvent: (occurrence, day) => openOccurrence(
+      context,
+      occurrence,
+      repository: widget.repository,
+      day: day,
+      now: widget.now,
+      onSaved: _onSaved,
+    ),
+    onTask: (task) async {
+      final day = await openTaskForm(
+        context,
+        repository: widget.repository,
+        task: task,
+      );
+      if (day != null && mounted) _onSaved(day);
+    },
+    onToggleTask: (task) =>
+        widget.repository.setTaskDone(task.id, task.doneAt == null),
+    onSlot: (start) async {
+      final day = await openEventForm(
+        context,
+        repository: widget.repository,
+        day: dayOf(start),
+        now: widget.now,
+        start: start,
+      );
+      if (day != null && mounted) _onSaved(day);
+    },
+  );
+
+  Widget _timeGrid(List<DateTime> days) => PlannerItemsBuilder(
+    repository: widget.repository,
+    first: days.first,
+    last: days.last,
+    builder: (context, items) => TimeGrid(
+      days: days,
+      items: items,
+      today: _today,
+      now: widget.now,
+      scroll: _scroll,
+      actions: _gridActions,
+    ),
+  );
+
+  Widget _month() => LayoutBuilder(
+    builder: (context, box) {
+      final calendar = Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Column(
+          children: [
+            const SizedBox(height: 6),
+            const WeekdayHeader(),
+            const SizedBox(height: 4),
+            Expanded(
+              child: DatePager(
+                selected: _selected,
+                pageCount: _monthPage(_lastDay) + 1,
+                pageOf: _monthPage,
+                onPage: (page) =>
+                    _goToRange(_monthOf(page), addDays(_monthOf(page + 1), -1)),
+                builder: (context, page) {
+                  final month = _monthOf(page);
+                  final first = firstGridDay(month, DateTime.monday);
+                  return PlannerItemsBuilder(
+                    repository: widget.repository,
+                    first: first,
+                    last: addDays(first, 41),
+                    builder: (context, items) => MonthGrid(
+                      month: month,
+                      today: _today,
+                      selected: _selected,
+                      onSelect: _goTo,
+                      hasItems: items.hasOpenItemsOn,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+      final detail = SingleChildScrollView(
+        // Chừa chỗ dưới cùng cho nút thêm.
+        padding: const EdgeInsets.fromLTRB(0, 12, 0, 88),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: DayDetail(date: _selected),
+            ),
+            const SizedBox(height: 8),
+            DayAgenda(
+              repository: widget.repository,
+              day: _selected,
+              now: widget.now,
+              onSaved: _onSaved,
+            ),
+          ],
+        ),
+      );
+      if (box.maxWidth > box.maxHeight) {
+        return Row(
+          children: [
+            Expanded(flex: 3, child: calendar),
+            const VerticalDivider(width: 1),
+            Expanded(flex: 2, child: detail),
+          ],
+        );
+      }
+      return Column(
+        children: [
+          SizedBox(height: min(box.maxHeight * 0.62, 460), child: calendar),
+          const Divider(height: 1),
+          Expanded(child: detail),
+        ],
+      );
+    },
+  );
+
+  Widget _week() => DatePager(
+    key: const ValueKey(CalendarView.week),
+    selected: _selected,
+    pageCount: _lastDay.difference(_firstWeek).inDays ~/ 7 + 1,
+    pageOf: (day) => day.difference(_firstWeek).inDays ~/ 7,
+    onPage: (page) {
+      final first = addDays(_firstWeek, page * 7);
+      _goToRange(first, addDays(first, 6));
+    },
+    builder: (context, page) {
+      final first = addDays(_firstWeek, page * 7);
+      final days = [for (var i = 0; i < 7; i++) addDays(first, i)];
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: timeGutter),
+            child: Column(
+              children: [
+                const SizedBox(height: 6),
+                const WeekdayHeader(),
+                SizedBox(
+                  height: 60,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final day in days)
+                        Expanded(
+                          child:
+                              day.isBefore(_firstDay) || day.isAfter(_lastDay)
+                              ? const SizedBox.shrink()
+                              : DayCell(
+                                  key: ValueKey(day),
+                                  date: day,
+                                  inMonth: true,
+                                  isToday: day == _today,
+                                  isSelected: day == _selected,
+                                  hasItems: false,
+                                  onTap: () {
+                                    _goTo(day);
+                                    _show(CalendarView.day);
+                                  },
+                                ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: _timeGrid(days)),
+        ],
+      );
+    },
+  );
+
+  Widget _day() => DatePager(
+    key: const ValueKey(CalendarView.day),
+    selected: _selected,
+    pageCount: _lastDay.difference(_firstDay).inDays + 1,
+    pageOf: (day) => day.difference(_firstDay).inDays,
+    onPage: (page) => _goTo(addDays(_firstDay, page)),
+    builder: (context, page) {
+      final day = addDays(_firstDay, page);
+      return LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth > box.maxHeight;
+          final detail = Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: DayDetail(date: day, compact: !wide),
+          );
+          final grid = Expanded(flex: 3, child: _timeGrid([day]));
+          if (!wide) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Chữ hệ thống phóng to thì cuộn, không lấn hết lưới giờ.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: box.maxHeight * 0.4),
+                  child: SingleChildScrollView(child: detail),
+                ),
+                grid,
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 2, child: SingleChildScrollView(child: detail)),
+              const VerticalDivider(width: 1),
+              grid,
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  Widget _list() => AgendaList(
+    // Đổi ngày bắt đầu thì về lại đầu danh sách.
+    key: ValueKey((CalendarView.list, _selected)),
+    repository: widget.repository,
+    first: _selected,
+    now: widget.now,
+    onSaved: _onSaved,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 8,
+        title: Tooltip(
+          message: l10n.pickDate,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: _pickDate,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.monthTitle(_selected.month, '${_selected.year}'),
+                          style: text.titleLarge,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          l10n.yearCanChi(
+                            l10n.canChiText(
+                              canChiOfYear(solarToLunar(_selected).year),
+                            ),
+                          ),
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_drop_down),
+                ],
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.reminders,
+            icon: const Icon(Icons.notifications_none),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const ReminderScreen()),
+            ),
+          ),
+          // Chữ hệ thống phóng to quá thì nút này đẩy mất tên tháng.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: TextButton(
+              onPressed: () => _goTo(_today),
+              child: Text(l10n.today),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(44),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: TabBar(
+              controller: _tabs,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              onTap: (i) => _show(CalendarView.values[i]),
+              tabs: [
+                for (final name in [
+                  l10n.viewMonth,
+                  l10n.viewWeek,
+                  l10n.viewDay,
+                  l10n.viewList,
+                ])
+                  Tab(
+                    height: 42,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(name)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'add-calendar',
+        tooltip: l10n.add,
+        onPressed: _add,
+        child: const Icon(Icons.add),
+      ),
+      body: SafeArea(
+        child: switch (_view) {
+          CalendarView.month => _month(),
+          CalendarView.week => _week(),
+          CalendarView.day => _day(),
+          CalendarView.list => _list(),
+        },
+      ),
+    );
+  }
+}

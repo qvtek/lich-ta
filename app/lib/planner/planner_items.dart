@@ -22,6 +22,9 @@ class PlannerItems {
       if (t.dueDay == day) t,
   ];
 
+  bool hasItemsOn(DateTime day) =>
+      events.any((e) => e.occursOn(day)) || tasks.any((t) => t.dueDay == day);
+
   bool hasOpenItemsOn(DateTime day) =>
       events.any((e) => e.occursOn(day)) ||
       tasks.any((t) => t.doneAt == null && t.dueDay == day);

@@ -23,6 +23,7 @@ Future<DateTime?> openEventForm(
   required DateTime Function() now,
   Occurrence? occurrence,
   EditScope scope = EditScope.all,
+  DateTime? start,
 }) async {
   final reminders = occurrence == null
       ? null
@@ -38,6 +39,7 @@ Future<DateTime?> openEventForm(
         occurrence: occurrence,
         scope: scope,
         reminders: reminders,
+        start: start,
       ),
     ),
   );
@@ -52,6 +54,7 @@ class EventForm extends StatefulWidget {
     this.occurrence,
     this.scope = EditScope.all,
     this.reminders,
+    this.start,
   });
 
   final PlannerRepository repository;
@@ -64,6 +67,9 @@ class EventForm extends StatefulWidget {
 
   /// Lời nhắc đang có; null khi thêm mới.
   final List<int>? reminders;
+
+  /// Giờ bắt đầu gợi ý cho sự kiện mới, khi bấm vào một khung giờ.
+  final DateTime? start;
 
   @override
   State<EventForm> createState() => _EventFormState();
@@ -106,7 +112,9 @@ class _EventFormState extends State<EventForm> {
       final last = event?.lastDay ?? widget.day;
       final now = widget.now();
       // Hôm nay thì gợi ý giờ chẵn kế tiếp, ngày khác thì 9 giờ sáng.
-      final hour = first == dayOf(now) ? min(now.hour + 1, 23) : 9;
+      final hour =
+          widget.start?.hour ??
+          (first == dayOf(now) ? min(now.hour + 1, 23) : 9);
       _start = DateTime(first.year, first.month, first.day, hour);
       _end = DateTime(last.year, last.month, last.day, hour + 1);
     }

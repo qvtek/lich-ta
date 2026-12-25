@@ -8,9 +8,12 @@ import 'holidays.dart';
 
 /// Thông tin của ngày đang chọn: ngày âm, can chi, ngày lễ.
 class DayDetail extends StatelessWidget {
-  const DayDetail({super.key, required this.date});
+  const DayDetail({super.key, required this.date, this.compact = false});
 
   final DateTime date;
+
+  /// Bỏ can chi của ngày, tháng để nhường chỗ.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -36,27 +39,28 @@ class DayDetail extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text(l10n.holiday(h.name), style: text.titleSmall),
           ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 16,
-          runSpacing: 2,
-          children: [
-            Text(
-              l10n.dayCanChi(l10n.canChiText(canChiOfDay(date))),
-              style: muted,
-            ),
-            Text(
-              l10n.monthCanChi(l10n.canChiText(canChiOfMonth(lunar))),
-              style: muted,
-            ),
-            Text(
-              l10n.lunarMonthSize(
-                lunarMonthLength(date) == 30 ? 'full' : 'short',
+        if (!compact) const SizedBox(height: 8),
+        if (!compact)
+          Wrap(
+            spacing: 16,
+            runSpacing: 2,
+            children: [
+              Text(
+                l10n.dayCanChi(l10n.canChiText(canChiOfDay(date))),
+                style: muted,
               ),
-              style: muted,
-            ),
-          ],
-        ),
+              Text(
+                l10n.monthCanChi(l10n.canChiText(canChiOfMonth(lunar))),
+                style: muted,
+              ),
+              Text(
+                l10n.lunarMonthSize(
+                  lunarMonthLength(date) == 30 ? 'full' : 'short',
+                ),
+                style: muted,
+              ),
+            ],
+          ),
       ],
     );
   }

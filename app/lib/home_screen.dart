@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'calendar/month_screen.dart';
+import 'calendar/calendar_screen.dart';
 import 'data/planner_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'planner/tasks_screen.dart';
@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _tab,
         children: [
-          MonthScreen(
+          CalendarScreen(
             repository: widget.repository,
             now: widget.now,
             openDay: _openDay,

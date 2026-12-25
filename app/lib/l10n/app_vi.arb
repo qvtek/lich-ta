@@ -375,5 +375,19 @@
         "type": "String"
       }
     }
+  },
+  "viewMonth": "Tháng",
+  "viewWeek": "Tuần",
+  "viewDay": "Ngày",
+  "viewList": "Danh sách",
+  "nothingOnDay": "Không có gì",
+  "showMore": "Xem thêm",
+  "listUntil": "Đã xem tới {date}",
+  "@listUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -12,7 +12,7 @@
 - [x] Database, sự kiện, công việc
 - [x] Lặp theo ngày dương và ngày âm
 - [ ] Nhắc giờ (đã viết, chờ thử trên máy thật: tắt màn hình, khởi động lại)
-- [ ] Xem tuần, ngày, danh sách
+- [x] Xem tuần, ngày, danh sách
 - [ ] Sao lưu, nhập và xuất .ics
 - [ ] Ký APK, phát hành bản đầu trên Releases
 
