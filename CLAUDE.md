@@ -15,7 +15,7 @@ Xem và cập nhật `docs/TIEN-DO.md` sau mỗi phần làm xong.
 - Mỗi tính năng có test. Trước khi commit: `dart format`, `flutter analyze`, `flutter test`, chạy trong `app/`.
 - Tra phiên bản mới nhất của Flutter và các gói trước khi thêm, đừng ghi theo trí nhớ.
 - Commit nhỏ, ghi rõ đã làm gì.
-- Tác giả commit là `qvtek` với email ẩn của GitHub (đặt `author.name`, `author.email` trong git của repo), không dùng email thật.
+- Tác giả commit là `qvtek` với email ẩn của GitHub (đặt `user.name`, `user.email` trong git của repo, tắt `commit.gpgsign`), không dùng email thật. Không ghi dòng `Co-Authored-By` hay `Claude-Session` vào commit.
 - Repo public: không commit keystore, mật khẩu, token, IP nội bộ hay lịch thật của ai.
 - Chữ trên giao diện để trong file ngôn ngữ, mặc định tiếng Việt.
 
