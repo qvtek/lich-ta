@@ -1,4 +1,8 @@
-Bản đầu tiên của Lịch Ta: lịch âm dương cho người Việt, miễn phí, không quảng cáo, không cần tài khoản hay mạng.
+Lịch Ta: lịch âm dương cho người Việt, miễn phí, không quảng cáo, không cần tài khoản hay mạng.
+
+**Mới trong bản 1.1.0**
+
+- Đồng bộ nhiều máy, bật trong Cài đặt. Cần một máy chủ do bạn hoặc người quen tự dựng, [xem cách dựng](https://github.com/qvtek/lich-ta/tree/main/server). Không bật thì app vẫn chạy như cũ, không gọi mạng.
 
 **Có gì**
 
@@ -10,6 +14,6 @@ Bản đầu tiên của Lịch Ta: lịch âm dương cho người Việt, mi�
 
 **Cách cài**
 
-Cần Android 7 trở lên. Tải file `.apk` bên dưới, mở lên, máy hỏi thì cho phép cài. File `.sha256` là mã để kiểm tra file tải về, không cần tải.
+Cần Android 7 trở lên. Tải file `.apk` bên dưới, mở lên, máy hỏi thì cho phép cài. Đang dùng bản cũ thì cài đè, dữ liệu còn nguyên. File `.sha256` là mã để kiểm tra file tải về, không cần tải.
 
-Dữ liệu chỉ nằm trong máy bạn. Trước khi gỡ app hoặc đổi máy, nhớ vào "Sao lưu và chuyển lịch" để lưu ra file.
+Không bật đồng bộ thì dữ liệu chỉ nằm trong máy bạn. Trước khi gỡ app hoặc đổi máy, nhớ vào "Sao lưu và chuyển lịch" để lưu ra file.
