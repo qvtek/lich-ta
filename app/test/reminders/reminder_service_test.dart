@@ -208,4 +208,18 @@ void main() {
     expect(await repo.remindersOf(ReminderOwner.event, id), [15, 60]);
     expect(await db.select(db.reminders).get(), hasLength(3));
   });
+
+  test('Một lần đồng bộ hỏng thì lần sau vẫn chạy', () async {
+    final report = FlutterError.onError;
+    var errors = 0;
+    FlutterError.onError = (_) => errors++;
+    addTearDown(() => FlutterError.onError = report);
+    await repo.saveEvent(meeting());
+    notifier.fail = true;
+    await service.sync();
+    expect(errors, 1);
+    notifier.fail = false;
+    await service.sync();
+    expect(notifier.scheduled, hasLength(1));
+  });
 }

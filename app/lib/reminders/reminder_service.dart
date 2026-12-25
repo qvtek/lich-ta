@@ -104,7 +104,8 @@ class ReminderService {
       _again = false;
       try {
         await _syncOnce();
-      } on Exception catch (error, stack) {
+      } catch (error, stack) {
+        // Bắt mọi lỗi: một lần hỏng không được làm các lần sau đứng luôn.
         FlutterError.reportError(
           FlutterErrorDetails(exception: error, stack: stack),
         );

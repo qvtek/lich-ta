@@ -5,6 +5,7 @@ class FakeNotifier implements ReminderNotifier {
   final scheduled = <int, PlannedReminder>{};
   final tests = <PlannedReminder>[];
   bool enabled = true;
+  bool fail = false;
   int asked = 0;
   int scheduleCalls = 0;
 
@@ -16,6 +17,7 @@ class FakeNotifier implements ReminderNotifier {
 
   @override
   Future<void> schedule(PlannedReminder reminder) async {
+    if (fail) throw StateError('hỏng');
     scheduleCalls++;
     scheduled[reminder.id] = reminder;
   }
