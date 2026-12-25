@@ -1,0 +1,21 @@
+# Tiến độ
+
+## Giai đoạn 1: APK offline
+
+- [x] Mô tả dự án
+- [x] Bản mẫu lịch âm và bảng đối chiếu 1900 đến 2100
+- [ ] Chốt tên app và package id
+- [x] Tạo khung Flutter trong `app/`
+- [x] Lịch âm bằng Dart, test khớp hết bảng
+- [ ] Actions chạy được, có APK chạy thử
+- [ ] Màn hình tháng có ngày âm (đã dựng, chờ duyệt giao diện)
+- [ ] Database, sự kiện, công việc
+- [ ] Lặp theo ngày dương và ngày âm
+- [ ] Nhắc giờ
+- [ ] Xem tuần, ngày, danh sách
+- [ ] Sao lưu, nhập và xuất .ics
+- [ ] Ký APK, phát hành bản đầu trên Releases
+
+## Giai đoạn 2: Đồng bộ
+## Giai đoạn 3: Nối Claude
+## Giai đoạn 4: Widget, Windows, chia sẻ, Telegram

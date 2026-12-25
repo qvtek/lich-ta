@@ -1,0 +1,41 @@
+name: Kiểm tra
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Kiểm tra đã có app chưa
+        id: co_app
+        run: |
+          if [ -f app/pubspec.yaml ]; then echo "co=true" >> "$GITHUB_OUTPUT"; else echo "co=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-java@v6
+        if: steps.co_app.outputs.co == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        if: steps.co_app.outputs.co == 'true'
+        with:
+          channel: stable
+          cache: true
+      - name: Phân tích, test, build bản thử
+        if: steps.co_app.outputs.co == 'true'
+        working-directory: app
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze
+          flutter test
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v7
+        if: steps.co_app.outputs.co == 'true'
+        with:
+          name: apk-chay-thu
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

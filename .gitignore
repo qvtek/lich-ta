@@ -1,0 +1,32 @@
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Khoá ký và bí mật
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+!.env.example
+
+# Build
+build/
+.dart_tool/
+.flutter-plugins*
+node_modules/
+dist/
+__pycache__/
+*.apk
+*.aab
+
+# Máy
+.idea/
+.vscode/
+*.iml
+local.properties
+.DS_Store
+Thumbs.db
+
+# Lịch thật
+*.ics
+!**/test/**/*.ics
