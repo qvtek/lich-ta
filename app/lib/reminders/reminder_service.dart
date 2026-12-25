@@ -43,6 +43,10 @@ class PlannedReminder {
 /// Phần giao tiếp với hệ thống thông báo của máy.
 abstract interface class ReminderNotifier {
   Future<Set<int>> pendingIds();
+
+  /// Những lời nhắc trong [ids] mà hệ thống đã xoá báo thức, như khi app bị
+  /// buộc dừng. [pendingIds] không biết chuyện này.
+  Future<Set<int>> lostIds(Set<int> ids);
   Future<void> schedule(PlannedReminder reminder);
   Future<void> cancel(int id);
 
@@ -122,8 +126,10 @@ class ReminderService {
     for (final id in pending.difference(planned.keys.toSet())) {
       await notifier.cancel(id);
     }
+    final kept = pending.intersection(planned.keys.toSet());
+    final alive = kept.difference(await notifier.lostIds(kept));
     for (final reminder in planned.values) {
-      if (!pending.contains(reminder.id)) await notifier.schedule(reminder);
+      if (!alive.contains(reminder.id)) await notifier.schedule(reminder);
     }
   }
 

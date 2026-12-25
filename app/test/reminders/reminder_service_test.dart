@@ -89,6 +89,18 @@ void main() {
     expect(notifier.scheduled, hasLength(1));
   });
 
+  test('App bị buộc dừng làm mất báo thức thì đặt lại', () async {
+    await repo.saveEvent(meeting(reminders: [15, 30]));
+    await service.sync();
+    expect(notifier.scheduleCalls, 2);
+    notifier.lost.add(notifier.inOrder.first.id);
+    await service.sync();
+    expect(notifier.scheduleCalls, 3);
+    expect(notifier.lost, isEmpty);
+    await service.sync();
+    expect(notifier.scheduleCalls, 3);
+  });
+
   test('Tự đồng bộ khi dữ liệu đổi', () async {
     service.start();
     await repo.saveEvent(meeting());

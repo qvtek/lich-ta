@@ -18,6 +18,7 @@
 - [x] Biểu tượng app: tờ lịch có trăng
 - [x] Mục Giới thiệu, hướng dẫn cài trong README
 - [x] Lời giới thiệu bản phát hành (`docs/loi-phat-hanh.md`)
+- [x] App bị buộc dừng thì mở lại sẽ đặt lại lời nhắc; không cho Android chép lịch lên mây
 - [ ] Ký APK (đã cấu hình, chờ tạo khoá và thêm secret)
 - [ ] Phát hành bản đầu trên Releases
 

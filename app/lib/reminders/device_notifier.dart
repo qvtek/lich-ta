@@ -45,6 +45,22 @@ class DeviceNotifier implements ReminderNotifier {
   };
 
   @override
+  Future<Set<int>> lostIds(Set<int> ids) async {
+    if (ids.isEmpty) return const {};
+    try {
+      final lost = await _settings.invokeListMethod<int>(
+        'lostAlarms',
+        ids.toList(),
+      );
+      return {...?lost};
+    } on MissingPluginException {
+      // Chạy nền thì không hỏi được. App bị buộc dừng cũng không chạy nền, nên
+      // lần mở app kế tiếp sẽ kiểm tra.
+      return const {};
+    }
+  }
+
+  @override
   Future<void> schedule(PlannedReminder reminder) =>
       _schedule(reminder.id, reminder);
 
