@@ -19,7 +19,7 @@
 - [x] Mục Giới thiệu, hướng dẫn cài trong README
 - [x] Lời giới thiệu bản phát hành (`docs/loi-phat-hanh.md`)
 - [x] App bị buộc dừng thì mở lại sẽ đặt lại lời nhắc; không cho Android chép lịch lên mây
-- [x] Ký APK (khoá và 2 secret đã có)
+- [ ] Ký APK (khoá đã tạo, workflow chưa thấy secret KEYSTORE_BASE64)
 - [ ] Phát hành bản đầu trên Releases
 
 ## Giai đoạn 2: Đồng bộ
