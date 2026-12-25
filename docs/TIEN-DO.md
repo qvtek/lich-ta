@@ -12,7 +12,7 @@
 - [x] Database, sự kiện, công việc
 - [x] Lặp theo ngày dương và ngày âm
 - [x] Chọn ngày đầu tuần, nhớ kiểu xem lần trước
-- [ ] Nhắc giờ (đã viết, chờ thử trên máy thật: tắt màn hình, khởi động lại)
+- [x] Nhắc giờ (chủ dự án đã thử trên máy thật, chạy đúng)
 - [x] Xem tuần, ngày, danh sách
 - [x] Sao lưu, nhập và xuất .ics (chưa thử với file thật từ Google Lịch)
 - [x] Biểu tượng app: tờ lịch có trăng
