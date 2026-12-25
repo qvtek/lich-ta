@@ -24,6 +24,12 @@ jobs:
         with:
           channel: stable
           cache: true
+      # Khoá debug phải giống nhau giữa các lần build thì bản thử mới cài đè được.
+      - uses: actions/cache@v6
+        if: steps.co_app.outputs.co == 'true'
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - name: Phân tích, test, build bản thử
         if: steps.co_app.outputs.co == 'true'
         working-directory: app
@@ -33,9 +39,11 @@ jobs:
           flutter analyze
           flutter test
           flutter build apk --debug
+          cp build/app/outputs/flutter-apk/app-debug.apk "lich-ta-thu-$GITHUB_RUN_NUMBER.apk"
       - uses: actions/upload-artifact@v7
         if: steps.co_app.outputs.co == 'true'
         with:
-          name: apk-chay-thu
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          # Không nén zip, tải về là cài được ngay.
+          archive: false
+          path: app/lich-ta-thu-*.apk
           retention-days: 7
