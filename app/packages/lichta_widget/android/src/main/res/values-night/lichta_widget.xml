@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LichtaWidgetLight">
+        <item name="android:visibility">gone</item>
+    </style>
+    <style name="LichtaWidgetDark">
+        <item name="android:visibility">visible</item>
+    </style>
+</resources>

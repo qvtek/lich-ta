@@ -1,8 +1,10 @@
+import 'package:lichta_widget/lichta_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/database.dart';
 import 'data/planner_repository.dart';
 import 'home_screen.dart';
+import 'home_widget/home_widget_service.dart';
 import 'l10n/app_localizations.dart';
 import 'look/font_licenses.dart';
 import 'look/look_theme.dart';
@@ -40,6 +42,18 @@ Future<void> main() async {
     );
   }
   final settings = await AppSettings.load();
+  try {
+    await const LichtaWidget().listen((day) => reminders.openDay.value = day);
+  } on Exception catch (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack),
+    );
+  }
+  HomeWidgetService(
+    repository: repository,
+    settings: settings,
+    l10n: l10n,
+  ).start();
   runApp(
     LichTaApp(
       repository: repository,

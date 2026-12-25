@@ -3,8 +3,10 @@ import 'package:workmanager/workmanager.dart';
 
 import '../data/database.dart';
 import '../data/planner_repository.dart';
+import '../home_widget/home_widget_service.dart';
 import '../l10n/app_localizations.dart';
 import 'device_notifier.dart';
+import '../settings/app_settings.dart';
 import '../sync/sync_service.dart';
 import 'reminder_service.dart';
 
@@ -56,6 +58,11 @@ void backgroundMain() {
         notifier: notifier,
         l10n: l10n,
       ).sync();
+      await HomeWidgetService(
+        repository: repository,
+        settings: await AppSettings.load(),
+        l10n: l10n,
+      ).update();
       return true;
     } finally {
       await database.close();

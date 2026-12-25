@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichta_widget_today">Hôm nay</string>
+    <string name="lichta_widget_today_about">Ngày dương, ngày âm và việc sắp tới</string>
+    <string name="lichta_widget_month">Lịch tháng</string>
+    <string name="lichta_widget_month_about">Cả tháng kèm ngày âm</string>
+    <string name="lichta_widget_open">Mở app Lịch một lần để hiện lịch</string>
+
+    <!-- Máy đang ở nền sáng hay tối thì chỉ hiện đúng bản đó, xem values-night. -->
+    <style name="LichtaWidgetLight">
+        <item name="android:visibility">visible</item>
+    </style>
+    <style name="LichtaWidgetDark">
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

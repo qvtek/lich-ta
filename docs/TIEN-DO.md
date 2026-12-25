@@ -4,7 +4,7 @@
 
 - [x] Mô tả dự án
 - [x] Bản mẫu lịch âm và bảng đối chiếu 1900 đến 2100
-- [x] Chốt package id `top.qvtek.lichta` (tên hiển thị "Lịch Ta", đổi sau được)
+- [x] Chốt package id `top.qvtek.lichta` (tên hiển thị "Lịch", tới bản 1.1.0 là "Lịch Ta")
 - [x] Tạo khung Flutter trong `app/`
 - [x] Lịch âm bằng Dart, test khớp hết bảng
 - [x] Actions chạy được, có APK chạy thử
@@ -42,3 +42,15 @@
 - [ ] Cập nhật máy chủ thật rồi nối với Claude thật
 
 ## Giai đoạn 4: Widget, Windows, chia sẻ, Telegram
+
+- [x] Widget "Hôm nay" và "Lịch tháng" có ngày âm, theo giao diện đang chọn, tự sang ngày lúc 0 giờ (gói `app/packages/lichta_widget`)
+- [ ] Chủ dự án duyệt mẫu widget và thử trên điện thoại
+- [ ] Bản Windows
+- [ ] Chia sẻ lịch
+- [ ] Nhắc qua Telegram
+
+## Thêm theo ý chủ dự án
+
+- [x] Đổi tên app thành "Lịch", giữ package id
+- [x] Lịch vạn niên trong màn hình tháng: nạp âm, tiết khí, thần sát, trực, giờ hoàng đạo, việc nên làm và nên tránh theo trực
+- [ ] Chủ dự án duyệt mẫu lịch vạn niên
