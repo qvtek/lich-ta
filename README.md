@@ -1,4 +1,4 @@
-# Lịch Ta
+# Lịch
 
 App lịch âm dương cho người Việt: sự kiện, công việc, giỗ, rằm, mùng 1, nhắc giờ. Miễn phí, không quảng cáo, không cần tài khoản.
 

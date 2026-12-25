@@ -303,7 +303,7 @@ void main() {
       );
     });
 
-    test('Giỗ: app khác thấy từng ngày, Lịch Ta giữ quy tắc âm', () async {
+    test('Giỗ: app khác thấy từng ngày, Lịch giữ quy tắc âm', () async {
       await repo.saveEvent(
         EventDraft.allDay(
           title: 'Giỗ',

@@ -203,7 +203,7 @@ export function oauthRoutes(db: Db, guard: LoginGuard) {
       authorization_servers: [baseUrl(c)],
       scopes_supported: ['calendar'],
       bearer_methods_supported: ['header'],
-      resource_name: 'Lịch Ta',
+      resource_name: 'Lịch',
     });
   app.get('/.well-known/oauth-protected-resource', resource);
   app.get('/.well-known/oauth-protected-resource/mcp', resource);

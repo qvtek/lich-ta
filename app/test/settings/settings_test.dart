@@ -109,7 +109,7 @@ void main() {
     tester,
   ) async {
     PackageInfo.setMockInitialValues(
-      appName: 'Lịch Ta',
+      appName: 'Lịch',
       packageName: 'top.qvtek.lichta',
       version: '1.2.3',
       buildNumber: '4',

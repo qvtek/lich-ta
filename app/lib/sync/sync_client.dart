@@ -76,7 +76,7 @@ class SyncClient {
   final Uri _server;
   final String? token;
 
-  /// Đúng là máy chủ Lịch Ta thì mới gửi mật khẩu.
+  /// Đúng là máy chủ Lịch thì mới gửi mật khẩu.
   Future<void> check() async {
     final info = await _send('GET', 'info');
     if (info['app'] != 'lichta') {

@@ -1,4 +1,4 @@
-# Máy chủ đồng bộ Lịch Ta
+# Máy chủ đồng bộ Lịch
 
 Giữ lịch chung giữa nhiều máy của cùng một người. Không bắt buộc: không có máy chủ thì app vẫn chạy đủ.
 
@@ -37,7 +37,7 @@ Lệnh in ra mật khẩu một lần. Các lệnh khác: `list`, `reset TÊN`, 
 Cần máy chủ mở được từ Internet qua HTTPS, không nằm sau trang đăng nhập SSO.
 
 1. Vào [Connectors](https://claude.ai/customize/connectors) trên web hoặc app máy tính, thêm custom connector với địa chỉ `https://<tên miền>/mcp`.
-2. Bấm kết nối, gõ tên và mật khẩu Lịch Ta trên trang hiện ra rồi bấm **Đăng nhập và cho phép**.
+2. Bấm kết nối, gõ tên và mật khẩu Lịch trên trang hiện ra rồi bấm **Đăng nhập và cho phép**.
 
 Claude Code thì chạy `claude mcp add --transport http lich-ta https://<tên miền>/mcp`, rồi gõ `/mcp` để đăng nhập.
 
@@ -75,7 +75,7 @@ Gửi và nhận JSON. Trừ `info` và `login`, mọi đường dẫn cần `Au
 
 | Đường dẫn | Việc |
 |---|---|
-| `GET /v1/info` | `{app, api}`, để app biết đúng máy chủ Lịch Ta |
+| `GET /v1/info` | `{app, api}`, để app biết đúng máy chủ Lịch |
 | `POST /v1/login` | `{username, password, device}` → `{token, username}` |
 | `POST /v1/logout` | Đăng xuất máy này |
 | `GET /v1/account` | `{username}` |

@@ -107,7 +107,7 @@ export function createApp(db: Db, guard = new accounts.LoginGuard()) {
     }),
   );
 
-  // App hỏi chỗ này để biết địa chỉ vừa nhập đúng là máy chủ Lịch Ta.
+  // App hỏi chỗ này để biết địa chỉ vừa nhập đúng là máy chủ Lịch.
   app.get('/v1/info', async (c) => {
     await db.query('SELECT 1');
     return c.json({ app: 'lichta', api: apiVersion });

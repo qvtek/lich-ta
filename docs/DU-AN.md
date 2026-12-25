@@ -1,6 +1,6 @@
-# Lịch Ta: mô tả dự án
+# Lịch: mô tả dự án
 
-> "Lịch Ta" là tên tạm. Phải chốt tên và package id trước khi phát hành APK đầu tiên, vì đổi package id sau đó là thành app khác.
+> App tên "Lịch" (tới bản 1.1.0 là "Lịch Ta"). Repo và package id `top.qvtek.lichta` giữ nguyên, vì đổi package id là thành app khác.
 
 ## 1. Mục tiêu
 
@@ -172,7 +172,7 @@ Có `updated_at` và `deleted_at` (xoá mềm) ngay từ đầu để sau này �
 
 ## 11. Chưa chốt
 
-- [ ] Tên app và package id
+- [x] Tên app: Lịch. Package id: `top.qvtek.lichta`
 - [x] Máy chủ đồng bộ: trước mắt chỉ cho nhà chủ dự án, chủ máy chủ tạo tài khoản; người khác tự dựng. Dữ liệu vẫn tách theo người để sau này mở được
 - [ ] Có đưa lên Google Play không
 

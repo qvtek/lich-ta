@@ -1,4 +1,4 @@
-Lịch Ta: lịch âm dương cho người Việt, miễn phí, không quảng cáo, không cần tài khoản hay mạng.
+Lịch: lịch âm dương cho người Việt, miễn phí, không quảng cáo, không cần tài khoản hay mạng.
 
 **Mới trong bản 1.1.0**
 

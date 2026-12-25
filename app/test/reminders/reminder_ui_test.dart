@@ -32,7 +32,7 @@ void main() {
     await newEvent(tester);
     expect(find.text('Trước 15 phút'), findsOneWidget);
     await tapText(tester, 'Lưu');
-    expect(find.text('Cho Lịch Ta gửi thông báo?'), findsOneWidget);
+    expect(find.text('Cho Lịch gửi thông báo?'), findsOneWidget);
     await tapText(tester, 'Cho phép');
     expect(notifier.asked, 1);
     expect(notifier.inOrder.single.fireAt, DateTime(2026, 12, 25, 9, 45));
@@ -46,7 +46,7 @@ void main() {
     await tapText(tester, 'Để sau');
     await newEvent(tester);
     await tapText(tester, 'Lưu');
-    expect(find.text('Cho Lịch Ta gửi thông báo?'), findsNothing);
+    expect(find.text('Cho Lịch gửi thông báo?'), findsNothing);
     expect(notifier.asked, 0);
   });
 

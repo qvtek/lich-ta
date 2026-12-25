@@ -13,7 +13,7 @@ const page = (body: string) => `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Lịch Ta</title>
+<title>Lịch</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -93,7 +93,7 @@ ${problem ? `<p class="problem" role="alert">${problems[problem]}</p>` : ''}
 <button class="allow" name="action" value="allow">Đăng nhập và cho phép</button>
 <button class="deny" name="action" value="deny" formnovalidate>Từ chối</button>
 </form>
-<p class="note">Muốn ngắt thì xoá kết nối trong Claude, hoặc đổi mật khẩu trong app Lịch Ta.</p>`);
+<p class="note">Muốn ngắt thì xoá kết nối trong Claude, hoặc đổi mật khẩu trong app Lịch.</p>`);
 }
 
 export const errorPage = () =>

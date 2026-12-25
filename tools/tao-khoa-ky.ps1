@@ -1,4 +1,4 @@
-# Tạo khoá ký APK cho Lịch Ta. Chạy một lần duy nhất trên máy Windows của chủ
+# Tạo khoá ký APK cho Lịch. Chạy một lần duy nhất trên máy Windows của chủ
 # dự án, không cần cài thêm gì. Khoá chỉ nằm trên máy đó, không gửi đi đâu.
 $ErrorActionPreference = 'Stop'
 

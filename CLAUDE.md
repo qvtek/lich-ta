@@ -1,4 +1,4 @@
-# Lịch Ta
+# Lịch
 
 App lịch âm dương cho người Việt. Flutter, Android trước, Windows sau. Miễn phí, mã nguồn mở.
 

@@ -76,7 +76,7 @@ String _text(Uint8List bytes) =>
 BackupFile _decodeBackup(String text) {
   final json = jsonDecode(text);
   if (json is! Map<String, dynamic> || json['app'] != 'lichta') {
-    throw const FormatException('không phải bản sao lưu của Lịch Ta');
+    throw const FormatException('không phải bản sao lưu của Lịch');
   }
   final format = json['format'];
   if (format is! int) throw const FormatException('thiếu số phiên bản');

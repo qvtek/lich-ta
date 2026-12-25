@@ -12,7 +12,7 @@
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:label="Lịch Ta"
+        android:label="Lịch"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

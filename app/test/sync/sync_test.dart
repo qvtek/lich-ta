@@ -373,7 +373,7 @@ void main() {
     }
   });
 
-  test('Không phải máy chủ Lịch Ta thì không gửi mật khẩu', () async {
+  test('Không phải máy chủ Lịch thì không gửi mật khẩu', () async {
     Future<SyncProblem> problemOf(http.Response response) async {
       final paths = <String>[];
       final sync = SyncService(

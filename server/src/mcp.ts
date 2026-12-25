@@ -241,7 +241,7 @@ const changes = {
   openWorldHint: false,
 };
 
-const instructions = `Lịch Ta là lịch cá nhân của người dùng, có ngày dương và ngày âm Việt Nam.
+const instructions = `Đây là lịch cá nhân của người dùng, có ngày dương và ngày âm Việt Nam.
 - Đừng tự tính ngày âm hay thứ trong tuần, dùng convert_date hoặc ngày trong kết quả.
 - Muốn biết hôm nay là ngày nào thì xem today trong kết quả.
 - Giỗ lặp theo ngày âm, sinh nhật theo ngày dương, trừ khi người dùng nói khác.
@@ -251,7 +251,7 @@ const instructions = `Lịch Ta là lịch cá nhân của người dùng, có n
 
 function createServer(db: Db, user: User): McpServer {
   const server = new McpServer(
-    { name: 'lich-ta', title: 'Lịch Ta', version: '1.0.0' },
+    { name: 'lich-ta', title: 'Lịch', version: '1.0.0' },
     { instructions },
   );
 

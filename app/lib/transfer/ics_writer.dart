@@ -8,13 +8,13 @@ import '../data/occurrence.dart';
 import '../data/planner_data.dart';
 import '../recurrence/recurrence.dart';
 
-/// Đuôi UID của mục do Lịch Ta tạo, để nhập lại thì nhận ra mục cũ.
+/// Đuôi UID của mục do Lịch tạo, để nhập lại thì nhận ra mục cũ.
 const uidSuffix = '@lichta';
 
 /// Quy tắc âm lịch gốc. App khác bỏ qua dòng này.
 const lunarProperty = 'X-LICHTA-LUNAR';
 
-/// Bản chép từng lần của sự kiện âm lịch, Lịch Ta bỏ qua khi nhập lại.
+/// Bản chép từng lần của sự kiện âm lịch, Lịch bỏ qua khi nhập lại.
 const copyProperty = 'X-LICHTA-COPY';
 
 /// Ghi lịch ra chuẩn iCalendar.
@@ -36,7 +36,7 @@ class _IcsWriter {
     _line('VERSION:2.0');
     _line('PRODID:-//Lich Ta//VI');
     _line('CALSCALE:GREGORIAN');
-    _line('X-WR-CALNAME:Lịch Ta');
+    _line('X-WR-CALNAME:Lịch');
     _timezones();
     for (final event in data.events) {
       _event(event);

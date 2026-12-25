@@ -97,7 +97,7 @@ jobs:
           sha256sum "$F" > "$F.sha256"
           NOTES=../docs/loi-phat-hanh.md
           case "$STATE" in
-            new) gh release create "v$VERSION" --target "$GITHUB_SHA" "$F" "$F.sha256" --draft --title "Lịch Ta $VERSION" --notes-file "$NOTES" ;;
+            new) gh release create "v$VERSION" --target "$GITHUB_SHA" "$F" "$F.sha256" --draft --title "Lịch $VERSION" --notes-file "$NOTES" ;;
             draft)
               gh release upload "v$VERSION" "$F" "$F.sha256" --clobber
               gh release edit "v$VERSION" --draft --target "$GITHUB_SHA" --notes-file "$NOTES" ;;
