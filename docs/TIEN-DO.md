@@ -22,7 +22,7 @@
 - [x] Ký APK (khoá và 2 secret đã có, đã kiểm tra đúng khoá)
 - [x] Bản nháp 0.1.0: cài, khôi phục, nhắc giờ sau khi buộc dừng app đều đạt trên máy thật
 - [x] Bốn giao diện chọn trong Cài đặt, sáng và tối (chủ dự án đã duyệt màu; còn xem lại màu sáng ngoài nắng)
-- [ ] Phát hành bản chính thức 1.0.0 (bản nháp có giao diện mới, chờ chủ dự án bấm Publish)
+- [x] Phát hành bản chính thức 1.0.0 ngày 25/12/2026 (bản dựng 6; còn xem lại màu sáng ngoài nắng)
 
 ## Giai đoạn 2: Đồng bộ
 ## Giai đoạn 3: Nối Claude
