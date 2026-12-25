@@ -20,7 +20,8 @@
 - [x] Lời giới thiệu bản phát hành (`docs/loi-phat-hanh.md`)
 - [x] App bị buộc dừng thì mở lại sẽ đặt lại lời nhắc; không cho Android chép lịch lên mây
 - [x] Ký APK (khoá và 2 secret đã có, đã kiểm tra đúng khoá)
-- [ ] Phát hành bản đầu trên Releases
+- [ ] Bản nháp 0.1.x để chủ dự án thử bản đã ký
+- [ ] Phát hành bản chính thức 1.0.0 trên Releases
 
 ## Giai đoạn 2: Đồng bộ
 ## Giai đoạn 3: Nối Claude
