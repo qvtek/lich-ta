@@ -15,7 +15,10 @@ enum RepeatKind {
   monthly,
   yearly,
   lunarMonthly,
-  lunarYearly;
+  lunarYearly,
+
+  /// Quy tắc nhập từ app khác mà giao diện chưa sửa được, giữ nguyên.
+  custom;
 
   String label(L10n l10n) => switch (this) {
     none => l10n.repeatNone,
@@ -25,6 +28,7 @@ enum RepeatKind {
     yearly => l10n.repeatYearly,
     lunarMonthly => l10n.repeatLunarMonthly,
     lunarYearly => l10n.repeatLunarYearly,
+    custom => l10n.repeatCustom,
   };
 }
 
@@ -39,6 +43,7 @@ class RepeatChoice {
     required this.lunarLeap,
     this.includeLeap = false,
     this.until,
+    this.rrule,
   });
 
   /// Lấy từ quy tắc đã lưu; phần nào chưa có thì theo ngày bắt đầu [start].
@@ -53,6 +58,12 @@ class RepeatChoice {
     );
     return switch (recurrence) {
       null => base,
+      SolarRecurrence(:final rrule) when recurrence.simplified(start) == null =>
+        base.copyWith(
+          kind: RepeatKind.custom,
+          rrule: rrule,
+          until: () => recurrence.until,
+        ),
       SolarRecurrence() => base.copyWith(
         kind: switch (recurrence.frequency) {
           SolarFrequency.daily => RepeatKind.daily,
@@ -85,11 +96,15 @@ class RepeatChoice {
   final bool includeLeap;
   final DateTime? until;
 
+  /// Quy tắc gốc của [RepeatKind.custom].
+  final String? rrule;
+
   bool get isLunar =>
       kind == RepeatKind.lunarMonthly || kind == RepeatKind.lunarYearly;
 
   Recurrence? get recurrence => switch (kind) {
     RepeatKind.none => null,
+    RepeatKind.custom => SolarRecurrence(rrule!),
     RepeatKind.daily => SolarRecurrence.simple(
       SolarFrequency.daily,
       until: until,
@@ -142,6 +157,7 @@ class RepeatChoice {
     bool? lunarLeap,
     bool? includeLeap,
     DateTime? Function()? until,
+    String? rrule,
   }) => RepeatChoice(
     kind: kind ?? this.kind,
     weekdays: weekdays ?? this.weekdays,
@@ -150,6 +166,7 @@ class RepeatChoice {
     lunarLeap: lunarLeap ?? this.lunarLeap,
     includeLeap: includeLeap ?? this.includeLeap,
     until: until == null ? this.until : until(),
+    rrule: rrule ?? this.rrule,
   );
 
   @override
@@ -161,7 +178,8 @@ class RepeatChoice {
       other.lunarMonth == lunarMonth &&
       other.lunarLeap == lunarLeap &&
       other.includeLeap == includeLeap &&
-      other.until == until;
+      other.until == until &&
+      other.rrule == rrule;
 
   @override
   int get hashCode => Object.hash(
@@ -172,6 +190,7 @@ class RepeatChoice {
     lunarLeap,
     includeLeap,
     until,
+    rrule,
   );
 }
 
@@ -202,12 +221,15 @@ class RepeatSection extends StatelessWidget {
           child: Column(
             children: [
               for (final kind in RepeatKind.values)
-                ListTile(
-                  title: Text(kind.label(L10n.of(context))),
-                  selected: kind == value.kind,
-                  trailing: kind == value.kind ? const Icon(Icons.check) : null,
-                  onTap: () => Navigator.pop(context, kind),
-                ),
+                if (kind != RepeatKind.custom || value.rrule != null)
+                  ListTile(
+                    title: Text(kind.label(L10n.of(context))),
+                    selected: kind == value.kind,
+                    trailing: kind == value.kind
+                        ? const Icon(Icons.check)
+                        : null,
+                    onTap: () => Navigator.pop(context, kind),
+                  ),
             ],
           ),
         ),
@@ -303,7 +325,7 @@ class RepeatSection extends StatelessWidget {
             onChanged: (include) =>
                 onChanged(value.copyWith(includeLeap: include)),
           ),
-        if (value.kind != RepeatKind.none)
+        if (value.kind != RepeatKind.none && value.kind != RepeatKind.custom)
           ListTile(
             title: Text(l10n.repeatUntil),
             subtitle: Text(

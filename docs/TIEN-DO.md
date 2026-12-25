@@ -13,7 +13,7 @@
 - [x] Lặp theo ngày dương và ngày âm
 - [ ] Nhắc giờ (đã viết, chờ thử trên máy thật: tắt màn hình, khởi động lại)
 - [x] Xem tuần, ngày, danh sách
-- [ ] Sao lưu, nhập và xuất .ics
+- [x] Sao lưu, nhập và xuất .ics (chưa thử với file thật từ Google Lịch)
 - [ ] Ký APK, phát hành bản đầu trên Releases
 
 ## Giai đoạn 2: Đồng bộ

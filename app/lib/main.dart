@@ -8,6 +8,7 @@ import 'reminders/background.dart';
 import 'reminders/device_notifier.dart';
 import 'reminders/reminder_scope.dart';
 import 'reminders/reminder_service.dart';
+import 'transfer/file_gateway.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,10 +41,12 @@ class LichTaApp extends StatelessWidget {
     required this.repository,
     required this.reminders,
     this.now = DateTime.now,
+    this.files = const DeviceFiles(),
   });
 
   final PlannerRepository repository;
   final ReminderService reminders;
+  final FileGateway files;
 
   /// Đồng hồ, thay được khi test.
   final DateTime Function() now;
@@ -66,7 +69,7 @@ class LichTaApp extends StatelessWidget {
         supportedLocales: L10n.supportedLocales,
         theme: _theme(Brightness.light),
         darkTheme: _theme(Brightness.dark),
-        home: HomeScreen(repository: repository, now: now),
+        home: HomeScreen(repository: repository, now: now, files: files),
       ),
     );
   }

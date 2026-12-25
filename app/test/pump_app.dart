@@ -3,6 +3,7 @@ import 'package:lichta/data/planner_repository.dart';
 import 'package:lichta/l10n/app_localizations.dart';
 import 'package:lichta/main.dart';
 import 'package:lichta/reminders/reminder_service.dart';
+import 'package:lichta/transfer/file_gateway.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/test_database.dart';
@@ -14,6 +15,7 @@ Future<PlannerRepository> pumpApp(
   required DateTime Function() now,
   Size size = const Size(390, 844),
   FakeNotifier? notifier,
+  FileGateway files = const DeviceFiles(),
   void Function(ReminderService service)? onService,
 }) async {
   tester.view.physicalSize = size;
@@ -34,7 +36,12 @@ Future<PlannerRepository> pumpApp(
   );
   onService?.call(reminders);
   await tester.pumpWidget(
-    LichTaApp(repository: repository, reminders: reminders, now: now),
+    LichTaApp(
+      repository: repository,
+      reminders: reminders,
+      now: now,
+      files: files,
+    ),
   );
   await tester.pumpAndSettle();
   return repository;

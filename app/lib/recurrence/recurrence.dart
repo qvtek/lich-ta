@@ -61,6 +61,39 @@ class SolarRecurrence extends Recurrence {
     return null;
   }
 
+  /// Viết lại theo đúng dạng giao diện tạo ra, cho sự kiện bắt đầu [start].
+  ///
+  /// null nếu quy tắc phức tạp hơn giao diện, như "hai tuần một lần".
+  SolarRecurrence? simplified(DateTime start) {
+    final parts = {
+      for (final part in rrule.replaceFirst('RRULE:', '').split(';'))
+        if (part.split('=') case [final key, final value]) key: value,
+    };
+    final f = frequency;
+    final days = weekdays;
+    final allowed = {
+      'INTERVAL': '1',
+      if (f == SolarFrequency.monthly || f == SolarFrequency.yearly)
+        'BYMONTHDAY': '${start.day}',
+      if (f == SolarFrequency.yearly) 'BYMONTH': '${start.month}',
+    };
+    for (final MapEntry(:key, :value) in parts.entries) {
+      if (const {'FREQ', 'UNTIL', 'WKST'}.contains(key)) continue;
+      if (key == 'BYDAY' &&
+          f == SolarFrequency.weekly &&
+          days.contains(start.weekday)) {
+        continue;
+      }
+      if (allowed[key] != value) return null;
+    }
+    if (f == null) return null;
+    return SolarRecurrence.simple(
+      f,
+      weekdays: {start.weekday, ...days},
+      until: until,
+    );
+  }
+
   Set<int> get weekdays => {for (final d in _rule.byWeekDays) d.day};
 
   DateTime? get until {

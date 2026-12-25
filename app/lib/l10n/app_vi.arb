@@ -389,5 +389,91 @@
         "type": "String"
       }
     }
+  },
+  "repeatCustom": "Theo quy tắc của file đã nhập",
+  "menu": "Thêm mục khác",
+  "backup": "Sao lưu và chuyển lịch",
+  "backupTitle": "Sao lưu",
+  "backupHint": "Lưu mọi sự kiện, công việc, lời nhắc ra một file để phòng mất máy, đổi máy. File không có mật khẩu, ai cầm file là đọc được.",
+  "backupSave": "Lưu ra file",
+  "backupRestore": "Khôi phục từ file",
+  "exchangeTitle": "Chuyển lịch với app khác",
+  "importHint": "Nhận file .ics, hoặc nguyên file .zip tải từ Google Lịch. Mục đã có trong máy thì giữ nguyên.",
+  "importFile": "Nhập từ file",
+  "exportHint": "File .ics mở được bằng Google Lịch và hầu hết app lịch. Giỗ, rằm được chép thành từng ngày: hằng năm tới 10 năm, hằng tháng tới 2 năm.",
+  "exportFile": "Xuất ra file .ics",
+  "googleTitle": "Lấy file từ Google Lịch",
+  "googleSteps": "Mở calendar.google.com bằng trình duyệt trên máy tính, vào Cài đặt, chọn Nhập và xuất, bấm Xuất. Chép file .zip vào điện thoại rồi bấm Nhập từ file.",
+  "fileSaved": "Đã lưu file",
+  "nothingToSave": "Chưa có gì để lưu",
+  "restoreConfirm": "Khôi phục bản này?",
+  "restoreAction": "Thay hết",
+  "importConfirm": "Nhập lịch này?",
+  "importAction": "Nhập",
+  "restored": "Đã khôi phục",
+  "undone": "Đã trả lại như cũ",
+  "fileInvalid": "File này không phải bản sao lưu của Lịch Ta hay file lịch, hoặc đã bị hỏng",
+  "fileNewer": "File này do bản Lịch Ta mới hơn tạo ra. Cập nhật app rồi thử lại.",
+  "fileEmpty": "File này không có sự kiện hay công việc nào",
+  "fileFailed": "Không làm được, dữ liệu trong máy vẫn giữ nguyên",
+  "fileContents": "{events} sự kiện, {tasks} công việc",
+  "@fileContents": {
+    "placeholders": {
+      "events": {
+        "type": "int"
+      },
+      "tasks": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreBody": "Bản lưu {date}: {contents}.\n\nMọi thứ đang có trong máy ({current}) sẽ bị thay bằng bản này.",
+  "@restoreBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "contents": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailedItems": "{count} mục không đọc được, sẽ bỏ qua.",
+  "@importFailedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSimplified": "{count} mục có kiểu lặp app chưa hỗ trợ, chỉ lấy lần đầu.",
+  "@importSimplified": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imported": "Đã nhập {added} mục, {existing} mục có sẵn",
+  "@imported": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "existing": {
+        "type": "int"
+      }
+    }
+  },
+  "importRemind": "Nhắc trước 15 phút cho {count} sự kiện có giờ nhưng chưa có lời nhắc",
+  "@importRemind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

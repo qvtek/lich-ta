@@ -6,6 +6,7 @@ import '../recurrence/recurrence.dart';
 import 'database.dart';
 import 'days.dart';
 import 'occurrence.dart';
+import 'planner_data.dart';
 
 /// Múi giờ đang đặt trên máy, ví dụ Asia/Ho_Chi_Minh.
 Future<String> deviceTimezone() async =>
@@ -86,6 +87,11 @@ class PlannerRepository {
   final AppDatabase _db;
   final Future<String> Function() _timezone;
   final DateTime Function() _now;
+
+  /// Sao lưu, khôi phục, nhập và xuất.
+  late final transfer = PlannerTransfer(_db);
+
+  Future<String> timezone() => _timezone();
 
   DateTime get _utcNow => _now().toUtc();
 

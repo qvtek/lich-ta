@@ -5,12 +5,19 @@ import 'data/planner_repository.dart';
 import 'l10n/app_localizations.dart';
 import 'planner/tasks_screen.dart';
 import 'reminders/reminder_scope.dart';
+import 'transfer/file_gateway.dart';
 
 /// Khung chính với hai thẻ: lịch và công việc.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.repository, required this.now});
+  const HomeScreen({
+    super.key,
+    required this.repository,
+    required this.now,
+    this.files = const DeviceFiles(),
+  });
 
   final PlannerRepository repository;
+  final FileGateway files;
   final DateTime Function() now;
 
   @override
@@ -51,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
             repository: widget.repository,
             now: widget.now,
             openDay: _openDay,
+            files: widget.files,
           ),
           TasksScreen(repository: widget.repository, now: widget.now),
         ],

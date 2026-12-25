@@ -65,7 +65,7 @@ extension EventRecurrence on Event {
 DateTime ruleStartDay(Event event) => dayOf(
   event.allDay
       ? event.startAt
-      : tz.TZDateTime.from(event.startAt, _location(event.timezone)),
+      : tz.TZDateTime.from(event.startAt, timeZoneOf(event.timezone)),
 );
 
 /// Các lần diễn ra của [event] chạm vào các ngày từ [first] đến hết [last].
@@ -82,7 +82,7 @@ List<Occurrence> expandEvent(
   }
 
   final changes = {for (final x in exceptions) dayOf(x.originalDate): x};
-  final location = _location(event.timezone);
+  final location = timeZoneOf(event.timezone);
   final wallStart = tz.TZDateTime.from(event.startAt, location);
   final length = event.endAt.difference(event.startAt);
   final result = <Occurrence>[];
@@ -145,5 +145,34 @@ final Map<String, tz.Location> _locations = () {
 }();
 
 /// Tên múi giờ lạ thì coi như giờ Việt Nam.
-tz.Location _location(String name) =>
+tz.Location timeZoneOf(String name) =>
     _locations[name] ?? _locations['Asia/Ho_Chi_Minh']!;
+
+/// Tên Outlook và Windows hay ghi trong file lịch.
+const _windowsZones = {
+  'SE Asia Standard Time': 'Asia/Ho_Chi_Minh',
+  'Singapore Standard Time': 'Asia/Singapore',
+  'China Standard Time': 'Asia/Shanghai',
+  'Tokyo Standard Time': 'Asia/Tokyo',
+  'Korea Standard Time': 'Asia/Seoul',
+  'AUS Eastern Standard Time': 'Australia/Sydney',
+  'GMT Standard Time': 'Europe/London',
+  'W. Europe Standard Time': 'Europe/Berlin',
+  'Romance Standard Time': 'Europe/Paris',
+  'Eastern Standard Time': 'America/New_York',
+  'Central Standard Time': 'America/Chicago',
+  'Pacific Standard Time': 'America/Los_Angeles',
+};
+
+/// Tên múi giờ chuẩn ứng với [name] trong file lịch, null nếu không nhận ra.
+String? findTimeZone(String name) {
+  final trimmed = name.trim();
+  if (_locations.containsKey(trimmed)) return trimmed;
+  final windows = _windowsZones[trimmed];
+  if (windows != null) return windows;
+  // Có app ghi kèm tiền tố, như "/mozilla.org/20050126_1/Asia/Ho_Chi_Minh".
+  final parts = trimmed.split('/');
+  if (parts.length < 3) return null;
+  final short = parts.sublist(parts.length - 2).join('/');
+  return _locations.containsKey(short) ? short : null;
+}

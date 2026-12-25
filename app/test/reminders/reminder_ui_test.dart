@@ -109,7 +109,9 @@ void main() {
   testWidgets('Trang nhắc giờ: bật quyền, thử thông báo', (tester) async {
     notifier.enabled = false;
     await pumpApp(tester, now: now, notifier: notifier);
-    await tester.tap(find.byTooltip('Nhắc giờ'));
+    await tester.tap(find.byTooltip('Thêm mục khác'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nhắc giờ'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bật thông báo'));
     await tester.pumpAndSettle();

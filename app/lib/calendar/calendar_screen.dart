@@ -13,6 +13,8 @@ import '../planner/event_form.dart';
 import '../planner/planner_items.dart';
 import '../planner/task_form.dart';
 import '../reminders/reminder_screen.dart';
+import '../transfer/backup_screen.dart';
+import '../transfer/file_gateway.dart';
 import 'agenda_list.dart';
 import 'date_pager.dart';
 import 'day_detail.dart';
@@ -30,9 +32,11 @@ class CalendarScreen extends StatefulWidget {
     required this.repository,
     this.now = DateTime.now,
     this.openDay,
+    this.files = const DeviceFiles(),
   });
 
   final PlannerRepository repository;
+  final FileGateway files;
 
   /// Ngày được yêu cầu mở từ bên ngoài, như khi bấm vào thông báo.
   final ValueNotifier<DateTime?>? openDay;
@@ -428,14 +432,6 @@ class _CalendarScreenState extends State<CalendarScreen>
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.reminders,
-            icon: const Icon(Icons.notifications_none),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => const ReminderScreen()),
-            ),
-          ),
           // Chữ hệ thống phóng to quá thì nút này đẩy mất tên tháng.
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -444,7 +440,27 @@ class _CalendarScreenState extends State<CalendarScreen>
               child: Text(l10n.today),
             ),
           ),
-          const SizedBox(width: 8),
+          PopupMenuButton<Widget>(
+            tooltip: l10n.menu,
+            onSelected: (screen) => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => screen),
+            ),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: const ReminderScreen(),
+                child: Text(l10n.reminders),
+              ),
+              PopupMenuItem(
+                value: BackupScreen(
+                  repository: widget.repository,
+                  now: widget.now,
+                  files: widget.files,
+                ),
+                child: Text(l10n.backup),
+              ),
+            ],
+          ),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(44),
