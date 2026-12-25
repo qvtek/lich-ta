@@ -12,10 +12,11 @@
 - [x] Database, sự kiện, công việc
 - [x] Lặp theo ngày dương và ngày âm
 - [x] Chọn ngày đầu tuần, nhớ kiểu xem lần trước
-- [x] Nhắc giờ (chủ dự án đã thử trên máy thật, chạy đúng)
+- [x] Nhắc giờ (đã thử đạt trên máy thật bằng bản debug; cần thử lại nhanh bằng bản build kiểu phát hành, từ số 15)
 - [x] Xem tuần, ngày, danh sách
 - [x] Sao lưu, nhập và xuất .ics (chưa thử với file thật từ Google Lịch)
 - [x] Biểu tượng app: tờ lịch có trăng
+- [x] Mục Giới thiệu, hướng dẫn cài trong README
 - [ ] Ký APK (đã cấu hình, chờ tạo khoá và thêm secret)
 - [ ] Phát hành bản đầu trên Releases
 
