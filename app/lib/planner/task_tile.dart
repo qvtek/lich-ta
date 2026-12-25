@@ -5,6 +5,7 @@ import '../data/database.dart';
 import '../data/days.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look_widgets.dart';
 import 'task_form.dart';
 
 class TaskTile extends StatelessWidget {
@@ -39,44 +40,46 @@ class TaskTile extends StatelessWidget {
       if (due != null && showDate) l10n.shortDateText(task.dueDay!),
       if (due != null && !task.dueAllDay) l10n.timeText(due.toLocal()),
     ].join(' · ');
-    return ListTile(
-      contentPadding: const EdgeInsets.only(left: 4, right: 16),
-      leading: Checkbox(
-        value: done,
-        semanticLabel: task.title,
-        onChanged: (value) => repository.setTaskDone(task.id, value ?? false),
-      ),
-      title: Text(
-        task.title,
-        style: done
-            ? TextStyle(
-                decoration: TextDecoration.lineThrough,
-                color: colors.onSurfaceVariant,
+    return LookCard(
+      child: ListTile(
+        contentPadding: const EdgeInsets.only(left: 4, right: 16),
+        leading: Checkbox(
+          value: done,
+          semanticLabel: task.title,
+          onChanged: (value) => repository.setTaskDone(task.id, value ?? false),
+        ),
+        title: Text(
+          task.title,
+          style: done
+              ? TextStyle(
+                  decoration: TextDecoration.lineThrough,
+                  color: colors.onSurfaceVariant,
+                )
+              : null,
+        ),
+        subtitle: subtitle.isEmpty
+            ? null
+            : Text(
+                subtitle,
+                style: overdue ? TextStyle(color: colors.error) : null,
+              ),
+        trailing: task.priority > 0 && !done
+            ? Icon(
+                Icons.star,
+                size: 20,
+                color: colors.primary,
+                semanticLabel: l10n.important,
               )
             : null,
+        onTap: () async {
+          final day = await openTaskForm(
+            context,
+            repository: repository,
+            task: task,
+          );
+          if (day != null) onSaved?.call(day);
+        },
       ),
-      subtitle: subtitle.isEmpty
-          ? null
-          : Text(
-              subtitle,
-              style: overdue ? TextStyle(color: colors.error) : null,
-            ),
-      trailing: task.priority > 0 && !done
-          ? Icon(
-              Icons.star,
-              size: 20,
-              color: colors.primary,
-              semanticLabel: l10n.important,
-            )
-          : null,
-      onTap: () async {
-        final day = await openTaskForm(
-          context,
-          repository: repository,
-          task: task,
-        );
-        if (day != null) onSaved?.call(day);
-      },
     );
   }
 }

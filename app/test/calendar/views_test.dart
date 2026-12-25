@@ -166,7 +166,7 @@ void main() {
     expect(inList('T7, 26/12/2026'), findsOneWidget);
     expect(inList('CN, 27/12/2026'), findsNothing);
     expect(inList('Giỗ ông'), findsNothing);
-    expect(inList('T6, 1/1/2027'), findsOneWidget);
+    await tester.scrollUntilVisible(inList('T6, 1/1/2027'), 100);
 
     await tester.scrollUntilVisible(find.text('Xem thêm'), 300);
     expect(inList('Đã xem tới T4, 24/3/2027'), findsOneWidget);

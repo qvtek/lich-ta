@@ -1,10 +1,10 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../data/days.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look.dart';
+import '../look/look_widgets.dart';
 import '../lunar/can_chi.dart';
 import '../lunar/lunar_calendar.dart';
 import '../planner/add_menu.dart';
@@ -216,79 +216,116 @@ class _CalendarScreenState extends State<CalendarScreen>
     ),
   );
 
+  Widget _monthPager() => Column(
+    children: [
+      const SizedBox(height: 6),
+      WeekdayHeader(weekStart: _weekStart),
+      const SizedBox(height: 4),
+      Expanded(
+        child: DatePager(
+          selected: _selected,
+          pageCount: _monthPage(_lastDay) + 1,
+          pageOf: _monthPage,
+          onPage: (page) =>
+              _goToRange(_monthOf(page), addDays(_monthOf(page + 1), -1)),
+          builder: (context, page) {
+            final month = _monthOf(page);
+            final first = firstGridDay(month, _weekStart);
+            return PlannerItemsBuilder(
+              repository: widget.repository,
+              first: first,
+              last: addDays(first, 41),
+              builder: (context, items) => MonthGrid(
+                month: month,
+                weekStart: _weekStart,
+                today: _today,
+                selected: _selected,
+                onSelect: _goTo,
+                items: items,
+              ),
+            );
+          },
+        ),
+      ),
+    ],
+  );
+
   Widget _month() => LayoutBuilder(
     builder: (context, box) {
-      final calendar = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Column(
+      final look = LookStyle.of(context).look;
+      final wide = box.maxWidth > box.maxHeight;
+      final calendar = switch (look) {
+        Look.bloc || Look.clean => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: _monthPager(),
+        ),
+        Look.moon || Look.glass => Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: LookPanel(
+            radius: look == Look.glass ? 28 : 22,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+              child: _monthPager(),
+            ),
+          ),
+        ),
+      };
+      final agenda = DayAgenda(
+        repository: widget.repository,
+        day: _selected,
+        now: widget.now,
+        onSaved: _onSaved,
+      );
+      final bottom = EdgeInsets.only(bottom: bottomGap(context));
+      if (wide) {
+        return Row(
           children: [
-            const SizedBox(height: 6),
-            WeekdayHeader(weekStart: _weekStart),
-            const SizedBox(height: 4),
             Expanded(
-              child: DatePager(
-                selected: _selected,
-                pageCount: _monthPage(_lastDay) + 1,
-                pageOf: _monthPage,
-                onPage: (page) =>
-                    _goToRange(_monthOf(page), addDays(_monthOf(page + 1), -1)),
-                builder: (context, page) {
-                  final month = _monthOf(page);
-                  final first = firstGridDay(month, _weekStart);
-                  return PlannerItemsBuilder(
-                    repository: widget.repository,
-                    first: first,
-                    last: addDays(first, 41),
-                    builder: (context, items) => MonthGrid(
-                      month: month,
-                      weekStart: _weekStart,
-                      today: _today,
-                      selected: _selected,
-                      onSelect: _goTo,
-                      hasItems: items.hasOpenItemsOn,
-                    ),
-                  );
-                },
+              flex: 3,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.paddingOf(context).bottom,
+                ),
+                child: calendar,
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(
+              flex: 2,
+              child: SingleChildScrollView(
+                padding: bottom,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DayDetail(date: _selected),
+                    agenda,
+                  ],
+                ),
               ),
             ),
           ],
-        ),
-      );
-      final detail = SingleChildScrollView(
-        // Chừa chỗ dưới cùng cho nút thêm.
-        padding: const EdgeInsets.fromLTRB(0, 12, 0, 88),
+        );
+      }
+      final height = switch (look) {
+        // Tờ lịch ở trên đã chiếm chỗ nên lưới thấp hơn.
+        Look.bloc => (box.maxHeight * 0.5).clamp(280.0, 350.0),
+        Look.clean => (box.maxHeight * 0.68).clamp(320.0, 490.0),
+        Look.moon || Look.glass => (box.maxHeight * 0.55).clamp(300.0, 390.0),
+      };
+      return SingleChildScrollView(
+        padding: bottom,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: DayDetail(date: _selected),
-            ),
-            const SizedBox(height: 8),
-            DayAgenda(
-              repository: widget.repository,
-              day: _selected,
-              now: widget.now,
-              onSaved: _onSaved,
-            ),
+            if (look == Look.bloc) DayHeader(date: _selected),
+            SizedBox(height: height, child: calendar),
+            if (look == Look.bloc)
+              HolidayCards(date: _selected)
+            else
+              DayDetail(date: _selected),
+            agenda,
           ],
         ),
-      );
-      if (box.maxWidth > box.maxHeight) {
-        return Row(
-          children: [
-            Expanded(flex: 3, child: calendar),
-            const VerticalDivider(width: 1),
-            Expanded(flex: 2, child: detail),
-          ],
-        );
-      }
-      return Column(
-        children: [
-          SizedBox(height: min(box.maxHeight * 0.62, 460), child: calendar),
-          const Divider(height: 1),
-          Expanded(child: detail),
-        ],
       );
     },
   );
@@ -330,7 +367,6 @@ class _CalendarScreenState extends State<CalendarScreen>
                                   inMonth: true,
                                   isToday: day == _today,
                                   isSelected: day == _selected,
-                                  hasItems: false,
                                   onTap: () {
                                     _goTo(day);
                                     _show(CalendarView.day);
@@ -360,10 +396,7 @@ class _CalendarScreenState extends State<CalendarScreen>
       return LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth > box.maxHeight;
-          final detail = Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: DayDetail(date: day, compact: !wide),
-          );
+          final detail = DayDetail(date: day, compact: !wide);
           final grid = Expanded(flex: 3, child: _timeGrid([day]));
           if (!wide) {
             return Column(
@@ -447,9 +480,17 @@ class _CalendarScreenState extends State<CalendarScreen>
           // Chữ hệ thống phóng to quá thì nút này đẩy mất tên tháng.
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
-            child: TextButton(
-              onPressed: () => _goTo(_today),
-              child: Text(l10n.today),
+            child: LookPanel(
+              radius: 20,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  minimumSize: const Size(0, 38),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () => _goTo(_today),
+                child: Text(l10n.today),
+              ),
             ),
           ),
           PopupMenuButton<Widget>(
@@ -479,25 +520,37 @@ class _CalendarScreenState extends State<CalendarScreen>
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(44),
+          preferredSize: const Size.fromHeight(50),
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
-            child: TabBar(
-              controller: _tabs,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-              onTap: (i) => _show(CalendarView.values[i]),
-              tabs: [
-                for (final name in [
-                  l10n.viewMonth,
-                  l10n.viewWeek,
-                  l10n.viewDay,
-                  l10n.viewList,
-                ])
-                  Tab(
-                    height: 42,
-                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(name)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+              child: LookPanel(
+                radius: LookStyle.of(context).isGlass ? 24 : 13,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: TabBar(
+                    controller: _tabs,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    onTap: (i) => _show(CalendarView.values[i]),
+                    tabs: [
+                      for (final name in [
+                        l10n.viewMonth,
+                        l10n.viewWeek,
+                        l10n.viewDay,
+                        l10n.viewList,
+                      ])
+                        Tab(
+                          height: 34,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(name),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
         ),
@@ -509,6 +562,7 @@ class _CalendarScreenState extends State<CalendarScreen>
         child: const Icon(Icons.add),
       ),
       body: SafeArea(
+        bottom: false,
         child: switch (_view) {
           CalendarView.month => _month(),
           CalendarView.week => _week(),

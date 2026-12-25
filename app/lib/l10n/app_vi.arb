@@ -497,5 +497,32 @@
         "type": "int"
       }
     }
+  },
+  "look": "Giao diện",
+  "lookBloc": "Lịch bloc",
+  "lookClean": "Gọn rõ",
+  "lookMoon": "Đêm trăng",
+  "lookGlass": "Kính lỏng",
+  "brightness": "Sáng, tối",
+  "brightnessSystem": "Theo máy",
+  "brightnessLight": "Sáng",
+  "brightnessDark": "Tối",
+  "holidayLabel": "Ngày lễ",
+  "lunarHeading": "Âm lịch",
+  "monthOnly": "Tháng {month}",
+  "@monthOnly": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "moreCount": "+{count}",
+  "@moreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

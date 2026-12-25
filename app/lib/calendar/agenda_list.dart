@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../data/days.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look_widgets.dart';
 import '../lunar/lunar_calendar.dart';
 import '../planner/day_agenda.dart';
 import '../planner/planner_items.dart';
+import 'day_detail.dart';
 import 'day_text.dart';
 import 'holidays.dart';
 
@@ -54,7 +56,7 @@ class _AgendaListState extends State<AgendaList> {
         ];
         return ListView.builder(
           // Chừa chỗ dưới cùng cho nút thêm.
-          padding: const EdgeInsets.fromLTRB(0, 4, 0, 88),
+          padding: EdgeInsets.only(top: 4, bottom: bottomGap(context)),
           itemCount: days.length + 1,
           itemBuilder: (context, i) {
             if (i < days.length) return _day(context, days[i], items);
@@ -89,7 +91,7 @@ class _AgendaListState extends State<AgendaList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(20, 14, 16, 4),
           child: Wrap(
             spacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -104,17 +106,10 @@ class _AgendaListState extends State<AgendaList> {
             ],
           ),
         ),
-        for (final h in holidays)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Text(
-              l10n.holiday(h.name),
-              style: text.bodyMedium?.copyWith(color: colors.primary),
-            ),
-          ),
+        HolidayCards(date: day),
         if (!items.hasItemsOn(day) && holidays.isEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(20, 0, 16, 4),
             child: Text(l10n.nothingOnDay, style: muted),
           ),
         DayItems(

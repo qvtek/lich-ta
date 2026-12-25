@@ -15,7 +15,7 @@ void main() {
       find.descendant(of: find.byType(DayAgenda), matching: find.text(text));
   Set<int> markedDays(WidgetTester tester) => {
     for (final c in tester.widgetList<DayCell>(find.byType(DayCell)))
-      if (c.hasItems && c.inMonth) c.date.day,
+      if (c.marks.isNotEmpty && c.inMonth) c.date.day,
   };
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text).last);

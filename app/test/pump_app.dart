@@ -13,6 +13,8 @@ import 'data/test_database.dart';
 import 'reminders/fake_notifier.dart';
 
 /// Mở cả app trên database trống trong bộ nhớ.
+///
+/// Giao diện mặc định khi test là Đêm trăng, vì ghi đủ chữ của ngày đang chọn.
 Future<PlannerRepository> pumpApp(
   WidgetTester tester, {
   required DateTime Function() now,
@@ -23,7 +25,7 @@ Future<PlannerRepository> pumpApp(
   Map<String, Object> settings = const {},
 }) async {
   SharedPreferencesAsyncPlatform.instance =
-      InMemorySharedPreferencesAsync.withData(settings);
+      InMemorySharedPreferencesAsync.withData({'look': 'moon', ...settings});
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

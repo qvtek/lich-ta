@@ -1,5 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../look/look.dart';
 
 /// Cách xem lịch, theo thứ tự trên thanh chọn.
 enum CalendarView { month, week, day, list }
@@ -10,19 +12,31 @@ class AppSettings extends ChangeNotifier {
 
   static const _weekStartKey = 'weekStart';
   static const _viewKey = 'calendarView';
+  static const _lookKey = 'look';
+  static const _brightnessKey = 'brightness';
 
   /// Null khi không mở được chỗ lưu: vẫn chạy, chỉ là không nhớ cho lần sau.
   final SharedPreferencesWithCache? _store;
 
   late int _weekStart = _readWeekStart();
-  late CalendarView _view = _readView();
+  late CalendarView _view = _readEnum(
+    _viewKey,
+    CalendarView.values,
+    CalendarView.month,
+  );
+  late Look _look = _readEnum(_lookKey, Look.values, Look.bloc);
+  late ThemeMode _brightness = _readEnum(
+    _brightnessKey,
+    ThemeMode.values,
+    ThemeMode.system,
+  );
 
   static Future<AppSettings> load() async {
     try {
       return AppSettings._(
         await SharedPreferencesWithCache.create(
           cacheOptions: const SharedPreferencesWithCacheOptions(
-            allowList: {_weekStartKey, _viewKey},
+            allowList: {_weekStartKey, _viewKey, _lookKey, _brightnessKey},
           ),
         ),
       );
@@ -52,14 +66,31 @@ class AppSettings extends ChangeNotifier {
     _save((store) => store.setString(_viewKey, value.name));
   }
 
+  Look get look => _look;
+
+  set look(Look value) {
+    if (value == _look) return;
+    _look = value;
+    _save((store) => store.setString(_lookKey, value.name));
+    notifyListeners();
+  }
+
+  /// Sáng, tối hay theo máy.
+  ThemeMode get brightness => _brightness;
+
+  set brightness(ThemeMode value) {
+    if (value == _brightness) return;
+    _brightness = value;
+    _save((store) => store.setString(_brightnessKey, value.name));
+    notifyListeners();
+  }
+
   int _readWeekStart() => _read((store) => store.getInt(_weekStartKey)) == 7
       ? DateTime.sunday
       : DateTime.monday;
 
-  CalendarView _readView() {
-    final name = _read((store) => store.getString(_viewKey));
-    return CalendarView.values.asNameMap()[name] ?? CalendarView.month;
-  }
+  T _readEnum<T extends Enum>(String key, List<T> values, T fallback) =>
+      values.asNameMap()[_read((store) => store.getString(key))] ?? fallback;
 
   T? _read<T>(T? Function(SharedPreferencesWithCache store) read) {
     final store = _store;

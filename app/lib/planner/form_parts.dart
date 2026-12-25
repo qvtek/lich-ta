@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../calendar/day_text.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look_widgets.dart';
 import '../lunar/lunar_calendar.dart';
 
 /// Khung chung của màn hình nhập: nút lưu, nút xoá, hỏi lại trước khi bỏ.
@@ -57,24 +58,26 @@ class FormShell extends StatelessWidget {
           Navigator.pop(context);
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(title),
-          actions: [
-            if (onDelete != null)
-              IconButton(
-                onPressed: onDelete,
-                tooltip: l10n.delete,
-                icon: const Icon(Icons.delete_outline),
-              ),
-            TextButton(onPressed: onSave, child: Text(l10n.save)),
-            const SizedBox(width: 8),
-          ],
-        ),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            children: children,
+      child: LookBackdrop(
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(title),
+            actions: [
+              if (onDelete != null)
+                IconButton(
+                  onPressed: onDelete,
+                  tooltip: l10n.delete,
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              TextButton(onPressed: onSave, child: Text(l10n.save)),
+              const SizedBox(width: 8),
+            ],
+          ),
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              children: children,
+            ),
           ),
         ),
       ),

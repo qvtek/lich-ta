@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../look/look_widgets.dart';
 import 'reminder_scope.dart';
 
 /// Tình trạng thông báo, nút thử, và cách chỉnh cho từng hãng máy.
@@ -57,52 +58,54 @@ class _ReminderScreenState extends State<ReminderScreen> {
     final l10n = L10n.of(context);
     final theme = Theme.of(context);
     final enabled = _enabled;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.reminders)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            if (enabled != null)
-              ListTile(
-                leading: Icon(
-                  enabled
-                      ? Icons.notifications_active
-                      : Icons.notifications_off,
-                  color: enabled ? null : theme.colorScheme.error,
+    return LookBackdrop(
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.reminders)),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: [
+              if (enabled != null)
+                ListTile(
+                  leading: Icon(
+                    enabled
+                        ? Icons.notifications_active
+                        : Icons.notifications_off,
+                    color: enabled ? null : theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    enabled ? l10n.notificationsOn : l10n.notificationsOff,
+                  ),
                 ),
-                title: Text(
-                  enabled ? l10n.notificationsOn : l10n.notificationsOff,
+              if (enabled == false)
+                _Button(label: l10n.turnOn, onPressed: _turnOn),
+              if (enabled ?? false) ...[
+                _Button(label: l10n.sendTest, onPressed: _test),
+                _Body(l10n.sendTestHint),
+              ],
+              const Divider(height: 32),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  l10n.batteryTitle,
+                  style: theme.textTheme.titleMedium,
                 ),
               ),
-            if (enabled == false)
-              _Button(label: l10n.turnOn, onPressed: _turnOn),
-            if (enabled ?? false) ...[
-              _Button(label: l10n.sendTest, onPressed: _test),
-              _Body(l10n.sendTestHint),
+              _Body(l10n.batteryBody),
+              _Button(
+                label: l10n.openAppSettings,
+                onPressed: _service.notifier.openAppSettings,
+              ),
+              for (final (brand, steps) in [
+                (l10n.brandSamsung, l10n.brandSamsungSteps),
+                (l10n.brandXiaomi, l10n.brandXiaomiSteps),
+                (l10n.brandOppo, l10n.brandOppoSteps),
+                (l10n.brandVivo, l10n.brandVivoSteps),
+                (l10n.brandOther, l10n.brandOtherSteps),
+              ])
+                ListTile(title: Text(brand), subtitle: Text(steps)),
             ],
-            const Divider(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                l10n.batteryTitle,
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            _Body(l10n.batteryBody),
-            _Button(
-              label: l10n.openAppSettings,
-              onPressed: _service.notifier.openAppSettings,
-            ),
-            for (final (brand, steps) in [
-              (l10n.brandSamsung, l10n.brandSamsungSteps),
-              (l10n.brandXiaomi, l10n.brandXiaomiSteps),
-              (l10n.brandOppo, l10n.brandOppoSteps),
-              (l10n.brandVivo, l10n.brandVivoSteps),
-              (l10n.brandOther, l10n.brandOtherSteps),
-            ])
-              ListTile(title: Text(brand), subtitle: Text(steps)),
-          ],
+          ),
         ),
       ),
     );

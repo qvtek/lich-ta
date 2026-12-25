@@ -1,0 +1,298 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Các kiểu giao diện người dùng chọn được.
+enum Look {
+  /// Tờ lịch treo tường, đỏ và kem.
+  bloc,
+
+  /// Nền trơn, tên sự kiện nằm ngay trong ô ngày.
+  clean,
+
+  /// Xanh đêm và vàng, có mặt trăng theo ngày âm.
+  moon,
+
+  /// Kính trong mờ trên nền màu loang.
+  glass,
+}
+
+/// Một vệt màu loang ở nền; vị trí và cỡ tính theo khung màn hình.
+typedef Glow = ({Color color, Alignment center, double radius});
+
+/// Màu của một kiểu giao diện, phần mà [ColorScheme] không có chỗ chứa.
+@immutable
+class LookStyle extends ThemeExtension<LookStyle> {
+  const LookStyle({
+    required this.look,
+    required this.background,
+    required this.text,
+    required this.muted,
+    required this.accent,
+    required this.onAccent,
+    required this.line,
+    required this.card,
+    required this.solidCard,
+    required this.tab,
+    required this.onTab,
+    required this.button,
+    required this.onButton,
+    required this.nav,
+    required this.sunday,
+    required this.lunarMark,
+    required this.holiday,
+    required this.event,
+    required this.memorial,
+    this.shine = const Color(0x00000000),
+    this.glows = const [],
+  });
+
+  final Look look;
+  final Color background;
+  final Color text;
+  final Color muted;
+
+  /// Màu nhấn cho chữ và nút phụ.
+  final Color accent;
+  final Color onAccent;
+  final Color line;
+  final Color card;
+
+  /// Như [card] nhưng không trong suốt, cho hộp thoại và bảng chọn.
+  final Color solidCard;
+
+  /// Thẻ hoặc ngày đang chọn.
+  final Color tab;
+  final Color onTab;
+
+  /// Nút thêm.
+  final Color button;
+  final Color onButton;
+  final Color nav;
+  final Color sunday;
+
+  /// Mùng 1 và rằm.
+  final Color lunarMark;
+  final Color holiday;
+  final Color event;
+
+  /// Sự kiện lặp theo ngày âm, như ngày giỗ.
+  final Color memorial;
+
+  /// Viền sáng của tấm kính.
+  final Color shine;
+  final List<Glow> glows;
+
+  bool get isGlass => look == Look.glass;
+
+  static LookStyle of(BuildContext context) =>
+      Theme.of(context).extension<LookStyle>()!;
+
+  // Đổi giao diện thì đổi hẳn, không pha hai kiểu vào nhau.
+  @override
+  LookStyle copyWith() => this;
+
+  @override
+  LookStyle lerp(LookStyle? other, double t) =>
+      t < 0.5 || other == null ? this : other;
+}
+
+LookStyle lookStyle(Look look, Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return switch (look) {
+    Look.bloc => dark ? _blocDark : _blocLight,
+    Look.clean => dark ? _cleanDark : _cleanLight,
+    Look.moon => dark ? _moonDark : _moonLight,
+    Look.glass => dark ? _glassDark : _glassLight,
+  };
+}
+
+const _white = Color(0xFFFFFFFF);
+
+const _blocDark = LookStyle(
+  look: Look.bloc,
+  background: Color(0xFF17120F),
+  text: Color(0xFFF6EDE0),
+  muted: Color(0xFFB3A696),
+  accent: Color(0xFFFF7A66),
+  onAccent: Color(0xFF3A0A05),
+  line: Color(0xFF3A302A),
+  card: Color(0xFF241D18),
+  solidCard: Color(0xFF2A221D),
+  tab: Color(0xFFC93A2E),
+  onTab: _white,
+  button: Color(0xFFC93A2E),
+  onButton: _white,
+  nav: Color(0xFF1D1713),
+  sunday: Color(0xFFFF7A66),
+  lunarMark: Color(0xFFF0B94D),
+  holiday: Color(0xFFD99A2B),
+  event: Color(0xFF4FA38D),
+  memorial: Color(0xFFE2574C),
+);
+
+const _blocLight = LookStyle(
+  look: Look.bloc,
+  background: Color(0xFFFBF5EA),
+  text: Color(0xFF2A1D16),
+  muted: Color(0xFF7A6A5A),
+  accent: Color(0xFFC1291F),
+  onAccent: _white,
+  line: Color(0xFFE4D6BF),
+  card: Color(0xFFF2E8D6),
+  solidCard: Color(0xFFFFFBF3),
+  tab: Color(0xFFC1291F),
+  onTab: _white,
+  button: Color(0xFFC1291F),
+  onButton: _white,
+  nav: Color(0xFFFFFBF3),
+  sunday: Color(0xFFC1291F),
+  lunarMark: Color(0xFFA84C06),
+  holiday: Color(0xFFD99A2B),
+  event: Color(0xFF3F8F7A),
+  memorial: Color(0xFFC62828),
+);
+
+const _cleanDark = LookStyle(
+  look: Look.clean,
+  background: Color(0xFF0E0F11),
+  text: Color(0xFFF4F5F7),
+  muted: Color(0xFF9A9FA8),
+  accent: Color(0xFFFF6A5D),
+  onAccent: Color(0xFF2B0502),
+  line: Color(0xFF24262B),
+  card: Color(0xFF1A1C20),
+  solidCard: Color(0xFF1F2126),
+  tab: Color(0xFFF4F5F7),
+  onTab: Color(0xFF0E0F11),
+  button: Color(0xFFE5392C),
+  onButton: _white,
+  nav: Color(0xFF121316),
+  sunday: Color(0xFFFF6A5D),
+  lunarMark: Color(0xFFFF6A5D),
+  holiday: Color(0xFF178055),
+  event: Color(0xFF2B6FCB),
+  memorial: Color(0xFFC93226),
+);
+
+const _cleanLight = LookStyle(
+  look: Look.clean,
+  background: _white,
+  text: Color(0xFF14161A),
+  muted: Color(0xFF6A707B),
+  accent: Color(0xFFCF281C),
+  onAccent: _white,
+  line: Color(0xFFE6E8EC),
+  card: Color(0xFFF3F4F6),
+  solidCard: Color(0xFFF7F8FA),
+  tab: _white,
+  onTab: Color(0xFF14161A),
+  button: Color(0xFFDB2B1F),
+  onButton: _white,
+  nav: _white,
+  sunday: Color(0xFFCF281C),
+  lunarMark: Color(0xFFCF281C),
+  holiday: Color(0xFF178055),
+  event: Color(0xFF2B6FCB),
+  memorial: Color(0xFFC93226),
+);
+
+const _moonDark = LookStyle(
+  look: Look.moon,
+  background: Color(0xFF0F1530),
+  text: Color(0xFFEEF1FF),
+  muted: Color(0xFF9DA8D2),
+  accent: Color(0xFFF4D58A),
+  onAccent: Color(0xFF1A1F3D),
+  line: Color(0xFF2A3462),
+  card: Color(0xFF1A2247),
+  solidCard: Color(0xFF1E2750),
+  tab: Color(0xFFF4D58A),
+  onTab: Color(0xFF1A1F3D),
+  button: Color(0xFFF4D58A),
+  onButton: Color(0xFF1A1F3D),
+  nav: Color(0xFF121938),
+  sunday: Color(0xFFFF9C8E),
+  lunarMark: Color(0xFFF4D58A),
+  holiday: Color(0xFFE0A72E),
+  event: Color(0xFF6FA8FF),
+  memorial: Color(0xFFFF8A7A),
+);
+
+const _moonLight = LookStyle(
+  look: Look.moon,
+  background: Color(0xFFF1F3FC),
+  text: Color(0xFF1B2347),
+  muted: Color(0xFF5F6990),
+  accent: Color(0xFF33428F),
+  onAccent: _white,
+  line: Color(0xFFD5DBEF),
+  card: _white,
+  solidCard: _white,
+  tab: Color(0xFF33428F),
+  onTab: _white,
+  button: Color(0xFF33428F),
+  onButton: _white,
+  nav: _white,
+  sunday: Color(0xFFC9412F),
+  lunarMark: Color(0xFF9A6200),
+  holiday: Color(0xFFE0A72E),
+  event: Color(0xFF3B78E0),
+  memorial: Color(0xFFD9503F),
+);
+
+const _glassDark = LookStyle(
+  look: Look.glass,
+  background: Color(0xFF0B0D1E),
+  text: _white,
+  muted: Color(0xC4FFFFFF),
+  accent: _white,
+  onAccent: Color(0xFF1A1D3A),
+  line: Color(0x33FFFFFF),
+  card: Color(0x1FFFFFFF),
+  solidCard: Color(0xFF23264A),
+  tab: Color(0x40FFFFFF),
+  onTab: _white,
+  button: Color(0x38FFFFFF),
+  onButton: _white,
+  nav: Color(0x24FFFFFF),
+  sunday: Color(0xFFFFB9CB),
+  lunarMark: Color(0xFFFFD97A),
+  holiday: Color(0xFFFFC94D),
+  event: Color(0xFF7CC0FF),
+  memorial: Color(0xFFFF8FAA),
+  shine: Color(0x80FFFFFF),
+  glows: [
+    (color: Color(0xFF4B32D0), center: Alignment(-0.85, -0.85), radius: 1),
+    (color: Color(0xFF9C2A63), center: Alignment(1.2, -0.2), radius: 0.95),
+    (color: Color(0xFF0A6FA8), center: Alignment(-0.95, 0.45), radius: 0.95),
+    (color: Color(0xFFA85A22), center: Alignment(0.95, 1), radius: 0.75),
+  ],
+);
+
+const _glassLight = LookStyle(
+  look: Look.glass,
+  background: Color(0xFFE6ECFB),
+  text: Color(0xFF161A33),
+  muted: Color(0xFF4A5276),
+  accent: Color(0xFF2A3BC4),
+  onAccent: _white,
+  line: Color(0xB3FFFFFF),
+  card: Color(0x80FFFFFF),
+  solidCard: Color(0xFFF6F8FF),
+  tab: Color(0xD9FFFFFF),
+  onTab: Color(0xFF161A33),
+  button: Color(0xB3FFFFFF),
+  onButton: Color(0xFF161A33),
+  nav: Color(0x8CFFFFFF),
+  sunday: Color(0xFFB81D50),
+  lunarMark: Color(0xFFA24208),
+  holiday: Color(0xFFE59A00),
+  event: Color(0xFF2F83E0),
+  memorial: Color(0xFFD63A63),
+  shine: Color(0xF2FFFFFF),
+  glows: [
+    (color: Color(0xFFA9B6FF), center: Alignment(-0.85, -0.85), radius: 1),
+    (color: Color(0xFFFFB9D2), center: Alignment(1.2, -0.2), radius: 0.95),
+    (color: Color(0xFF9BDDFF), center: Alignment(-0.95, 0.45), radius: 0.95),
+    (color: Color(0xFFFFD6A3), center: Alignment(0.95, 1), radius: 0.75),
+  ],
+);

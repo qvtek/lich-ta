@@ -76,6 +76,23 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
+  assets:
+    - fonts/BeVietnamPro-OFL.txt
+    - fonts/PlayfairDisplay-OFL.txt
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: fonts/BeVietnamPro-Regular.ttf
+        - asset: fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+    # Chữ số của Playfair Display, đã cắt còn 0 đến 9.
+    - family: LichTaSo
+      fonts:
+        - asset: fonts/LichTaSo.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

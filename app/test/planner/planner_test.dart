@@ -14,7 +14,7 @@ void main() {
   Finder inAgenda(String text) =>
       find.descendant(of: find.byType(DayAgenda), matching: find.text(text));
   bool marked(WidgetTester tester, DateTime day) =>
-      tester.widget<DayCell>(find.byKey(ValueKey(day))).hasItems;
+      tester.widget<DayCell>(find.byKey(ValueKey(day))).marks.isNotEmpty;
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);

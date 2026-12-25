@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../calendar/day_text.dart';
+import '../calendar/month_grid.dart';
 import '../data/days.dart';
 import '../data/occurrence.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look.dart';
+import '../look/look_widgets.dart';
 import 'event_form.dart';
 import 'planner_items.dart';
 import 'task_tile.dart';
@@ -165,19 +168,22 @@ class _EventTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    return ListTile(
-      leading: Icon(Icons.event, color: Theme.of(context).colorScheme.tertiary),
-      title: Text(occurrence.title),
-      subtitle: Text(
-        [
-          _time(l10n),
-          if (occurrence.location.isNotEmpty) occurrence.location,
-        ].join(' · '),
+    return LookCard(
+      child: ListTile(
+        minLeadingWidth: 4,
+        leading: ColorBar(eventColor(occurrence.event, LookStyle.of(context))),
+        title: Text(occurrence.title),
+        subtitle: Text(
+          [
+            _time(l10n),
+            if (occurrence.location.isNotEmpty) occurrence.location,
+          ].join(' · '),
+        ),
+        trailing: occurrence.isRecurring
+            ? Icon(Icons.repeat, size: 20, semanticLabel: l10n.repeat)
+            : null,
+        onTap: onTap,
       ),
-      trailing: occurrence.isRecurring
-          ? Icon(Icons.repeat, size: 20, semanticLabel: l10n.repeat)
-          : null,
-      onTap: onTap,
     );
   }
 }

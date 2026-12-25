@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look_widgets.dart';
 import 'task_form.dart';
 import 'task_tile.dart';
 
@@ -49,7 +50,7 @@ class _TasksScreenState extends State<TasksScreen> {
               if (t.doneAt != null) t,
           ]..sort((a, b) => b.doneAt!.compareTo(a.doneAt!));
           return ListView(
-            padding: const EdgeInsets.only(bottom: 88),
+            padding: EdgeInsets.only(bottom: bottomGap(context)),
             children: [
               for (final t in tasks)
                 if (t.doneAt == null) _tile(t),

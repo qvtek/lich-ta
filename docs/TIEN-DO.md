@@ -21,7 +21,8 @@
 - [x] App bị buộc dừng thì mở lại sẽ đặt lại lời nhắc; không cho Android chép lịch lên mây
 - [x] Ký APK (khoá và 2 secret đã có, đã kiểm tra đúng khoá)
 - [x] Bản nháp 0.1.0: cài, khôi phục, nhắc giờ sau khi buộc dừng app đều đạt trên máy thật
-- [ ] Phát hành bản chính thức 1.0.0 (bản nháp đang build, chờ chủ dự án bấm Publish)
+- [ ] Bốn giao diện chọn trong Cài đặt, sáng và tối (code và test xong, chờ chủ dự án thử bản nháp 0.1.1)
+- [ ] Phát hành bản chính thức 1.0.0 (build lại sau khi duyệt giao diện; bản nháp 1.0.0 cũ chưa có giao diện mới)
 
 ## Giai đoạn 2: Đồng bộ
 ## Giai đoạn 3: Nối Claude

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/occurrence.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look.dart';
+import '../look/look_widgets.dart';
 import '../planner/planner_items.dart';
 import 'day_text.dart';
 import 'time_layout.dart';
@@ -224,7 +226,7 @@ class _TimeGridState extends State<TimeGrid> {
             child: SingleChildScrollView(
               controller: _controller,
               // Chừa chỗ dưới cùng cho nút thêm.
-              padding: const EdgeInsets.only(bottom: 88),
+              padding: EdgeInsets.only(bottom: bottomGap(context)),
               child: SizedBox(
                 height: _hourHeight * 24,
                 child: Stack(
@@ -315,7 +317,7 @@ class _Block extends StatelessWidget {
     );
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(6),
       clipBehavior: Clip.antiAlias,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -422,7 +424,7 @@ class _NowLineState extends State<_NowLine> {
       right: 0,
       height: 2,
       child: IgnorePointer(
-        child: ColoredBox(color: Theme.of(context).colorScheme.primary),
+        child: ColoredBox(color: LookStyle.of(context).sunday),
       ),
     );
   }

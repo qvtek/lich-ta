@@ -4,6 +4,8 @@ import 'data/database.dart';
 import 'data/planner_repository.dart';
 import 'home_screen.dart';
 import 'l10n/app_localizations.dart';
+import 'look/font_licenses.dart';
+import 'look/look_theme.dart';
 import 'reminders/background.dart';
 import 'reminders/device_notifier.dart';
 import 'reminders/reminder_scope.dart';
@@ -14,6 +16,7 @@ import 'transfer/file_gateway.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   final l10n = lookupL10n(const Locale('vi'));
   final repository = PlannerRepository(
     AppDatabase.onDevice(),
@@ -58,13 +61,6 @@ class LichTaApp extends StatelessWidget {
   /// Đồng hồ, thay được khi test.
   final DateTime Function() now;
 
-  static ThemeData _theme(Brightness brightness) => ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFFB3261E),
-      brightness: brightness,
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     return ReminderScope(
@@ -80,8 +76,12 @@ class LichTaApp extends StatelessWidget {
               ...L10n.localizationsDelegates,
             ],
             supportedLocales: L10n.supportedLocales,
-            theme: _theme(Brightness.light),
-            darkTheme: _theme(Brightness.dark),
+            theme: lookTheme(SettingsScope.of(context).look, Brightness.light),
+            darkTheme: lookTheme(
+              SettingsScope.of(context).look,
+              Brightness.dark,
+            ),
+            themeMode: SettingsScope.of(context).brightness,
             home: HomeScreen(repository: repository, now: now, files: files),
           ),
         ),

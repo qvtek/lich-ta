@@ -9,6 +9,7 @@ import '../data/database.dart';
 import '../data/planner_data.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
+import '../look/look_widgets.dart';
 import '../reminders/reminder_time.dart';
 import 'backup_file.dart';
 import 'file_gateway.dart';
@@ -256,55 +257,57 @@ class _BackupScreenState extends State<BackupScreen> {
         child: Text(label),
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.backup),
-        bottom: _writing
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(4),
-                child: LinearProgressIndicator(),
-              )
-            : null,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(l10n.backupTitle, style: text.titleMedium),
-            const SizedBox(height: 6),
-            Text(l10n.backupHint),
-            const SizedBox(height: 8),
-            button(
-              l10n.backupSave,
-              () => _save(
-                'json',
-                'application/json',
-                (data) => encodeBackup(data, widget.now()),
+    return LookBackdrop(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.backup),
+          bottom: _writing
+              ? const PreferredSize(
+                  preferredSize: Size.fromHeight(4),
+                  child: LinearProgressIndicator(),
+                )
+              : null,
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(l10n.backupTitle, style: text.titleMedium),
+              const SizedBox(height: 6),
+              Text(l10n.backupHint),
+              const SizedBox(height: 8),
+              button(
+                l10n.backupSave,
+                () => _save(
+                  'json',
+                  'application/json',
+                  (data) => encodeBackup(data, widget.now()),
+                ),
               ),
-            ),
-            button(l10n.backupRestore, _open),
-            const Divider(height: 40),
-            Text(l10n.exchangeTitle, style: text.titleMedium),
-            const SizedBox(height: 6),
-            Text(l10n.importHint),
-            const SizedBox(height: 8),
-            button(l10n.importFile, _open),
-            const SizedBox(height: 16),
-            Text(l10n.exportHint),
-            const SizedBox(height: 8),
-            button(
-              l10n.exportFile,
-              () => _save(
-                'ics',
-                'text/calendar',
-                (data) => utf8.encode(writeIcs(data, now: widget.now())),
+              button(l10n.backupRestore, _open),
+              const Divider(height: 40),
+              Text(l10n.exchangeTitle, style: text.titleMedium),
+              const SizedBox(height: 6),
+              Text(l10n.importHint),
+              const SizedBox(height: 8),
+              button(l10n.importFile, _open),
+              const SizedBox(height: 16),
+              Text(l10n.exportHint),
+              const SizedBox(height: 8),
+              button(
+                l10n.exportFile,
+                () => _save(
+                  'ics',
+                  'text/calendar',
+                  (data) => utf8.encode(writeIcs(data, now: widget.now())),
+                ),
               ),
-            ),
-            const Divider(height: 40),
-            Text(l10n.googleTitle, style: text.titleMedium),
-            const SizedBox(height: 6),
-            Text(l10n.googleSteps),
-          ],
+              const Divider(height: 40),
+              Text(l10n.googleTitle, style: text.titleMedium),
+              const SizedBox(height: 6),
+              Text(l10n.googleSteps),
+            ],
+          ),
         ),
       ),
     );
