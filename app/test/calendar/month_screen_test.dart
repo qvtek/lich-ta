@@ -36,6 +36,20 @@ void main() {
     );
   });
 
+  testWidgets('Lịch vạn niên và gợi ý theo ngày đang chọn', (tester) async {
+    await open(tester, size: const Size(390, 1600));
+    Finder row(String text) => find.textContaining(text, findRichText: true);
+    expect(row('Quý Dậu (Kiếm Phong Kim)'), findsOneWidget);
+    expect(find.text('Đông chí'), findsOneWidget);
+    expect(row('Hoàng đạo (Minh Đường)'), findsOneWidget);
+    expect(find.text('Mua bán'), findsOneWidget);
+    expect(find.textContaining('Theo ngày trực Thu.'), findsOneWidget);
+    await tester.tap(cell(DateTime.utc(2026, 12, 21)));
+    await tester.pumpAndSettle();
+    expect(find.text('Đại tuyết'), findsOneWidget);
+    expect(row('Quý Dậu (Kiếm Phong Kim)'), findsNothing);
+  });
+
   testWidgets('Tuần bắt đầu thứ Hai, ngày nằm đúng cột', (tester) async {
     await open(tester);
     final monday = tester.getCenter(find.text('T2')).dx;

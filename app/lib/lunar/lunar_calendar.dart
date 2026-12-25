@@ -160,7 +160,12 @@ double _newMoon(int k) {
 }
 
 /// Cung hoàng đạo (0 đến 11) của mặt trời lúc 0 giờ Việt Nam ngày [jd].
-int _sunSector(int jd) {
+int _sunSector(int jd) => (_sunLongitude(jd) / pi * 6).floor();
+
+/// Hoàng kinh của mặt trời lúc 0 giờ Việt Nam ngày [jd], từ 0 đến dưới 360 độ.
+double sunLongitude(int jd) => _sunLongitude(jd) * 180 / pi;
+
+double _sunLongitude(int jd) {
   final t = (jd - 2451545.5 - _timeZone / 24) / 36525;
   final t2 = t * t;
   const r = pi / 180;
@@ -171,8 +176,7 @@ int _sunSector(int jd) {
       (0.019993 - 0.000101 * t) * sin(2 * r * m) +
       0.000290 * sin(3 * r * m);
   final longitude = (mean + d) * r;
-  final normalized = longitude - 2 * pi * (longitude / (2 * pi)).floor();
-  return (normalized / pi * 6).floor();
+  return longitude - 2 * pi * (longitude / (2 * pi)).floor();
 }
 
 /// Ngày bắt đầu tháng 11 âm, tháng chứa đông chí, của năm dương [year].

@@ -17,6 +17,14 @@ void main() {
     for (final c in tester.widgetList<DayCell>(find.byType(DayCell)))
       if (c.marks.isNotEmpty && c.inMonth) c.date.day,
   };
+
+  /// Đang cuộn xuống dưới thì cuộn về lịch rồi mới bấm.
+  Future<void> tapDay(WidgetTester tester, DateTime day) async {
+    await tester.ensureVisible(find.byType(WeekdayHeader));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey(day)));
+  }
+
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text).last);
     await tester.pumpAndSettle();
@@ -87,7 +95,7 @@ void main() {
     expect(await in2027(), [DateTime.utc(2027, 12, 30)]);
 
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ValueKey(DateTime.utc(2026, 12, 30))));
+    await tapDay(tester, DateTime.utc(2026, 12, 30));
     await tester.pumpAndSettle();
     await tapText(tester, 'Giỗ bà');
     await tapText(tester, 'Sửa mọi lần');
@@ -186,7 +194,7 @@ void main() {
     tester,
   ) async {
     final repository = await pumpApp(tester, now: now);
-    await tester.tap(find.byKey(ValueKey(DateTime.utc(2026, 12, 31))));
+    await tapDay(tester, DateTime.utc(2026, 12, 31));
     await tester.pumpAndSettle();
     await newEvent(tester, 'Đóng tiền nhà');
     await tapText(tester, 'Lặp lại');
@@ -240,7 +248,7 @@ void main() {
     await tapText(tester, 'Lưu');
     expect(inAgenda('Nghỉ'), findsOneWidget);
 
-    await tester.tap(find.byKey(ValueKey(DateTime.utc(2026, 12, 26))));
+    await tapDay(tester, DateTime.utc(2026, 12, 26));
     await tester.pumpAndSettle();
     expect(inAgenda('Tập'), findsOneWidget);
     await tapText(tester, 'Tập');
@@ -259,7 +267,7 @@ void main() {
     // Ở lại ngày đang xem; lần đã sửa riêng giữ tên của nó.
     expect(find.text('Thứ Bảy, 26 tháng 12, 2026'), findsOneWidget);
     expect(inAgenda('Gym'), findsOneWidget);
-    await tester.tap(find.byKey(ValueKey(today)));
+    await tapDay(tester, today);
     await tester.pumpAndSettle();
     expect(inAgenda('Nghỉ'), findsOneWidget);
 
@@ -295,7 +303,7 @@ void main() {
     final repository = await pumpApp(tester, now: now);
     await repository.saveEvent(
       EventDraft.timed(
-        title: 'Trực',
+        title: 'Trực đêm',
         start: DateTime.utc(2026, 12, 22, 18),
         end: DateTime.utc(2026, 12, 22, 19),
         recurrence: SolarRecurrence.simple(
@@ -307,11 +315,9 @@ void main() {
     await tester.pumpAndSettle();
     final before = markedDays(tester);
     expect(before, hasLength(2));
-    await tester.tap(
-      find.byKey(ValueKey(DateTime.utc(2026, 12, before.first))),
-    );
+    await tapDay(tester, DateTime.utc(2026, 12, before.first));
     await tester.pumpAndSettle();
-    await tapText(tester, 'Trực');
+    await tapText(tester, 'Trực đêm');
     await tapText(tester, 'Sửa mọi lần');
     await tester.enterText(find.widgetWithText(TextFormField, 'Tên'), 'Gác');
     await tapText(tester, 'Lưu');

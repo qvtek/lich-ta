@@ -19,6 +19,7 @@ import '../transfer/backup_screen.dart';
 import '../transfer/file_gateway.dart';
 import 'agenda_list.dart';
 import 'date_pager.dart';
+import 'almanac_cards.dart';
 import 'day_detail.dart';
 import 'day_text.dart';
 import 'month_grid.dart';
@@ -299,6 +300,7 @@ class _CalendarScreenState extends State<CalendarScreen>
                   children: [
                     DayDetail(date: _selected),
                     agenda,
+                    AlmanacCards(date: _selected),
                   ],
                 ),
               ),
@@ -324,6 +326,7 @@ class _CalendarScreenState extends State<CalendarScreen>
             else
               DayDetail(date: _selected),
             agenda,
+            AlmanacCards(date: _selected),
           ],
         ),
       );

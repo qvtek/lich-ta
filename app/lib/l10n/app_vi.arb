@@ -1,7 +1,8 @@
 {
   "@@locale": "vi",
-  "appTitle": "Lịch Ta",
+  "appTitle": "Lịch",
   "today": "Hôm nay",
+  "widgetStale": "Mở app Lịch để cập nhật",
   "pickDate": "Chọn ngày",
   "monthTitle": "Tháng {month}, {year}",
   "@monthTitle": {
@@ -335,8 +336,8 @@
   "timeLabel": "Lúc",
   "sameDay": "Đúng ngày",
   "testTitle": "Thông báo thử",
-  "testBody": "Lịch Ta nhắc được rồi đó.",
-  "askTitle": "Cho Lịch Ta gửi thông báo?",
+  "testBody": "Lịch nhắc được rồi đó.",
+  "askTitle": "Cho Lịch gửi thông báo?",
   "askBody": "Mục này có lời nhắc. Phải cho phép thông báo thì tới giờ máy mới báo được.",
   "allow": "Cho phép",
   "later": "Để sau",
@@ -347,10 +348,10 @@
   "sendTestHint": "Bấm rồi tắt màn hình, 10 giây sau máy phải báo.",
   "testSent": "Đã đặt, tắt màn hình rồi chờ 10 giây",
   "batteryTitle": "Máy không báo, hoặc báo trễ?",
-  "batteryBody": "Nhiều máy tự tắt app chạy nền để tiết kiệm pin, làm mất lời nhắc. Mở cài đặt của Lịch Ta rồi chỉnh theo hãng máy. Tên mục có thể hơi khác tuỳ đời máy.",
-  "openAppSettings": "Mở cài đặt của Lịch Ta",
+  "batteryBody": "Nhiều máy tự tắt app chạy nền để tiết kiệm pin, làm mất lời nhắc. Mở cài đặt của Lịch rồi chỉnh theo hãng máy. Tên mục có thể hơi khác tuỳ đời máy.",
+  "openAppSettings": "Mở cài đặt của Lịch",
   "brandSamsung": "Samsung",
-  "brandSamsungSteps": "Pin → chọn Không hạn chế. Trong cài đặt Pin của máy, bỏ Lịch Ta khỏi danh sách Ứng dụng ở chế độ ngủ sâu.",
+  "brandSamsungSteps": "Pin → chọn Không hạn chế. Trong cài đặt Pin của máy, bỏ Lịch khỏi danh sách Ứng dụng ở chế độ ngủ sâu.",
   "brandXiaomi": "Xiaomi, Redmi, POCO",
   "brandXiaomiSteps": "Bật Tự khởi chạy. Tiết kiệm pin → chọn Không hạn chế.",
   "brandOppo": "Oppo, Realme, OnePlus",
@@ -434,8 +435,8 @@
   "importAction": "Nhập",
   "restored": "Đã khôi phục",
   "undone": "Đã trả lại như cũ",
-  "fileInvalid": "File này không phải bản sao lưu của Lịch Ta hay file lịch, hoặc đã bị hỏng",
-  "fileNewer": "File này do bản Lịch Ta mới hơn tạo ra. Cập nhật app rồi thử lại.",
+  "fileInvalid": "File này không phải bản sao lưu của app Lịch hay file lịch, hoặc đã bị hỏng",
+  "fileNewer": "File này do bản app Lịch mới hơn tạo ra. Cập nhật app rồi thử lại.",
   "fileEmpty": "File này không có sự kiện hay công việc nào",
   "fileFailed": "Không làm được, dữ liệu trong máy vẫn giữ nguyên",
   "fileContents": "{events} sự kiện, {tasks} công việc",
@@ -581,7 +582,7 @@
   "problemOffline": "Không kết nối được. Xem lại mạng và địa chỉ máy chủ.",
   "problemBadAddress": "Địa chỉ không đúng. Ví dụ: lich.example.com",
   "problemInsecure": "Địa chỉ này không an toàn, cần bắt đầu bằng https.",
-  "problemNotServer": "Địa chỉ này không phải máy chủ Lịch Ta.",
+  "problemNotServer": "Địa chỉ này không phải máy chủ Lịch.",
   "problemNewerServer": "Máy chủ dùng bản khác với app. Cập nhật app rồi thử lại.",
   "problemWrongLogin": "Sai tên hoặc mật khẩu.",
   "problemWrongPassword": "Mật khẩu hiện tại không đúng.",
@@ -651,5 +652,85 @@
   "birthday": "Sinh nhật",
   "birthdayHint": "Mỗi năm, theo ngày dương",
   "memorial": "Giỗ",
-  "memorialHint": "Mỗi năm, theo ngày âm"
+  "memorialHint": "Mỗi năm, theo ngày âm",
+  "almanac": "Lịch vạn niên",
+  "almanacDay": "Ngày",
+  "almanacMonth": "Tháng",
+  "almanacYear": "Năm",
+  "napAm": "{name, select, haiTrungKim{Hải Trung Kim} luTrungHoa{Lư Trung Hỏa} daiLamMoc{Đại Lâm Mộc} loBangTho{Lộ Bàng Thổ} kiemPhongKim{Kiếm Phong Kim} sonDauHoa{Sơn Đầu Hỏa} gianHaThuy{Giản Hạ Thủy} thanhDauTho{Thành Đầu Thổ} bachLapKim{Bạch Lạp Kim} duongLieuMoc{Dương Liễu Mộc} tuyenTrungThuy{Tuyền Trung Thủy} ocThuongTho{Ốc Thượng Thổ} tichLichHoa{Tích Lịch Hỏa} tungBachMoc{Tùng Bách Mộc} truongLuuThuy{Trường Lưu Thủy} saTrungKim{Sa Trung Kim} sonHaHoa{Sơn Hạ Hỏa} binhDiaMoc{Bình Địa Mộc} bichThuongTho{Bích Thượng Thổ} kimBachKim{Kim Bạch Kim} phuDangHoa{Phú Đăng Hỏa} thienHaThuy{Thiên Hà Thủy} daiTrachTho{Đại Trạch Thổ} thoaXuyenKim{Thoa Xuyến Kim} tangDoMoc{Tang Đố Mộc} daiKheThuy{Đại Khê Thủy} saTrungTho{Sa Trung Thổ} thienThuongHoa{Thiên Thượng Hỏa} thachLuuMoc{Thạch Lựu Mộc} daiHaiThuy{Đại Hải Thủy} other{}}",
+  "@napAm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "solarTermLabel": "Tiết khí",
+  "solarTerm": "{name, select, xuanPhan{Xuân phân} thanhMinh{Thanh minh} cocVu{Cốc vũ} lapHa{Lập hạ} tieuMan{Tiểu mãn} mangChung{Mang chủng} haChi{Hạ chí} tieuThu{Tiểu thử} daiThu{Đại thử} lapThu{Lập thu} xuThu{Xử thử} bachLo{Bạch lộ} thuPhan{Thu phân} hanLo{Hàn lộ} suongGiang{Sương giáng} lapDong{Lập đông} tieuTuyet{Tiểu tuyết} daiTuyet{Đại tuyết} dongChi{Đông chí} tieuHan{Tiểu hàn} daiHan{Đại hàn} lapXuan{Lập xuân} vuThuy{Vũ thủy} kinhTrap{Kinh trập} other{}}",
+  "@solarTerm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "daySpiritLabel": "Thần sát",
+  "hoangDao": "Hoàng đạo",
+  "hacDao": "Hắc đạo",
+  "daySpirit": "{name, select, thanhLong{Thanh Long} minhDuong{Minh Đường} thienHinh{Thiên Hình} chuTuoc{Chu Tước} kimQuy{Kim Quỹ} kimDuong{Kim Đường} bachHo{Bạch Hổ} ngocDuong{Ngọc Đường} thienLao{Thiên Lao} nguyenVu{Nguyên Vũ} tuMenh{Tư Mệnh} cauTran{Câu Trận} other{}}",
+  "@daySpirit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trucLabel": "Trực",
+  "truc": "{name, select, kien{Kiến} tru{Trừ} man{Mãn} binh{Bình} dinh{Định} chap{Chấp} pha{Phá} nguy{Nguy} thanh{Thành} thu{Thu} khai{Khai} be{Bế} other{}}",
+  "@truc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "luckyHours": "Giờ hoàng đạo",
+  "hourRange": "{from}‑{to}",
+  "@hourRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "advice": "Gợi ý hoạt động",
+  "adviceDo": "Nên làm",
+  "adviceAvoid": "Nên tránh",
+  "trucDo": "{name, select, kien{Xuất hành, đi xa; Cưới hỏi; Nhậm chức; Trồng cây} tru{Dọn dẹp nhà cửa; Cúng giải hạn; Chữa bệnh} man{Cầu tài; Khai trương; Mở kho} binh{Sửa nhà, sửa đường; Việc thường ngày} dinh{Ký hợp đồng; Cầu tài; Tiệc tùng, họp mặt} chap{Khởi công xây dựng; Trồng cây; Thu nợ} pha{Dỡ nhà, bỏ đồ cũ; Chữa bệnh} nguy{Cúng lễ; Việc nhẹ thường ngày} thanh{Khai trương; Cưới hỏi; Về nhà mới; Nhập học, ký kết} thu{Thu hoạch, nhập kho; Mua bán; Thu nợ} khai{Khai trương; Nhậm chức; Cưới hỏi; Xuất hành} be{Đắp đê, lấp hố; Xây tường; Làm việc thiện} other{}}",
+  "@trucDo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trucAvoid": "{name, select, kien{Động thổ, đào đất; Sửa mộ; Mở kho} tru{Cưới hỏi; Khai trương; Đi xa; Ký hợp đồng lớn} man{Kiện tụng; Nhậm chức; An táng} binh{Đào ao, khai mương; Việc lớn cần đột phá} dinh{Kiện tụng, tranh chấp; Chữa bệnh} chap{Xuất hành, đi xa; Khai trương; Mở kho} pha{Cưới hỏi; Khai trương; Xây cất nhà cửa} nguy{Đi xa, leo cao; Khởi sự việc lớn} thanh{Kiện tụng; Tranh cãi} thu{Khởi công; Khai trương; Đi xa; An táng} khai{An táng; Chặt cây} be{Khai trương; Nhậm chức; Mở đầu việc lớn} other{}}",
+  "@trucAvoid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adviceNote": "Theo ngày trực {name}. Đây là quan niệm dân gian, mỗi sách ghi một khác, chỉ để tham khảo.",
+  "@adviceNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
