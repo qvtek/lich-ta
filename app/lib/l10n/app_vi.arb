@@ -3,6 +3,42 @@
   "appTitle": "Lịch",
   "today": "Hôm nay",
   "widgetStale": "Mở app Lịch để cập nhật",
+  "widgetFree": "rảnh",
+  "widgetLunar": "{date} âm",
+  "@widgetLunar": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLunarLeap": "{date} nhuận",
+  "@widgetLunarLeap": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLunarDay": "{day} tháng {month}",
+  "@widgetLunarDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetUntil": "Đến {time}",
+  "@widgetUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pickDate": "Chọn ngày",
   "monthTitle": "Tháng {month}, {year}",
   "@monthTitle": {

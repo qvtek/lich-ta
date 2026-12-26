@@ -41,17 +41,21 @@ abstract class LichtaWidgetProvider : AppWidgetProvider() {
 
     internal fun draw(context: Context, manager: AppWidgetManager, id: Int, data: WidgetData?) {
         val options = manager.getAppWidgetOptions(id)
-        // Cỡ lúc cầm dọc. Launcher chưa báo cỡ thì lấy cỡ mặc định.
-        val size =
+        // Launcher chưa báo cỡ thì lấy cỡ mặc định.
+        fun size(name: String, fallback: Int) = options.getInt(name).takeIf { it > 0 } ?: fallback
+        val tall = if (this is MonthWidget) 300 else 150
+        val portrait =
             WidgetSize(
-                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 300,
-                options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 }
-                    ?: if (this is MonthWidget) 300 else 150,
+                size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300),
+                size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, tall),
             )
-        manager.updateAppWidget(
-            id,
-            build(WidgetViews(context, data, GregorianCalendar(), size)),
-        )
+        val landscape =
+            WidgetSize(
+                size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, portrait.width),
+                size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, portrait.height),
+            )
+        val views = WidgetViews(context, data, GregorianCalendar(), listOf(portrait, landscape).distinct())
+        manager.updateAppWidget(id, build(views))
     }
 }
 

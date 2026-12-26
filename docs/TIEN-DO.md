@@ -45,7 +45,8 @@
 
 - [x] Widget "Hôm nay" và "Lịch tháng" có ngày âm, theo giao diện đang chọn, tự sang ngày lúc 0 giờ (gói `app/packages/lichta_widget`)
 - [x] Chủ dự án duyệt mẫu widget (25/12/2026)
-- [x] Thử widget trên điện thoại bằng bản nháp 1.2.0, chủ dự án báo ổn (26/12/2026)
+- [x] Widget vẽ lại theo mẫu mới, mỗi giao diện một dáng riêng (chủ dự án duyệt 26/12/2026)
+- [ ] Thử widget mới trên điện thoại bằng bản nháp 1.2.0
 - [ ] Bản Windows
 - [ ] Chia sẻ lịch
 - [ ] Nhắc qua Telegram

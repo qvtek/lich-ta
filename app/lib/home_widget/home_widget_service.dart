@@ -8,6 +8,7 @@ import '../calendar/holidays.dart';
 import '../calendar/month_grid.dart';
 import '../data/database.dart';
 import '../data/days.dart';
+import '../data/occurrence.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../look/look.dart';
@@ -31,6 +32,9 @@ class HomeWidgetService {
 
   /// Đủ dùng khi lâu không mở app và máy chặn luôn việc chạy nền.
   static const daysAhead = 100;
+
+  /// Đổi khi cách soạn dữ liệu đổi, để phần Android bỏ qua dữ liệu của bản cũ.
+  static const version = 2;
 
   /// Widget chỉ hiện được vài dòng mỗi ngày.
   static const maxItems = 10;
@@ -97,19 +101,17 @@ class HomeWidgetService {
         if (d.year >= minSupportedYear && d.year <= maxSupportedYear) d,
     ];
     return {
+      'version': version,
+      'look': _settings.look.name,
       'weekStart': _settings.weekStart,
       'weekdays': [for (var i = 1; i <= 7; i++) _l10n.weekdayShort('d$i')],
       'today': _l10n.today,
-      'tomorrow': _l10n.tomorrow,
-      'empty': _l10n.nothingOnDay,
+      'free': _l10n.widgetFree,
+      'lunarHeading': _l10n.lunarHeading,
       'stale': _l10n.widgetStale,
       'brightness': _settings.brightness.name,
       'light': _palette(Brightness.light),
       'dark': _palette(Brightness.dark),
-      'months': {
-        for (final d in days)
-          _iso(d).substring(0, 7): _l10n.monthTitle(d.month, '${d.year}'),
-      },
       'days': {for (final d in days) _iso(d): _day(d, today, items)},
     };
   }
@@ -119,63 +121,102 @@ class HomeWidgetService {
     final holidays = holidaysOn(day);
     return {
       'weekday': _l10n.weekdayLong('d${day.weekday}'),
-      'heading': _l10n.shortDateText(day),
       'label': _l10n.cellLabel(_l10n.solarText(day), _l10n.lunarText(lunar)),
       'lunarCell': _l10n.lunarCellText(lunar),
-      'lunar': _l10n.lunarShortText(day),
-      'canChi': _l10n.yearCanChi(_l10n.canChiText(canChiOfYear(lunar.year))),
+      'month': _l10n.monthOnly('${day.month}'),
+      'monthTitle': _l10n.monthTitle(day.month, '${day.year}'),
+      'lunar': _lunarText(lunar),
+      'lunarDay': lunar.day,
+      'lunarMonth': _l10n.monthOnly(_l10n.lunarMonthText(lunar)),
+      'lunarTitle': _l10n.widgetLunarDay(lunar.day, lunar.month),
+      'canChi': _l10n.canChiText(canChiOfDay(day)),
+      'yearCanChi': _l10n.yearCanChi(
+        _l10n.canChiText(canChiOfYear(lunar.year)),
+      ),
       'mark': lunar.day == 1 || lunar.day == 15,
       'red': day.weekday == DateTime.sunday || holidays.any((h) => h.isDayOff),
       'items': [
-        for (final h in holidays) _item(_l10n.holiday(h.name), 'holiday'),
+        for (final h in holidays)
+          _item(_l10n.holiday(h.name), 'holiday', _l10n.holidayLabel),
         for (final e in items.eventsOn(day))
-          _item(
-            e.title,
-            e.event.recurrenceType == RecurrenceType.lunar
-                ? 'memorial'
-                : 'event',
-            // Sự kiện kéo sang ngày sau thì giờ bắt đầu chỉ đúng ở ngày đầu.
-            at: e.allDay || day != e.firstDay ? null : e.startAt,
-          ),
+          if (e.event.recurrenceType == RecurrenceType.lunar)
+            _item(e.title, 'memorial', _eventNote(e, day, _lunarText(lunar)))
+          else
+            _item(e.title, 'event', _eventNote(e, day, _l10n.allDay)),
         for (final t in items.tasksOn(day))
           if (t.doneAt == null)
-            _item(t.title, 'task', at: t.dueAllDay ? null : t.dueAt),
+            _item(
+              t.title,
+              'task',
+              t.dueAllDay ? _l10n.task : _l10n.timeText(t.dueAt!.toLocal()),
+            ),
       ].take(maxItems).toList(),
     };
   }
 
-  Map<String, Object?> _item(String title, String kind, {DateTime? at}) => {
+  /// Dòng nhỏ dưới tên: giờ của ngày đang xem, hoặc [allDay] khi cả ngày.
+  String _eventNote(Occurrence e, DateTime day, String allDay) {
+    if (e.allDay) return allDay;
+    if (day == e.firstDay) return _l10n.timeText(e.startAt.toLocal());
+    if (day == e.lastDay) {
+      return _l10n.widgetUntil(_l10n.timeText(e.endAt.toLocal()));
+    }
+    return allDay;
+  }
+
+  String _lunarText(LunarDate lunar) {
+    final text = '${lunar.day}/${lunar.month}';
+    return lunar.isLeap ? _l10n.widgetLunarLeap(text) : _l10n.widgetLunar(text);
+  }
+
+  Map<String, Object?> _item(String title, String kind, String note) => {
     'title': title,
     'kind': kind,
-    'time': at == null ? '' : _l10n.timeText(at.toLocal()),
+    'note': note,
   };
 
-  Map<String, int> _palette(Brightness brightness) {
+  Map<String, Object?> _palette(Brightness brightness) {
     final style = lookStyle(_settings.look, brightness);
+    final dark = brightness == Brightness.dark;
+    // Ngày hôm nay tô theo kiểu của từng giao diện, như lưới tháng trong app.
+    final fillsCell = style.look == Look.moon || style.isGlass;
     return {
       for (final (name, color) in [
-        // Widget không làm mờ được hình nền phía sau, nên kiểu kính chỉ hơi
-        // trong để chữ vẫn rõ.
-        (
-          'background',
-          style.isGlass
-              ? style.solidCard.withValues(alpha: 0.82)
-              : style.background,
-        ),
+        ('panel', style.solidCard),
         ('card', style.card),
         ('text', style.text),
         ('muted', style.muted),
         ('accent', style.accent),
-        ('button', style.button),
-        ('onButton', style.onButton),
+        ('shine', style.shine),
+        ('today', fillsCell ? style.tab : style.button),
+        ('onToday', fillsCell ? style.onTab : style.onButton),
         ('sunday', style.sunday),
         ('lunarMark', style.lunarMark),
         ('holiday', style.holiday),
         ('event', style.event),
         ('memorial', style.memorial),
         ('task', taskColor),
+        ('moon', dark ? style.accent : const Color(0xFFFFF6DC)),
       ])
         name: color.toARGB32(),
+      // Trời đêm của kiểu Đêm trăng, từ trên xuống.
+      'sky': [
+        if (style.look == Look.moon)
+          for (final color
+              in dark
+                  ? const [0xFF0C1130, 0xFF1B2458, 0xFF3A3473]
+                  : const [0xFFC5CDF0, 0xFFE9ECFA, 0xFFF6E9DC])
+            color,
+      ],
+      'glows': [
+        for (final glow in style.glows)
+          {
+            'color': glow.color.toARGB32(),
+            'x': glow.center.x,
+            'y': glow.center.y,
+            'radius': glow.radius,
+          },
+      ],
     };
   }
 

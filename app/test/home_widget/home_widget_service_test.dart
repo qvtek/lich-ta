@@ -55,12 +55,23 @@ void main() {
     // Từ ô đầu của lưới tháng này tới 100 ngày sau.
     expect(days.keys.first, '2026-11-30');
     expect(days.keys.last, '2027-04-04');
-    expect((data['months']! as Map)['2026-12'], 'Tháng 12, 2026');
+    expect((data['version'], data['look']), (2, 'bloc'));
     final christmas = days['2026-12-25'] as Map;
     expect(christmas['weekday'], 'Thứ Sáu');
-    expect(christmas['lunar'], '17/11 âm lịch');
+    expect(christmas['monthTitle'], 'Tháng 12, 2026');
+    expect(christmas['month'], 'Tháng 12');
+    expect(christmas['lunar'], '17/11 âm');
+    expect(christmas['lunarDay'], 17);
+    expect(christmas['lunarMonth'], 'Tháng 11');
+    expect(christmas['lunarTitle'], '17 tháng 11');
     expect(christmas['lunarCell'], '17');
-    expect(christmas['canChi'], 'Năm Bính Ngọ');
+    expect(christmas['canChi'], 'Quý Dậu');
+    expect(christmas['yearCanChi'], 'Năm Bính Ngọ');
+    expect((christmas['items'] as List).single, {
+      'title': 'Giáng sinh',
+      'kind': 'holiday',
+      'note': 'Ngày lễ',
+    });
     expect(christmas['red'], false);
     final tet = days['2027-02-06'] as Map;
     expect(tet['lunarCell'], '1/1');
@@ -91,14 +102,14 @@ void main() {
     );
     await repo.saveTask(task);
     expect((await day('2026-12-26'))['items'], [
-      {'title': 'Trực đêm', 'kind': 'event', 'time': '22:00'},
+      {'title': 'Trực đêm', 'kind': 'event', 'note': '22:00'},
     ]);
     expect((await day('2026-12-27'))['items'], [
-      {'title': 'Trực đêm', 'kind': 'event', 'time': ''},
+      {'title': 'Trực đêm', 'kind': 'event', 'note': 'Đến 06:00'},
     ]);
     expect((await day('2026-12-28'))['items'], [
-      {'title': 'Giỗ ông', 'kind': 'memorial', 'time': ''},
-      {'title': 'Mua hoa', 'kind': 'task', 'time': '17:00'},
+      {'title': 'Giỗ ông', 'kind': 'memorial', 'note': '20/11 âm'},
+      {'title': 'Mua hoa', 'kind': 'task', 'note': '17:00'},
     ]);
     await repo.setTaskDone((await repo.tasks()).single.id, true);
     expect((await day('2026-12-28'))['items'], hasLength(1));
@@ -114,6 +125,8 @@ void main() {
     await pumpEventQueue();
     expect(saved.last['brightness'], 'dark');
     expect(saved.last['dark'], isNot(before));
+    expect(saved.last['look'], 'moon');
+    expect((saved.last['dark']! as Map)['sky'], hasLength(3));
     settings.weekStart = DateTime.sunday;
     await pumpEventQueue();
     expect(saved.last['weekStart'], 7);
