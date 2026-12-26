@@ -195,4 +195,61 @@ void main() {
       for (final v in Occasion.values) l10n.occasion(v.name),
     ], everyElement(isNotEmpty));
   });
+
+  test('Màu: hành sinh ra mệnh thì hợp, hành khắc mệnh thì tránh', () {
+    for (final element in NguHanh.values) {
+      expect(generates(motherOf(element), element), isTrue);
+      expect(overcomes(foeOf(element), element), isTrue);
+    }
+    expect(motherOf(NguHanh.tho), NguHanh.hoa);
+    expect(foeOf(NguHanh.tho), NguHanh.moc);
+  });
+
+  test('Lục hại đủ sáu cặp', () {
+    for (final (a, b) in [
+      (Chi.ty, Chi.mui),
+      (Chi.suu, Chi.ngo),
+      (Chi.dan, Chi.ti),
+      (Chi.mao, Chi.thin),
+      (Chi.than, Chi.hoi),
+      (Chi.dau, Chi.tuat),
+    ]) {
+      expect(isLucHai(a, b) && isLucHai(b, a), isTrue, reason: '$a $b');
+    }
+  });
+
+  test('Năm cưới: xét tuổi cô dâu, đủ tuổi kết hôn', () {
+    final bride = Person(birth: DateTime.utc(1993, 8, 20), male: false);
+    expect(weddingYears(bride, man, 2026), [2026, 2028, 2030]);
+    final young = Person(birth: DateTime.utc(2008, 8, 20), male: true);
+    expect(weddingYears(bride, young, 2026), [2028, 2030]);
+  });
+
+  test('Năm sinh con: không khắc mệnh, không xung hại, không quá tuổi', () {
+    final mother = Person(birth: DateTime.utc(1993, 8, 20), male: false);
+    final years = childYears(mother, man, 2026, count: 13);
+    expect(years, isNotEmpty);
+    for (final year in years) {
+      final (can, chi) = canChiOfYear(year);
+      final element = elementOf(napAmOf((can, chi)));
+      for (final parent in [mother, man]) {
+        expect(overcomes(parent.element, element), isFalse);
+        expect(overcomes(element, parent.element), isFalse);
+        expect(isXung(parent.chi, chi), isFalse);
+        expect(isLucHai(parent.chi, chi), isFalse);
+      }
+    }
+    expect(childYears(mother, man, 2039), isEmpty);
+  });
+
+  test('Giờ tốt ban ngày bỏ giờ xung tuổi', () {
+    final day = DateTime.utc(2026, 12, 25);
+    for (final hour in dayHours(day)) {
+      expect(luckyHoursOf(day), contains(hour));
+      expect(hoursOf(hour).$1, inInclusiveRange(5, 17));
+    }
+    for (final chi in Chi.values) {
+      expect(dayHours(day, chi: chi).any((h) => isXung(chi, h)), isFalse);
+    }
+  });
 }

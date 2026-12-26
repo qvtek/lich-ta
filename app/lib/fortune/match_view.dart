@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../look/look.dart';
 import '../look/look_widgets.dart';
 import '../lunar/age.dart';
+import '../lunar/lunar_calendar.dart';
 import 'fortune_parts.dart';
 import 'person_field.dart';
 
@@ -49,6 +50,10 @@ class MatchView extends StatelessWidget {
           )
         else ...[
           _Pair(a, b),
+          TitledCard(
+            title: l10n.overview,
+            child: Text(_overview(l10n, _compare(l10n, a, b)), style: body),
+          ),
           for (final (name, rate, why) in _compare(l10n, a, b))
             LookCard(
               child: Padding(
@@ -83,6 +88,7 @@ class MatchView extends StatelessWidget {
                 ),
               ),
             ),
+          ?_couple(context, a, b),
           LookCard(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
@@ -102,6 +108,63 @@ class MatchView extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  /// Một câu gom lại bốn mục, như "Hợp về mệnh, chưa hợp về cung.".
+  static String _overview(L10n l10n, List<(String, _Rate, String)> items) {
+    String names(_Rate rate) => [
+      for (final (name, r, _) in items)
+        if (r == rate) name.toLowerCase(),
+    ].join(', ');
+    final text = [
+      if (names(_Rate.good) case final n when n.isNotEmpty)
+        l10n.overviewGood(n),
+      if (names(_Rate.bad) case final n when n.isNotEmpty) l10n.overviewBad(n),
+      if (names(_Rate.neutral) case final n when n.isNotEmpty)
+        l10n.overviewNeutral(n),
+    ].join('; ');
+    return '${text[0].toUpperCase()}${text.substring(1)}.';
+  }
+
+  /// Năm cưới và năm sinh con. Hai người cùng giới, còn nhỏ hoặc cách nhau cả
+  /// một đời như cha mẹ với con thì không có.
+  Widget? _couple(BuildContext context, Person a, Person b) {
+    if (a.male == b.male || (a.lunarYear - b.lunarYear).abs() >= 18) {
+      return null;
+    }
+    final l10n = L10n.of(context);
+    final from = solarToLunar(today).year;
+    final (husband, wife) = a.male ? (a, b) : (b, a);
+    if (wife.solarAgeIn(from) < 18 || husband.solarAgeIn(from) < 18) {
+      return null;
+    }
+    TextSpan years(List<int> list, String note) => TextSpan(
+      children: [
+        strong(context, list.isEmpty ? l10n.noYear : list.join(', ')),
+        if (list.isNotEmpty)
+          TextSpan(
+            text: '\n$note',
+            style: TextStyle(color: LookStyle.of(context).muted),
+          ),
+      ],
+    );
+    return FactCard(
+      title: l10n.asCouple,
+      rows: [
+        fact(
+          l10n.wedding,
+          years(weddingYears(wife, husband, from), l10n.weddingNote),
+        ),
+        if (wife.solarAgeIn(from) <= 45)
+          fact(
+            l10n.children,
+            years(
+              childYears(wife, husband, from),
+              '${l10n.childrenNote}. ${l10n.lunarYearNote}',
+            ),
+          ),
       ],
     );
   }
@@ -184,11 +247,7 @@ class _Pair extends StatelessWidget {
     Widget side(Person p) => Expanded(
       child: Column(
         children: [
-          Text(
-            '${p.male ? l10n.male : l10n.female} ${p.birth.year}',
-            textAlign: TextAlign.center,
-            style: body.copyWith(color: bloc ? BlocPaper.faint : style.muted),
-          ),
+          ZodiacIcon(p.chi, size: 38, color: bloc ? BlocPaper.ink : null),
           Text(
             l10n.canChiText(p.canChi),
             textAlign: TextAlign.center,

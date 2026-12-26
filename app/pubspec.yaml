@@ -82,6 +82,7 @@ flutter:
   assets:
     - fonts/BeVietnamPro-OFL.txt
     - fonts/PlayfairDisplay-OFL.txt
+    - fonts/NotoEmoji-OFL.txt
   fonts:
     - family: BeVietnamPro
       fonts:
@@ -96,6 +97,10 @@ flutter:
     - family: LichTaSo
       fonts:
         - asset: fonts/LichTaSo.ttf
+    # Mười hai con giáp lấy từ Noto Emoji, đánh số từ U+E000 theo thứ tự Tý tới Hợi.
+    - family: ConGiap
+      fonts:
+        - asset: fonts/ConGiap.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

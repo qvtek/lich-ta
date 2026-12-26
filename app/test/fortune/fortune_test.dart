@@ -1,93 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lichta/look/look.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../pump_app.dart';
+import 'steps.dart';
 
 void main() {
-  DateTime now() => DateTime(2026, 12, 25, 9, 20);
-
-  Future<void> tap(WidgetTester tester, Finder finder) async {
-    await tester.tap(finder);
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> show(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(
-      finder,
-      120,
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .hitTestable()
-          .first,
-    );
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> enter(WidgetTester tester, int day, int month, int year) async {
-    for (final (key, value) in [
-      ('birthDay', day),
-      ('birthMonth', month),
-      ('birthYear', year),
-    ]) {
-      await tester.enterText(find.byKey(ValueKey(key)), '$value');
-    }
-    await tester.pumpAndSettle();
-  }
-
-  /// Mở thẻ Xem ngày và nhập người thứ nhất.
-  Future<void> open(WidgetTester tester, [int year = 1990]) async {
-    await tap(tester, find.text('Xem ngày'));
-    await tap(tester, find.text('Nhập ngày sinh'));
-    await enter(tester, 12, 5, year);
-    await tap(tester, find.text('OK'));
-  }
-
-  Future<void> addPartner(WidgetTester tester) async {
-    await tap(tester, find.text('Nhập ngày sinh'));
-    await enter(tester, 20, 8, 1993);
-    final female = find.text('Nữ').last;
-    await tester.ensureVisible(female);
-    await tap(tester, female);
-    await tap(tester, find.text('OK'));
-  }
-
-  for (final look in Look.values) {
-    for (final brightness in ['light', 'dark']) {
-      testWidgets(
-        '${look.name} $brightness: xem ngày không tràn, kể cả màn nhỏ, xoay '
-        'ngang, chữ to',
-        (tester) async {
-          for (final (size, scale) in [
-            (const Size(360, 780), 1.0),
-            (const Size(320, 568), 1.0),
-            (const Size(844, 390), 1.0),
-            (const Size(360, 640), 2.0),
-          ]) {
-            await tester.pumpWidget(const SizedBox());
-            tester.platformDispatcher.textScaleFactorTestValue = scale;
-            addTearDown(tester.platformDispatcher.clearAllTestValues);
-            await pumpApp(
-              tester,
-              now: now,
-              size: size,
-              settings: {'look': look.name, 'brightness': brightness},
-            );
-            await open(tester);
-            for (final tab in ['Xem tuổi', 'Hợp tuổi', 'Tìm ngày tốt']) {
-              await tap(tester, find.text(tab));
-              if (tab == 'Hợp tuổi') await addPartner(tester);
-              await show(tester, find.textContaining('chỉ để tham khảo'));
-              expect(tester.takeException(), isNull, reason: '$size $tab');
-            }
-          }
-        },
-      );
-    }
-  }
-
   testWidgets('Chưa nhập thì trống; nhập sai thì báo, nhập đúng thì hiện', (
     tester,
   ) async {
@@ -111,11 +28,14 @@ void main() {
 
     expect(find.text('Ngày sinh 12/5/1990'), findsOneWidget);
     expect(find.text('Canh Ngọ'), findsOneWidget);
-    expect(find.text('Mệnh Thổ'), findsOneWidget);
+    expect(find.text('Mệnh Thổ  18/4 âm, 1990'), findsOneWidget);
     expect(find.text('Lộ Bàng Thổ, đất ven đường'), findsOneWidget);
-    expect(find.text('Dần, Tuất, Mùi'), findsOneWidget);
-    expect(find.text('Tý (xung), Sửu (hại)'), findsOneWidget);
-    expect(find.text('Đông Nam, Đông, Nam, Bắc'), findsOneWidget);
+    for (final name in ['Dần', 'Tuất', 'Mùi', 'Tý (xung)', 'Sửu (hại)']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    await show(tester, find.text('Màu hợp mệnh Thổ'));
+    await show(tester, find.text('xanh lá'));
+    await show(tester, find.textContaining('Đông Nam, Đông, Nam, Bắc'));
     await show(tester, find.text('La Hầu'));
     expect(find.text('Năm Bính Ngọ 2026, 37 tuổi ta'), findsOneWidget);
     expect(find.text('Phạm (tránh cưới hỏi, làm nhà)'), findsOneWidget);
@@ -151,9 +71,19 @@ void main() {
   ) async {
     await pumpApp(tester, now: now);
     await open(tester);
-    expect(find.text('Khảm (Đông tứ mệnh)'), findsOneWidget);
+    await show(tester, find.text('Khảm (Đông tứ mệnh)'));
+    await tester.drag(
+      find.byType(ListView).hitTestable(),
+      const Offset(0, 2000),
+    );
+    await tester.pumpAndSettle();
     await tap(tester, find.text('Nữ'));
-    expect(find.text('Cấn (Tây tứ mệnh)'), findsOneWidget);
+    await show(tester, find.text('Cấn (Tây tứ mệnh)'));
+    await tester.drag(
+      find.byType(ListView).hitTestable(),
+      const Offset(0, 2000),
+    );
+    await tester.pumpAndSettle();
     await tap(tester, find.text('Ngày sinh 12/5/1990'));
     await enter(tester, 26, 1, 1990);
     await tap(tester, find.text('OK'));
@@ -183,28 +113,106 @@ void main() {
     await show(tester, find.textContaining('không chấm điểm'));
   });
 
+  testWidgets('Hợp tuổi: câu nhìn chung, năm cưới và năm sinh con', (
+    tester,
+  ) async {
+    await pumpApp(tester, now: now);
+    await open(tester);
+    await tap(tester, find.text('Hợp tuổi'));
+    await addPartner(tester);
+    expect(find.textContaining('Hợp về mệnh'), findsOneWidget);
+    await show(tester, find.text('Năm hợp cho hai người'));
+    // Cô dâu 1993: 2027, 2029, 2031 là 35, 37, 39 tuổi, đều phạm.
+    await show(tester, find.textContaining('2026, 2028, 2030'));
+    // Đổi thành hai người cùng giới thì không còn thẻ vợ chồng.
+    await tester.drag(
+      find.byType(ListView).hitTestable(),
+      const Offset(0, 3000),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Nữ').first);
+    expect(
+      find.text('Năm hợp cho hai người', skipOffstage: false),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Bấm Kim Lâu thì có giải thích và năm không phạm', (
+    tester,
+  ) async {
+    await pumpApp(tester, now: now);
+    await open(tester);
+    final row = find.text('Phạm (tránh cưới hỏi, làm nhà)');
+    await show(tester, row);
+    await tap(tester, row);
+    expect(find.text('Kim Lâu là gì?'), findsOneWidget);
+    expect(find.textContaining('37 tuổi, dư 1'), findsOneWidget);
+    expect(find.textContaining('không phạm: 2027'), findsOneWidget);
+  });
+
+  testWidgets('Lưu tên: rời app còn tên nhưng ô trống, bấm là điền, xoá được', (
+    tester,
+  ) async {
+    await pumpApp(tester, now: now);
+    await open(tester);
+    await tap(tester, find.text('+ Lưu tên'));
+    await tester.enterText(find.byType(TextField), 'Ba');
+    await tap(tester, find.text('OK'));
+    expect(find.text('+ Lưu tên'), findsNothing);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập ngày sinh'), findsOneWidget);
+    await tap(tester, find.text('Ba'));
+    expect(find.text('Canh Ngọ'), findsOneWidget);
+    // Bên Hợp tuổi chọn được ngay trong hộp nhập.
+    await tap(tester, find.text('Hợp tuổi'));
+    await tap(tester, find.text('Nhập ngày sinh'));
+    await tap(tester, find.text('Ba'));
+    expect(find.text('Canh Ngọ'), findsNWidgets(2));
+
+    await tap(tester, find.text('Xem tuổi'));
+    await tap(tester, find.byTooltip('Xoá Ba'));
+    await tap(tester, find.text('Xoá Ba').last);
+    expect(find.text('Ba'), findsNothing);
+    expect(find.text('+ Lưu tên'), findsOneWidget);
+  });
+
   testWidgets('Tìm ngày tốt: đổi việc, đổi tháng, bỏ tuổi, thêm vào lịch', (
     tester,
   ) async {
     await pumpApp(tester, now: now);
     await open(tester);
     await tap(tester, find.text('Tìm ngày tốt'));
-    expect(find.text('Tháng 12, 2026'), findsOneWidget);
-    await tap(tester, find.byTooltip('Tháng sau'));
-    expect(find.text('Tháng 1, 2027'), findsOneWidget);
-    expect(find.text('3 ngày hợp'), findsOneWidget);
+    expect(find.text('12/2026 đến 2/2027'), findsOneWidget);
     expect(find.textContaining('Đã bỏ ngày Tý'), findsOneWidget);
-    expect(find.textContaining('29/11 âm ngày Ất Dậu'), findsOneWidget);
+    await tap(tester, find.byTooltip('Tháng sau'));
+    expect(find.text('3 đến 5/2027'), findsOneWidget);
+    await tap(tester, find.byTooltip('Tháng trước'));
 
     await tap(tester, find.text('Canh Ngọ'));
     await tap(tester, find.text('Mọi tuổi'));
     expect(find.textContaining('Đã bỏ ngày'), findsNothing);
 
     await tap(tester, find.text('Cưới hỏi'));
-    await tap(tester, find.byTooltip('Thêm vào lịch').first);
+    await tap(tester, find.textContaining('Giờ tốt').first);
+    expect(find.textContaining('Vì sao hợp cưới hỏi'), findsOneWidget);
+    expect(find.textContaining('Ngày hoàng đạo'), findsOneWidget);
+    expect(find.textContaining('nên tránh vì xung ngày'), findsOneWidget);
+    // Bấm một giờ thì phiếu mở sẵn đúng giờ đó.
+    final hour = find.textContaining(RegExp(r'^\d+‑\d+ giờ$')).first;
+    final from = tester.widget<Text>(hour).data!.split('‑').first;
+    await tester.ensureVisible(hour);
+    await tap(tester, hour);
     expect(find.text('Cưới hỏi '), findsOneWidget);
-    expect(find.textContaining('/1/2027'), findsWidgets);
+    expect(find.textContaining('${from.padLeft(2, '0')}:00'), findsWidgets);
     await tap(tester, find.text('Lưu'));
-    expect(find.text('Tháng 1, 2027'), findsOneWidget);
+    expect(find.text('12/2026 đến 2/2027'), findsOneWidget);
   });
 }

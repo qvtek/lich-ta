@@ -5,6 +5,8 @@ import '../calendar/day_text.dart';
 import '../l10n/app_localizations.dart';
 import '../look/look.dart';
 import '../look/look_widgets.dart';
+import '../settings/app_settings.dart';
+import 'fortune_parts.dart';
 import '../lunar/age.dart';
 import '../lunar/lunar_calendar.dart';
 
@@ -213,6 +215,7 @@ class _PersonDialogState extends State<_PersonDialog> {
     final buttons = MaterialLocalizations.of(context);
     final text = Theme.of(context).textTheme.bodyMedium;
     final birth = _birth;
+    final family = SettingsScope.of(context).family;
     final last = _year;
 
     Widget number(
@@ -254,6 +257,22 @@ class _PersonDialogState extends State<_PersonDialog> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (family.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (:name, :person) in family)
+                    ChoicePill(
+                      name: name,
+                      outlined: true,
+                      onTap: () => Navigator.pop(context, person),
+                    ),
+                ],
+              ),
+            ),
           Row(
             spacing: 10,
             children: [
@@ -286,6 +305,123 @@ class _PersonDialogState extends State<_PersonDialog> {
             onSelectionChanged: (value) => setState(() => _male = value.single),
           ),
         ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(buttons.cancelButtonLabel),
+        ),
+        TextButton(onPressed: _submit, child: Text(buttons.okButtonLabel)),
+      ],
+    );
+  }
+}
+
+/// Hàng tên người nhà: bấm để điền sẵn, và nút lưu người đang xem.
+class FamilyRow extends StatelessWidget {
+  const FamilyRow({super.key, required this.person, required this.onChanged});
+
+  final Person? person;
+  final ValueChanged<Person> onChanged;
+
+  Future<void> _save(BuildContext context, Person person) async {
+    final settings = SettingsScope.read(context);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => const _NameDialog(),
+    );
+    if (name != null) settings.saveRelative(name, person);
+  }
+
+  Future<void> _remove(BuildContext context, String name) async {
+    final settings = SettingsScope.read(context);
+    final l10n = L10n.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.removeNameAsk(name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.removeName(name)),
+          ),
+        ],
+      ),
+    );
+    if (yes ?? false) settings.removeRelative(name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final family = SettingsScope.of(context).family;
+    final current = person;
+    final isSaved = family.any((p) => p.person == current);
+    if (family.isEmpty && current == null) return const SizedBox.shrink();
+    return PillRow(
+      children: [
+        for (final (:name, :person) in family)
+          ChoicePill(
+            name: name,
+            selected: person == current,
+            onTap: () => onChanged(person),
+            onRemove: person == current ? () => _remove(context, name) : null,
+            removeLabel: l10n.removeName(name),
+          ),
+        if (current != null && !isSaved)
+          ChoicePill(
+            name: l10n.saveName,
+            outlined: true,
+            onTap: () => _save(context, current),
+          ),
+      ],
+    );
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog();
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final name = _name.text.trim();
+    if (name.isNotEmpty) Navigator.pop(context, name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final buttons = MaterialLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.saveNameTitle),
+      scrollable: true,
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 20,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: l10n.saveNameHint,
+          helperText: l10n.saveNameNote,
+          helperMaxLines: 3,
+        ),
+        onSubmitted: (_) => _submit(),
       ),
       actions: [
         TextButton(

@@ -797,24 +797,8 @@
   "yearField": "Năm",
   "male": "Nam",
   "female": "Nữ",
-  "bornOn": "Sinh ngày {date}",
-  "@bornOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "fortuneEmpty": "Nhập ngày sinh để xem mệnh, tuổi hợp, hướng nhà và vận hạn trong năm.",
   "matchEmpty": "Nhập ngày sinh của hai người để so tuổi.",
-  "chiAge": "Tuổi {chi}",
-  "@chiAge": {
-    "placeholders": {
-      "chi": {
-        "type": "String"
-      }
-    }
-  },
   "elementHeading": "Mệnh",
   "elementOf": "Mệnh {name}",
   "@elementOf": {
@@ -1073,11 +1057,14 @@
   "anyone": "Mọi tuổi",
   "previousMonth": "Tháng trước",
   "nextMonth": "Tháng sau",
-  "goodDayCount": "{count, plural, =0{Tháng này không còn ngày hợp} other{{count} ngày hợp}}",
+  "goodDayCount": "{count, plural, =0{Ba tháng này không có ngày hợp để {occasion}} other{{count} ngày hợp để {occasion}}}",
   "@goodDayCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "occasion": {
+        "type": "String"
       }
     }
   },
@@ -1093,7 +1080,7 @@
       }
     }
   },
-  "goodDaysNone": "Bấm mũi tên để coi tháng khác.",
+  "goodDaysNone": "Bấm mũi tên để coi các tháng khác.",
   "trucDay": "Trực {truc}, hoàng đạo",
   "@trucDay": {
     "placeholders": {
@@ -1126,5 +1113,298 @@
       }
     }
   },
-  "addToCalendar": "Thêm vào lịch"
+  "addToCalendar": "Thêm vào lịch",
+  "lunarBirth": "{text}, {year}",
+  "@lunarBirth": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "saveName": "+ Lưu tên",
+  "saveNameTitle": "Lưu người này",
+  "saveNameHint": "Tên, ví dụ Vợ, Ba, Mẹ",
+  "saveNameNote": "Tên và ngày sinh chỉ nằm trong máy này.",
+  "removeName": "Xoá {name}",
+  "@removeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeNameAsk": "Xoá tên và ngày sinh của {name} khỏi máy?",
+  "@removeNameAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "family": "Người nhà",
+  "elementColors": "Màu hợp mệnh {name}",
+  "@elementColors": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorsGood": "Hợp",
+  "colorsSame": "Cùng mệnh",
+  "colorsBad": "Nên tránh",
+  "colorName": "{name, select, white{trắng} silver{xám bạc} green{xanh lá} black{đen} blue{xanh dương} red{đỏ} orange{cam} purple{tím} yellow{vàng} brown{nâu} other{}}",
+  "@colorName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nextYears": "Năm năm tới",
+  "short": "Không",
+  "whatIs": "{name} là gì?",
+  "@whatIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "howCounted": "Tính sao",
+  "whatPeopleDo": "Người ta thường làm gì",
+  "nextClear": "Năm gần nhất không phạm: {year}.",
+  "@nextClear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "kimLauAbout": "Tuổi mà dân gian kiêng cưới hỏi và làm nhà. Cưới hỏi thường xét tuổi cô dâu, làm nhà xét tuổi người đàn ông trong nhà.",
+  "kimLauHow": "lấy tuổi ta chia 9, dư 1, 3, 6 hoặc 8 là phạm. Người này {age} tuổi, dư {rest}.",
+  "@kimLauHow": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "kimLauDo": "dời sang năm không phạm, hoặc mượn tuổi người khác đứng ra làm nhà.",
+  "hoangOcAbout": "Sáu cung xem tuổi làm nhà. Nhất Cát, Nhì Nghi, Tứ Tấn Tài là tốt; Tam Địa Sát, Ngũ Thọ Tử, Lục Hoang Ốc là phạm.",
+  "hoangOcHow": "10 tuổi ở cung thứ nhất, 20 ở cung thứ hai, tuổi lẻ đếm tiếp. Người này {age} tuổi, rơi vào {name}.",
+  "@hoangOcHow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "hoangOcDo": "dời năm làm nhà, hoặc mượn tuổi người khác. Cưới hỏi thì không xét Hoang Ốc.",
+  "hoangOcName": "{name, select, nhatCat{Nhất Cát} nhiNghi{Nhì Nghi} tamDiaSat{Tam Địa Sát} tuTanTai{Tứ Tấn Tài} nguThoTu{Ngũ Thọ Tử} lucHoangOc{Lục Hoang Ốc} other{}}",
+  "@hoangOcName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tamTaiAbout": "Ba năm liền dân gian cho là dễ trục trặc, cứ 12 năm gặp lại một lần.",
+  "tamTaiHow": "tính theo nhóm tam hợp. Tuổi {chi} gặp vào các năm {years}.",
+  "@tamTaiHow": {
+    "placeholders": {
+      "chi": {
+        "type": "String"
+      },
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "tamTaiDo": "tránh khởi sự việc lớn như làm nhà, mở tiệm; việc thường ngày thì vẫn làm.",
+  "starAbout": "Mỗi năm có một trong chín sao chiếu theo tuổi ta, nam và nữ khác nhau. La Hầu, Kế Đô, Thái Bạch là xấu; Thái Dương, Thái Âm, Mộc Đức là tốt; ba sao còn lại ở giữa.",
+  "starHeading": "Sao {name}",
+  "@starHeading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "starMeaning": "{name, select, laHau{Sao xấu, nam bị nặng hơn. Dân gian dặn giữ lời ăn tiếng nói, cẩn thận giấy tờ, kiện tụng.} thoTu{Sao trung bình. Dân gian dặn tránh cãi vã, giữ hoà khí trong nhà.} thuyDieu{Sao trung bình, có lộc. Dân gian dặn cẩn thận khi đi sông nước.} thaiBach{Sao xấu về tiền bạc. Dân gian dặn giữ của, tránh vay mượn, làm ăn liều.} thaiDuong{Sao tốt, hợp nam hơn. Dân gian cho là năm sáng sủa, có người giúp.} vanHan{Sao trung bình. Dân gian dặn bớt nóng nảy, cẩn thận lửa và giấy tờ.} keDo{Sao xấu, nữ bị nặng hơn. Dân gian dặn giữ sức khoẻ, tránh buồn phiền.} thaiAm{Sao tốt, thuận chuyện nhà cửa, tiền bạc.} mocDuc{Sao tốt, hợp khởi sự và cưới hỏi.} other{}}",
+  "@starMeaning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cungAbout": "Mỗi người theo năm sinh và nam nữ có một cung trong tám cung bát trạch. Bốn cung Khảm, Ly, Chấn, Tốn hợp bốn hướng phía đông; bốn cung Càn, Khôn, Cấn, Đoài hợp bốn hướng phía tây.",
+  "cungHow": "Hướng nhà lấy theo hướng cửa chính nhìn ra. Hướng tốt nhất của người này là {direction}.",
+  "@cungHow": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "overview": "Nhìn chung",
+  "overviewGood": "Hợp về {items}",
+  "@overviewGood": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewBad": "chưa hợp về {items}",
+  "@overviewBad": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNeutral": "{items} ở mức bình thường",
+  "@overviewNeutral": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "asCouple": "Năm hợp cho hai người",
+  "wedding": "Cưới",
+  "children": "Sinh con",
+  "weddingNote": "Cô dâu không phạm Kim Lâu",
+  "childrenNote": "Con không khắc mệnh, không xung tuổi cha mẹ",
+  "noYear": "Sáu năm tới không có",
+  "lunarYearNote": "Năm tính theo âm lịch, từ Tết.",
+  "monthRange": "{from} đến {to}",
+  "@monthRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "monthShort": "{month}/{year}",
+  "@monthShort": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "goodHours": "Giờ tốt: {hours}",
+  "@goodHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "hourText": "{hour} giờ",
+  "@hourText": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "noGoodHour": "Ban ngày không có giờ tốt",
+  "whyGood": "Vì sao hợp {occasion}",
+  "@whyGood": {
+    "placeholders": {
+      "occasion": {
+        "type": "String"
+      }
+    }
+  },
+  "whySpirit": "Ngày hoàng đạo {name}",
+  "@whySpirit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whyTruc": "{name, select, kien{Trực Kiến: hợp việc khởi đầu} man{Trực Mãn: đầy đủ, dư dả} dinh{Trực Định: yên ổn, bền lâu} chap{Trực Chấp: giữ chắc, hợp xây cất} thanh{Trực Thành: việc dễ xong} khai{Trực Khai: mở đầu hanh thông} other{}}",
+  "@whyTruc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whyNoTaboo": "Không phải Tam Nương, Nguyệt Kỵ",
+  "whyNoClash": "Ngày {day} không xung tuổi {chi}",
+  "@whyNoClash": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "chi": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursToAdd": "Giờ hoàng đạo ban ngày",
+  "hoursToAddHint": "Bấm một giờ để thêm vào lịch đúng giờ đó.",
+  "clashAges": "Người tuổi {name} nên tránh",
+  "@clashAges": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clashAgesWhy": "vì xung ngày {day}.",
+  "@clashAgesWhy": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "directionShort": "{name, select, bac{B} dongBac{ĐB} dong{Đ} dongNam{ĐN} nam{N} tayNam{TN} tay{T} tayBac{TB} other{}}",
+  "@directionShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cungTitle": "Cung {name}",
+  "@cungTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursText": "{range} giờ",
+  "@hoursText": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  }
 }

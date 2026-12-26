@@ -1,10 +1,16 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../look/look.dart';
+import '../lunar/age.dart';
 
 /// Cách xem lịch, theo thứ tự trên thanh chọn.
 enum CalendarView { month, week, day, list }
+
+/// Người nhà đã lưu tên để xem tuổi cho nhanh.
+typedef SavedPerson = ({String name, Person person});
 
 /// Cài đặt của riêng máy này, không nằm trong file sao lưu.
 class AppSettings extends ChangeNotifier {
@@ -15,6 +21,7 @@ class AppSettings extends ChangeNotifier {
   static const _lookKey = 'look';
   static const _brightnessKey = 'brightness';
   static const _widgetClarityKey = 'widgetClarity';
+  static const _familyKey = 'family';
 
   /// Null khi không mở được chỗ lưu: vẫn chạy, chỉ là không nhớ cho lần sau.
   final SharedPreferencesWithCache? _store;
@@ -34,6 +41,8 @@ class AppSettings extends ChangeNotifier {
   late int _widgetClarity =
       (_read((store) => store.getInt(_widgetClarityKey)) ?? 0).clamp(0, 100);
 
+  late List<SavedPerson> _family = _readFamily();
+
   static Future<AppSettings> load() async {
     try {
       // Bản nháp 1.3.0 đầu tiên có lưu năm sinh; giờ không lưu nữa nên xoá đi.
@@ -47,6 +56,7 @@ class AppSettings extends ChangeNotifier {
               _lookKey,
               _brightnessKey,
               _widgetClarityKey,
+              _familyKey,
             },
           ),
         ),
@@ -105,6 +115,55 @@ class AppSettings extends ChangeNotifier {
     _widgetClarity = value;
     _save((store) => store.setInt(_widgetClarityKey, value));
     notifyListeners();
+  }
+
+  /// Người nhà, theo thứ tự lưu. Chỉ nằm trong máy này.
+  List<SavedPerson> get family => _family;
+
+  /// Lưu [person] với tên [name]; trùng tên thì thay người cũ.
+  void saveRelative(String name, Person person) => _setFamily([
+    for (final p in _family)
+      if (p.name != name) p,
+    (name: name, person: person),
+  ]);
+
+  void removeRelative(String name) => _setFamily([
+    for (final p in _family)
+      if (p.name != name) p,
+  ]);
+
+  void _setFamily(List<SavedPerson> value) {
+    _family = value;
+    final text = jsonEncode([
+      for (final (:name, :person) in value)
+        {
+          'name': name,
+          'birth': person.birth.toIso8601String(),
+          'male': person.male,
+        },
+    ]);
+    _save((store) => store.setString(_familyKey, text));
+    notifyListeners();
+  }
+
+  List<SavedPerson> _readFamily() {
+    final text = _read((store) => store.getString(_familyKey));
+    if (text == null) return const [];
+    try {
+      return [
+        for (final item in jsonDecode(text) as List)
+          (
+            name: item['name'] as String,
+            person: Person(
+              birth: DateTime.parse(item['birth'] as String),
+              male: item['male'] as bool,
+            ),
+          ),
+      ];
+    } catch (error, stack) {
+      _report(error, stack);
+      return const [];
+    }
   }
 
   int _readWeekStart() => _read((store) => store.getInt(_weekStartKey)) == 7

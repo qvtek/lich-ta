@@ -25,6 +25,13 @@ extension DayText on L10n {
     return lunar.isLeap ? lunarShortLeap(text) : lunarShort(text);
   }
 
+  /// Ngày âm viết gọn nhất, ví dụ "17/11 âm".
+  String lunarSuffixText(DateTime date) {
+    final lunar = solarToLunar(date);
+    final text = '${lunar.day}/${lunar.month}';
+    return lunarSuffix(lunar.isLeap ? lunarSuffixLeap(text) : text);
+  }
+
   String timeText(DateTime time) =>
       '${time.hour.toString().padLeft(2, '0')}:'
       '${time.minute.toString().padLeft(2, '0')}';

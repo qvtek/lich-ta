@@ -59,5 +59,6 @@
 - [x] Lịch vạn niên trong màn hình tháng: nạp âm, tiết khí, thần sát, trực, giờ hoàng đạo, việc nên làm và nên tránh theo trực
 - [x] Chủ dự án duyệt mẫu lịch vạn niên (25/12/2026)
 - [x] Thẻ "Xem ngày" (chủ dự án duyệt mẫu 26/12/2026): xem tuổi, hợp tuổi, tìm ngày tốt; tính ngay trong máy, năm sinh không gửi đi đâu
+- [x] Làm lại thẻ "Xem ngày" theo mẫu mới (chủ dự án duyệt 26/12/2026): lưu tên người nhà, hình con giáp, màu hợp mệnh, la bàn hướng nhà, bảng năm năm tới, bấm để coi giải thích; năm cưới, năm sinh con; tìm ngày ba tháng một lượt kèm giờ tốt
 - [ ] Thử thẻ "Xem ngày" trên điện thoại
 - [ ] Thử trên điện thoại: cập nhật app xong widget tự vẽ lại, không phải xoá đặt lại (đã sửa, chờ bản dựng sau)

@@ -51,3 +51,13 @@ bool _isGood(Occasion occasion, DateTime day, Chi? chi) {
       !isNguyetKy(lunar) &&
       (chi == null || !isXung(chi, canChiOfDay(day).$2));
 }
+
+/// Giờ hoàng đạo ban ngày, từ 5 giờ sáng tới 7 giờ tối. Có [chi] thì bỏ giờ
+/// xung với tuổi đó.
+List<Chi> dayHours(DateTime day, {Chi? chi}) => [
+  for (final hour in luckyHoursOf(day))
+    if (hour.index >= Chi.mao.index &&
+        hour.index <= Chi.dau.index &&
+        (chi == null || !isXung(chi, hour)))
+      hour,
+];

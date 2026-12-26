@@ -6,12 +6,13 @@ import '../l10n/app_localizations.dart';
 import '../look/look.dart';
 import '../look/look_widgets.dart';
 import '../lunar/age.dart';
-import '../lunar/almanac.dart';
+import '../lunar/almanac.dart' show hoursOf;
 import '../lunar/can_chi.dart';
 import '../lunar/good_days.dart';
 import '../lunar/lunar_calendar.dart';
 import '../planner/event_form.dart';
 import 'fortune_parts.dart';
+import 'good_day_sheet.dart';
 import 'person_field.dart';
 
 enum _Who { anyone, person, choose }
@@ -41,8 +42,8 @@ class _GoodDaysViewState extends State<GoodDaysView>
     with AutomaticKeepAliveClientMixin {
   Occasion _occasion = Occasion.values.first;
 
-  /// Số tháng tính từ tháng này.
-  int _offset = 0;
+  /// Mỗi lượt xem ba tháng; đây là số lượt tính từ tháng này.
+  int _page = 0;
 
   /// Không xét tuổi, dù đã nhập ngày sinh ở thẻ Xem tuổi.
   bool _anyone = false;
@@ -63,14 +64,25 @@ class _GoodDaysViewState extends State<GoodDaysView>
     setState(() => _anyone = who == _Who.anyone);
   }
 
-  Future<void> _add(DateTime day) async {
+  Future<void> _add(DateTime day, [int? hour]) async {
     await openEventForm(
       context,
       repository: widget.repository,
       day: day,
       now: widget.now,
+      start: hour == null ? null : DateTime(day.year, day.month, day.day, hour),
       titlePrefix: L10n.of(context).occasion(_occasion.name),
     );
+  }
+
+  Future<void> _open(DateTime day, Person? person) async {
+    final choice = await showGoodDay(
+      context,
+      day: day,
+      occasion: _occasion,
+      person: person,
+    );
+    if (choice != null && mounted) await _add(day, choice.hour);
   }
 
   @override
@@ -82,14 +94,19 @@ class _GoodDaysViewState extends State<GoodDaysView>
         .copyWith(color: style.text, letterSpacing: 0, height: 1.4);
     final saved = widget.person;
     final person = _anyone ? null : saved;
-    final first = DateTime.utc(widget.today.year, widget.today.month + _offset);
+    final first = DateTime.utc(
+      widget.today.year,
+      widget.today.month + _page * 3,
+    );
+    final last = DateTime.utc(first.year, first.month + 3, 0);
     final days = goodDays(
       _occasion,
-      _offset == 0 ? widget.today : first,
-      DateTime.utc(first.year, first.month + 1, 0),
+      _page == 0 ? widget.today : first,
+      last,
       chi: person?.chi,
     );
-    final isLast = first.year == maxSupportedYear && first.month == 12;
+    final isLast =
+        DateTime.utc(last.year, last.month + 4, 0).year > maxSupportedYear;
 
     Widget arrow(IconData icon, String name, VoidCallback? onPressed) =>
         IconButton(
@@ -104,20 +121,15 @@ class _GoodDaysViewState extends State<GoodDaysView>
 
     return FortuneList(
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Row(
-            spacing: 8,
-            children: [
-              for (final occasion in Occasion.values)
-                _Chip(
-                  name: l10n.occasion(occasion.name),
-                  selected: occasion == _occasion,
-                  onTap: () => setState(() => _occasion = occasion),
-                ),
-            ],
-          ),
+        PillRow(
+          children: [
+            for (final occasion in Occasion.values)
+              ChoicePill(
+                name: l10n.occasion(occasion.name),
+                selected: occasion == _occasion,
+                onTap: () => setState(() => _occasion = occasion),
+              ),
+          ],
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -133,19 +145,29 @@ class _GoodDaysViewState extends State<GoodDaysView>
                       arrow(
                         Icons.chevron_left,
                         l10n.previousMonth,
-                        _offset == 0 ? null : () => setState(() => _offset--),
+                        _page == 0 ? null : () => setState(() => _page--),
                       ),
                       Expanded(
-                        child: Text(
-                          l10n.monthTitle(first.month, '${first.year}'),
-                          textAlign: TextAlign.center,
-                          style: body.copyWith(fontWeight: FontWeight.w600),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            l10n.monthRange(
+                              first.year == last.year
+                                  ? '${first.month}'
+                                  : l10n.monthShort(
+                                      '${first.year}',
+                                      first.month,
+                                    ),
+                              l10n.monthShort('${last.year}', last.month),
+                            ),
+                            style: body.copyWith(fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
                       arrow(
                         Icons.chevron_right,
                         l10n.nextMonth,
-                        isLast ? null : () => setState(() => _offset++),
+                        isLast ? null : () => setState(() => _page++),
                       ),
                     ],
                   ),
@@ -194,7 +216,10 @@ class _GoodDaysViewState extends State<GoodDaysView>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.goodDayCount(days.length),
+                l10n.goodDayCount(
+                  days.length,
+                  l10n.occasion(_occasion.name).toLowerCase(),
+                ),
                 style: body.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               Text(
@@ -220,57 +245,10 @@ class _GoodDaysViewState extends State<GoodDaysView>
           _DayCard(
             key: ValueKey(day),
             day: day,
-            occasion: l10n.occasion(_occasion.name),
-            onAdd: () => _add(day),
+            person: person,
+            onTap: () => _open(day, person),
           ),
       ],
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.name,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String name;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = LookStyle.of(context);
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: LookPanel(
-        radius: 22,
-        color: selected ? style.tab : null,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text(
-                  name,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0,
-                    color: selected ? style.onTab : style.muted,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -279,13 +257,13 @@ class _DayCard extends StatelessWidget {
   const _DayCard({
     super.key,
     required this.day,
-    required this.occasion,
-    required this.onAdd,
+    required this.person,
+    required this.onTap,
   });
 
   final DateTime day;
-  final String occasion;
-  final VoidCallback onAdd;
+  final Person? person;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -293,12 +271,15 @@ class _DayCard extends StatelessWidget {
     final style = LookStyle.of(context);
     final body = Theme.of(context).textTheme.bodyMedium!
         .copyWith(color: style.text, letterSpacing: 0, height: 1.4);
-    final muted = TextStyle(color: style.muted);
-    final lunar = solarToLunar(day);
-    final short = '${lunar.day}/${lunar.month}';
+    // Trong thẻ chỉ ghi giờ làm việc; đủ giờ thì nằm trong bảng chi tiết.
+    final hours = [
+      for (final hour in dayHours(day, chi: person?.chi))
+        if (hoursOf(hour).$1 >= 7 && hoursOf(hour).$1 <= 15)
+          l10n.hourText(hoursOf(hour).$1),
+    ];
     return LookCard(
       child: InkWell(
-        onTap: onAdd,
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
           child: Row(
@@ -310,9 +291,7 @@ class _DayCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: l10n.lunarSuffix(
-                          lunar.isLeap ? l10n.lunarSuffixLeap(short) : short,
-                        ),
+                        text: l10n.lunarSuffixText(day),
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: style.lunarMark,
@@ -322,25 +301,17 @@ class _DayCard extends StatelessWidget {
                       TextSpan(
                         text: l10n.dayName(l10n.canChiText(canChiOfDay(day))),
                       ),
-                      const TextSpan(text: '\n'),
                       TextSpan(
-                        text: l10n.trucDay(l10n.truc(trucOf(day).name)),
-                        style: muted,
+                        text:
+                            '\n${hours.isEmpty ? l10n.noGoodHour : l10n.goodHours(hours.join(', '))}',
+                        style: TextStyle(color: style.muted),
                       ),
                     ],
                   ),
                   style: body,
                 ),
               ),
-              IconButton(
-                tooltip: l10n.addToCalendar,
-                color: style.accent,
-                style: IconButton.styleFrom(
-                  backgroundColor: style.accent.withValues(alpha: 0.12),
-                ),
-                onPressed: onAdd,
-                icon: const Icon(Icons.add),
-              ),
+              Icon(Icons.chevron_right, color: style.muted),
             ],
           ),
         ),
@@ -410,12 +381,22 @@ class _DateBadge extends StatelessWidget {
               l10n.weekdayShort('d${day.weekday}'),
               style: text.labelMedium?.copyWith(color: small),
             ),
-            Text(
-              '${day.day}',
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${day.day}'),
+                  // Phông số của lịch bloc không có dấu gạch.
+                  const TextSpan(
+                    text: '/',
+                    style: TextStyle(fontFamily: 'BeVietnamPro'),
+                  ),
+                  TextSpan(text: '${day.month}'),
+                ],
+              ),
               style: style.look == Look.bloc
-                  ? BlocPaper.digits(26, large)
+                  ? BlocPaper.digits(22, large)
                   : text.titleLarge?.copyWith(
-                      fontSize: 24,
+                      fontSize: 20,
                       height: 1.15,
                       fontWeight: FontWeight.w700,
                       color: large,

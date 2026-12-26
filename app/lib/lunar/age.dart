@@ -18,6 +18,16 @@ class Person {
   late final LunarDate lunarBirth = solarToLunar(birth);
   int get lunarYear => lunarBirth.year;
 
+  /// Tuổi tính theo năm dương, đủ để biết đã lớn chưa.
+  int solarAgeIn(int year) => year - birth.year;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Person && other.birth == birth && other.male == male;
+
+  @override
+  int get hashCode => Object.hash(birth, male);
+
   CanChi get canChi => canChiOfYear(lunarYear);
   Chi get chi => canChi.$2;
   NapAm get napAm => napAmOf(canChi);
@@ -63,6 +73,12 @@ NguHanh elementOf(NapAm value) => switch (value) {
   NapAm.daiTrachTho ||
   NapAm.saTrungTho => NguHanh.tho,
 };
+
+/// Hành sinh ra [value].
+NguHanh motherOf(NguHanh value) => NguHanh.values[(value.index + 4) % 5];
+
+/// Hành khắc [value].
+NguHanh foeOf(NguHanh value) => NguHanh.values[(value.index + 3) % 5];
 
 bool generates(NguHanh a, NguHanh b) => (b.index - a.index) % 5 == 1;
 
@@ -220,4 +236,47 @@ YearStar yearStarOf(int age, {required bool male}) {
     YearStar.thuyDieu,
   ];
   return (male ? forMale : forFemale)[(age - 1) % 9];
+}
+
+/// Năm đầu tiên sau [lunarYear] mà [affected] không còn đúng.
+int nextClearYear(int lunarYear, bool Function(int year) affected) {
+  var year = lunarYear + 1;
+  while (affected(year)) {
+    year++;
+  }
+  return year;
+}
+
+/// Các năm cô dâu không phạm Kim Lâu và cả hai đủ tuổi kết hôn, tính từ
+/// [from], trong [count] năm.
+List<int> weddingYears(Person bride, Person groom, int from, {int count = 6}) =>
+    [
+      for (var year = from; year < from + count; year++)
+        if (bride.solarAgeIn(year) >= 18 &&
+            groom.solarAgeIn(year) >= 20 &&
+            !isKimLau(bride.ageIn(year)))
+          year,
+    ];
+
+/// Các năm sinh con không khắc mệnh, không xung hại con giáp, không xung thiên
+/// can với cha mẹ. Chỉ tính lúc mẹ từ 18 tới 45 tuổi.
+List<int> childYears(Person mother, Person father, int from, {int count = 6}) {
+  bool fits(Person parent, int year) {
+    final (can, chi) = canChiOfYear(year);
+    final element = elementOf(napAmOf((can, chi)));
+    return !overcomes(parent.element, element) &&
+        !overcomes(element, parent.element) &&
+        !isXung(parent.chi, chi) &&
+        !isLucHai(parent.chi, chi) &&
+        !isCanXung(parent.canChi.$1, can);
+  }
+
+  return [
+    for (var year = from; year < from + count; year++)
+      if (mother.solarAgeIn(year) >= 18 &&
+          mother.solarAgeIn(year) <= 45 &&
+          fits(mother, year) &&
+          fits(father, year))
+        year,
+  ];
 }

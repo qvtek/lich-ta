@@ -2,13 +2,15 @@ Lịch: lịch âm dương cho người Việt, miễn phí, không quảng cáo
 
 **Mới trong bản 1.3.0**
 
-Thẻ "Xem ngày", tính ngay trong máy, không cần mạng, năm sinh không gửi đi đâu:
+Thẻ "Xem ngày", tính ngay trong máy, không cần mạng, ngày sinh không gửi đi đâu:
 
-- Xem tuổi: mệnh, tuổi hợp và tuổi kỵ, hướng nhà, vận hạn trong năm.
-- Hợp tuổi: so hai người theo mệnh, con giáp, thiên can và cung, ghi từng mục, không chấm điểm.
-- Tìm ngày tốt: chọn việc và tháng, bấm dấu + để thêm thẳng vào lịch.
+- Xem tuổi: mệnh, tuổi hợp và tuổi kỵ, màu hợp mệnh, hướng nhà, vận hạn năm nay và mấy năm tới. Bấm vào từng mục để coi giải thích. Rời app thì ngày sinh tự trống lại; muốn khỏi nhập lại thì lưu tên người nhà, chỉ nằm trong máy.
+- Hợp tuổi: so hai người theo mệnh, con giáp, thiên can và cung, ghi từng mục, không chấm điểm. Có năm nên cưới, năm nên sinh con.
+- Tìm ngày tốt: chọn việc, coi ba tháng một lượt kèm giờ tốt, bấm vào ngày để coi vì sao và thêm thẳng vào lịch.
 
-Đây là quan niệm dân gian, mỗi sách ghi một khác, chỉ để tham khảo.
+Widget tự vẽ lại sau khi cập nhật app.
+
+Xem ngày, xem tuổi là quan niệm dân gian, mỗi sách ghi một khác, chỉ để tham khảo.
 
 **Có gì**
 
