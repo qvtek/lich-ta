@@ -60,3 +60,4 @@
 - [x] Chủ dự án duyệt mẫu lịch vạn niên (25/12/2026)
 - [x] Thẻ "Xem ngày" (chủ dự án duyệt mẫu 26/12/2026): xem tuổi, hợp tuổi, tìm ngày tốt; tính ngay trong máy, năm sinh không gửi đi đâu
 - [ ] Thử thẻ "Xem ngày" trên điện thoại
+- [ ] Thử trên điện thoại: cập nhật app xong widget tự vẽ lại, không phải xoá đặt lại (đã sửa, chờ bản dựng sau)

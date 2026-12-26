@@ -22,13 +22,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lichta_widget_month" />
         </receiver>
-        <!-- Sang ngày mới, hoặc đổi giờ, đổi múi giờ. -->
+        <!-- Sang ngày mới, đổi giờ, đổi múi giờ, hoặc vừa cập nhật app. -->
         <receiver
             android:name=".RefreshReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     </application>

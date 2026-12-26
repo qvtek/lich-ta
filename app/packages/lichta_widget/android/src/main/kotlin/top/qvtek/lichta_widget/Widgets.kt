@@ -59,7 +59,7 @@ abstract class LichtaWidgetProvider : AppWidgetProvider() {
     }
 }
 
-/** Vẽ lại khi sang ngày mới hoặc đổi giờ. */
+/** Vẽ lại khi sang ngày mới, đổi giờ hoặc vừa cập nhật app. */
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = refreshAll(context)
 }
