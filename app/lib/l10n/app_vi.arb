@@ -773,5 +773,375 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabFortune": "Xem ngày",
+  "fortuneTitle": "Xem ngày, xem tuổi",
+  "fortuneAge": "Xem tuổi",
+  "fortuneMatch": "Hợp tuổi",
+  "fortuneDays": "Tìm ngày tốt",
+  "fortuneNote": "Theo quan niệm dân gian, mỗi sách ghi một khác, chỉ để tham khảo.",
+  "birthYear": "Năm sinh",
+  "birthYearHint": "Năm dương lịch, ví dụ 1990",
+  "birthYearInvalid": "Nhập năm từ {from} đến {to}",
+  "@birthYearInvalid": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseBirthYear": "Chọn năm sinh",
+  "beforeTet": "Sinh trước Tết năm đó",
+  "beforeTetHint": "Tết {year} là ngày {day}/{month}. Sinh trước ngày này thì tính tuổi {name}.",
+  "@beforeTetHint": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "male": "Nam",
+  "female": "Nữ",
+  "bornIn": "Sinh năm {year}",
+  "@bornIn": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "fortuneEmpty": "Chọn năm sinh để xem mệnh, tuổi hợp, hướng nhà và vận hạn trong năm.",
+  "matchEmpty": "Chọn năm sinh của hai người để so tuổi.",
+  "chiAge": "Tuổi {chi}",
+  "@chiAge": {
+    "placeholders": {
+      "chi": {
+        "type": "String"
+      }
+    }
+  },
+  "elementHeading": "Mệnh",
+  "elementOf": "Mệnh {name}",
+  "@elementOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "element": "{name, select, kim{Kim} thuy{Thủy} moc{Mộc} hoa{Hỏa} tho{Thổ} other{}}",
+  "@element": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "napAmMeaning": "{name, select, haiTrungKim{vàng dưới biển} luTrungHoa{lửa trong lò} daiLamMoc{gỗ rừng già} loBangTho{đất ven đường} kiemPhongKim{vàng mũi kiếm} sonDauHoa{lửa trên núi} gianHaThuy{nước dưới khe} thanhDauTho{đất trên thành} bachLapKim{vàng trong nến} duongLieuMoc{gỗ dương liễu} tuyenTrungThuy{nước trong suối} ocThuongTho{đất trên mái nhà} tichLichHoa{lửa sấm sét} tungBachMoc{gỗ tùng bách} truongLuuThuy{nước sông dài} saTrungKim{vàng trong cát} sonHaHoa{lửa chân núi} binhDiaMoc{gỗ đồng bằng} bichThuongTho{đất trên vách} kimBachKim{vàng pha bạc} phuDangHoa{lửa ngọn đèn} thienHaThuy{nước trên trời} daiTrachTho{đất nền nhà} thoaXuyenKim{vàng trang sức} tangDoMoc{gỗ cây dâu} daiKheThuy{nước khe lớn} saTrungTho{đất trong cát} thienThuongHoa{lửa trên trời} thachLuuMoc{gỗ cây lựu} daiHaiThuy{nước biển lớn} other{}}",
+  "@napAmMeaning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodAges": "Tuổi hợp, tuổi kỵ",
+  "good": "Hợp",
+  "bad": "Kỵ",
+  "clash": "xung",
+  "harm": "hại",
+  "houseDirection": "Hướng nhà",
+  "cungLabel": "Cung",
+  "goodDirections": "Tốt",
+  "badDirections": "Nên tránh",
+  "eastGroup": "Đông tứ mệnh",
+  "westGroup": "Tây tứ mệnh",
+  "cung": "{name, select, kham{Khảm} can{Cấn} chan{Chấn} ton{Tốn} ly{Ly} khon{Khôn} doai{Đoài} kien{Càn} other{}}",
+  "@cung": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "direction": "{name, select, bac{Bắc} dongBac{Đông Bắc} dong{Đông} dongNam{Đông Nam} nam{Nam} tayNam{Tây Nam} tay{Tây} tayBac{Tây Bắc} other{}}",
+  "@direction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "houseStar": "{name, select, phucVi{Phục Vị} hoaHai{Họa Hại} tuyetMenh{Tuyệt Mệnh} thienY{Thiên Y} sinhKhi{Sinh Khí} lucSat{Lục Sát} nguQuy{Ngũ Quỷ} dienNien{Diên Niên} other{}}",
+  "@houseStar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yearFortune": "Năm {name} {year}, {age} tuổi ta",
+  "@yearFortune": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "kimLau": "Kim Lâu",
+  "kimLauNote": "tránh cưới hỏi, làm nhà",
+  "hoangOc": "Hoang Ốc",
+  "hoangOcNote": "tránh làm nhà",
+  "tamTai": "Tam Tai",
+  "tamTaiNote": "tránh khởi sự việc lớn",
+  "affected": "Phạm",
+  "notAffected": "Không phạm",
+  "yearStarLabel": "Sao chiếu",
+  "yearStar": "{name, select, laHau{La Hầu} thoTu{Thổ Tú} thuyDieu{Thủy Diệu} thaiBach{Thái Bạch} thaiDuong{Thái Dương} vanHan{Vân Hán} keDo{Kế Đô} thaiAm{Thái Âm} mocDuc{Mộc Đức} other{}}",
+  "@yearStar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchGood": "Hợp",
+  "matchNeutral": "Bình thường",
+  "matchBad": "Không hợp",
+  "zodiacLabel": "Con giáp",
+  "canLabel": "Thiên can",
+  "and": "và",
+  "elementGenerates": "{a} sinh {b}, người này nâng đỡ người kia.",
+  "@elementGenerates": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "elementOvercomes": "{a} khắc {b}.",
+  "@elementOvercomes": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "elementSame": "Hai người cùng mệnh {a}.",
+  "@elementSame": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "chiTamHop": "{a} và {b} nằm trong bộ tam hợp.",
+  "@chiTamHop": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "chiLucHop": "{a} và {b} là một cặp lục hợp.",
+  "@chiLucHop": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "chiXung": "{a} và {b} xung nhau.",
+  "@chiXung": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "chiLucHai": "{a} và {b} là một cặp lục hại.",
+  "@chiLucHai": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "chiClashGroup": "{a} và {b} cùng nhóm tứ hành xung, nhưng không xung trực tiếp.",
+  "@chiClashGroup": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pairNeutral": "{a} và {b} không hợp cũng không xung.",
+  "@pairNeutral": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "canHop": "{a} và {b} hợp nhau.",
+  "@canHop": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "canXung": "{a} và {b} xung nhau.",
+  "@canXung": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "cungPair": "{a} gặp {b} là {star}.",
+  "@cungPair": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "star": {
+        "type": "String"
+      }
+    }
+  },
+  "chiSame": "Hai người cùng tuổi {a}.",
+  "@chiSame": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "canSame": "Hai người cùng can {a}.",
+  "@canSame": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "matchHintTitle": "Chưa hợp thì sao?",
+  "matchHint": "Mỗi cách xem ra một kết quả khác nhau. App ghi từng mục, không chấm điểm, không khuyên bỏ nhau.",
+  "occasion": "{name, select, khaiTruong{Khai trương} cuoiHoi{Cưới hỏi} nhaMoi{Về nhà mới} xuatHanh{Xuất hành} khoiCong{Khởi công} kyKet{Ký hợp đồng} other{}}",
+  "@occasion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anyone": "Mọi tuổi",
+  "previousMonth": "Tháng trước",
+  "nextMonth": "Tháng sau",
+  "goodDayCount": "{count, plural, =0{Tháng này không còn ngày hợp} other{{count} ngày hợp}}",
+  "@goodDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goodDaysRule": "Chọn ngày hoàng đạo, đúng trực, bỏ ngày Tam Nương và Nguyệt Kỵ.",
+  "goodDaysClash": "Đã bỏ ngày {clash} vì xung tuổi {chi}.",
+  "@goodDaysClash": {
+    "placeholders": {
+      "clash": {
+        "type": "String"
+      },
+      "chi": {
+        "type": "String"
+      }
+    }
+  },
+  "goodDaysNone": "Bấm mũi tên để coi tháng khác.",
+  "trucDay": "Trực {truc}, hoàng đạo",
+  "@trucDay": {
+    "placeholders": {
+      "truc": {
+        "type": "String"
+      }
+    }
+  },
+  "dayName": "ngày {name}",
+  "@dayName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarSuffix": "{text} âm",
+  "@lunarSuffix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarSuffixLeap": "{text} nhuận",
+  "@lunarSuffixLeap": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "addToCalendar": "Thêm vào lịch"
 }
