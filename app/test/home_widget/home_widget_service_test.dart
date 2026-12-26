@@ -137,29 +137,35 @@ void main() {
     expect(saved.length, greaterThan(count));
   });
 
-  test('Widget trong suốt: chung một kiểu cho mọi giao diện', () async {
+  test('Kéo độ trong suốt: nền nhạt dần, chung một kiểu', () async {
     final normal = await service.data();
+    int alpha(Map<dynamic, dynamic> palette, String name) =>
+        (palette[name] as int) >> 24;
+    Future<Map<dynamic, dynamic>> paletteAt(int percent) async {
+      settings.widgetClarity = percent;
+      await pumpEventQueue();
+      return saved.last['dark']! as Map;
+    }
+
     service.start();
-    settings.clearWidget = true;
-    await pumpEventQueue();
-    final clear = saved.last;
-    expect((clear['look'], clear['brightness']), ('glass', 'dark'));
-    final palette = clear['dark']! as Map;
-    expect(palette.keys, (normal['dark']! as Map).keys);
-    // Nền phải trong, chữ phải đặc.
-    expect((palette['panel'] as int) >> 24, inInclusiveRange(1, 200));
-    expect((palette['text'] as int) >> 24, 255);
-    expect(jsonDecode(jsonEncode(clear)), clear);
+    final half = await paletteAt(50);
+    expect((saved.last['look'], saved.last['brightness']), ('glass', 'dark'));
+    expect(jsonDecode(jsonEncode(saved.last)), saved.last);
+    expect(half.keys.toSet(), (normal['dark']! as Map).keys.toSet());
+    expect(alpha(half, 'panel'), closeTo(128, 1));
+    final more = await paletteAt(80);
+    expect(alpha(more, 'panel'), closeTo(51, 1));
+    // Nền càng trong thì chữ vẫn đặc, bóng chữ đậm hơn.
+    expect(alpha(more, 'text'), 255);
+    expect(alpha(more, 'shadow'), greaterThan(alpha(half, 'shadow')));
+    expect(alpha(await paletteAt(100), 'panel'), 0);
     settings.look = Look.moon;
     await pumpEventQueue();
-    expect(saved.last['dark'], palette);
-    settings.clearWidget = false;
-    await pumpEventQueue();
+    expect(saved.last['look'], 'glass');
+    expect((await AppSettings.load()).widgetClarity, 100);
+    // Kéo về 0 thì trở lại giao diện của app.
+    expect((await paletteAt(0))['shadow'], 0);
     expect(saved.last['look'], 'moon');
-    expect((await AppSettings.load()).clearWidget, false);
-    settings.clearWidget = true;
-    await pumpEventQueue();
-    expect((await AppSettings.load()).clearWidget, true);
   });
 
   test('Gửi hỏng một lần thì lần sau vẫn chạy', () async {

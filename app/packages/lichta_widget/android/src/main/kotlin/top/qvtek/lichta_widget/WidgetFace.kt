@@ -810,6 +810,10 @@ internal class WidgetFace(
                 TextUtils.ellipsize(text, paint, room, TextUtils.TruncateAt.END).toString()
             }
         paint.textAlign = align
+        // Chữ trên ô hôm nay đã có nền riêng, thêm bóng chỉ làm nhoè.
+        if (colors.shadow != 0 && color != colors["onToday"]) {
+            paint.setShadowLayer(2f, 0f, 0.5f, colors.shadow)
+        }
         canvas.drawText(shown, x, y, paint)
     }
 

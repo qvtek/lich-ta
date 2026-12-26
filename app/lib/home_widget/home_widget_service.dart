@@ -88,7 +88,7 @@ class HomeWidgetService {
 
   /// Những gì gửi sang phần Android, xem WidgetData.kt.
   Future<Map<String, Object?>> data() async {
-    final clear = _settings.clearWidget;
+    final clear = _settings.widgetClarity > 0;
     final today = dayOf(_now());
     // Lưới tháng này hiện cả vài ngày cuối tháng trước.
     final first = firstGridDay(today, _settings.weekStart);
@@ -113,8 +113,8 @@ class HomeWidgetService {
       'stale': _l10n.widgetStale,
       // Nền trong suốt chỉ có một bản, sáng hay tối đều như nhau.
       'brightness': (clear ? ThemeMode.dark : _settings.brightness).name,
-      'light': clear ? _clearPalette : _palette(Brightness.light),
-      'dark': clear ? _clearPalette : _palette(Brightness.dark),
+      'light': clear ? _clearPalette() : _palette(Brightness.light),
+      'dark': clear ? _clearPalette() : _palette(Brightness.dark),
       'days': {for (final d in days) _iso(d): _day(d, today, items)},
     };
   }
@@ -179,9 +179,10 @@ class HomeWidgetService {
   };
 
   /// Khói đen trong suốt, chữ trắng, viền mảnh; đặt trên hình nền nào cũng đọc
-  /// được.
-  static const Map<String, Object?> _clearPalette = {
-    'panel': 0x850B0D10,
+  /// được. Nền càng trong thì bóng dưới chữ càng đậm.
+  Map<String, Object?> _clearPalette() => {
+    'panel': _smoke(1 - _settings.widgetClarity / 100),
+    'shadow': _smoke((_settings.widgetClarity / 100 - 0.4) * 1.6),
     'card': 0x0FFFFFFF,
     'text': 0xFFFFFFFF,
     'muted': 0xD9FFFFFF,
@@ -199,6 +200,9 @@ class HomeWidgetService {
     'sky': <int>[],
     'glows': <Object>[],
   };
+
+  static int _smoke(double alpha) =>
+      const Color(0xFF0B0D10).withValues(alpha: alpha.clamp(0, 0.9)).toARGB32();
 
   Map<String, Object?> _palette(Brightness brightness) {
     final style = lookStyle(_settings.look, brightness);
@@ -229,6 +233,7 @@ class HomeWidgetService {
         ('moon', dark ? style.accent : const Color(0xFFFFF6DC)),
       ])
         name: color.toARGB32(),
+      'shadow': 0,
       // Trời đêm của kiểu Đêm trăng, từ trên xuống.
       'sky': [
         if (style.look == Look.moon)

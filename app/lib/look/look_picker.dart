@@ -65,18 +65,60 @@ class LookPicker extends StatelessWidget {
           ),
           // Chỉ Android mới có widget.
           if (defaultTargetPlatform == TargetPlatform.android)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.clearWidget),
-                subtitle: Text(l10n.clearWidgetHint),
-                value: settings.clearWidget,
-                onChanged: (value) => settings.clearWidget = value,
-              ),
-            ),
+            const _WidgetClarity(),
         ],
       ),
+    );
+  }
+}
+
+/// Thanh kéo độ trong suốt của widget; thả tay mới lưu và vẽ lại widget.
+class _WidgetClarity extends StatefulWidget {
+  const _WidgetClarity();
+
+  @override
+  State<_WidgetClarity> createState() => _WidgetClarityState();
+}
+
+class _WidgetClarityState extends State<_WidgetClarity> {
+  double? _dragging;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = L10n.of(context);
+    final theme = Theme.of(context).textTheme;
+    final settings = SettingsScope.of(context);
+    final value = _dragging ?? settings.widgetClarity.toDouble();
+    String name(double value) => value == 0
+        ? l10n.widgetClarityOff
+        : l10n.widgetClarityValue(value.round());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 20),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Text(l10n.widgetClarity, style: theme.titleMedium),
+            Text(name(value), style: theme.labelLarge),
+          ],
+        ),
+        Slider(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          max: 100,
+          divisions: 20,
+          value: value,
+          semanticFormatterCallback: name,
+          onChanged: (value) => setState(() => _dragging = value),
+          onChangeEnd: (value) {
+            settings.widgetClarity = value.round();
+            setState(() => _dragging = null);
+          },
+        ),
+        Text(l10n.widgetClarityHint, style: theme.bodySmall),
+      ],
     );
   }
 }

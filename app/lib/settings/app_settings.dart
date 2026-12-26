@@ -14,7 +14,7 @@ class AppSettings extends ChangeNotifier {
   static const _viewKey = 'calendarView';
   static const _lookKey = 'look';
   static const _brightnessKey = 'brightness';
-  static const _clearWidgetKey = 'clearWidget';
+  static const _widgetClarityKey = 'widgetClarity';
 
   /// Null khi không mở được chỗ lưu: vẫn chạy, chỉ là không nhớ cho lần sau.
   final SharedPreferencesWithCache? _store;
@@ -31,8 +31,8 @@ class AppSettings extends ChangeNotifier {
     ThemeMode.values,
     ThemeMode.system,
   );
-  late bool _clearWidget =
-      _read((store) => store.getBool(_clearWidgetKey)) ?? false;
+  late int _widgetClarity =
+      (_read((store) => store.getInt(_widgetClarityKey)) ?? 0).clamp(0, 100);
 
   static Future<AppSettings> load() async {
     try {
@@ -44,7 +44,7 @@ class AppSettings extends ChangeNotifier {
               _viewKey,
               _lookKey,
               _brightnessKey,
-              _clearWidgetKey,
+              _widgetClarityKey,
             },
           ),
         ),
@@ -94,13 +94,14 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Widget trên màn hình chính để nền trong suốt thay cho kiểu của [look].
-  bool get clearWidget => _clearWidget;
+  /// Widget trên màn hình chính trong suốt bao nhiêu phần trăm; 0 thì theo
+  /// kiểu của [look].
+  int get widgetClarity => _widgetClarity;
 
-  set clearWidget(bool value) {
-    if (value == _clearWidget) return;
-    _clearWidget = value;
-    _save((store) => store.setBool(_clearWidgetKey, value));
+  set widgetClarity(int value) {
+    if (value == _widgetClarity) return;
+    _widgetClarity = value;
+    _save((store) => store.setInt(_widgetClarityKey, value));
     notifyListeners();
   }
 

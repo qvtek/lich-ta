@@ -46,9 +46,9 @@
 - [x] Widget "Hôm nay" và "Lịch tháng" có ngày âm, theo giao diện đang chọn, tự sang ngày lúc 0 giờ (gói `app/packages/lichta_widget`)
 - [x] Chủ dự án duyệt mẫu widget (25/12/2026)
 - [x] Widget vẽ lại theo mẫu mới, mỗi giao diện một dáng riêng (chủ dự án duyệt 26/12/2026)
-- [x] Nút "Widget trong suốt" trong Cài đặt, nền khói mờ (chủ dự án chọn mẫu 26/12/2026)
+- [x] Thanh kéo "Độ trong suốt của widget" trong Cài đặt, 0 là theo giao diện (chủ dự án yêu cầu 26/12/2026)
 - [x] Thử widget mới trên điện thoại, đúng mẫu
-- [ ] Thử widget trong suốt trên điện thoại bằng bản nháp 1.2.0
+- [ ] Thử thanh kéo độ trong suốt trên điện thoại bằng bản nháp 1.2.0
 - [ ] Bản Windows
 - [ ] Chia sẻ lịch
 - [ ] Nhắc qua Telegram

@@ -119,6 +119,11 @@ void main() {
     await tester.tap(find.byTooltip('Thêm mục khác'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Cài đặt');
+    await tester.scrollUntilVisible(
+      find.text('Giới thiệu'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.ensureVisible(find.text('Giới thiệu'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Giới thiệu');

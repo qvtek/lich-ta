@@ -91,6 +91,9 @@ internal class ItemData(json: JSONObject) {
 internal class Palette(private val json: JSONObject) {
     operator fun get(name: String): Int = json.getLong(name).toInt()
 
+    /** Bóng dưới chữ, chỉ nền trong suốt mới có. */
+    val shadow: Int = json.optLong("shadow").toInt()
+
     /** Màu trời từ trên xuống, chỉ kiểu Đêm trăng mới có. */
     val sky: IntArray =
         json.getJSONArray("sky").let { list -> IntArray(list.length()) { list.getLong(it).toInt() } }
