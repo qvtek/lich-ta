@@ -158,7 +158,14 @@ void main() {
     // Nền càng trong thì chữ vẫn đặc, bóng chữ đậm hơn.
     expect(alpha(more, 'text'), 255);
     expect(alpha(more, 'shadow'), greaterThan(alpha(half, 'shadow')));
-    expect(alpha(await paletteAt(100), 'panel'), 0);
+    // Viền còn nguyên tới 60%, rồi nhạt dần; 100% thì chỉ còn chữ.
+    expect(alpha(half, 'shine'), alpha(await paletteAt(60), 'shine'));
+    expect(alpha(more, 'shine'), inExclusiveRange(0, alpha(half, 'shine')));
+    final full = await paletteAt(100);
+    for (final name in ['panel', 'card', 'shine']) {
+      expect(alpha(full, name), 0, reason: name);
+    }
+    expect(alpha(full, 'text'), 255);
     settings.look = Look.moon;
     await pumpEventQueue();
     expect(saved.last['look'], 'glass');

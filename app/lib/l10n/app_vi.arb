@@ -548,7 +548,7 @@
   "widgetClarityOff": "Theo giao diện",
   "widgetClarityValue": "{percent}%",
   "@widgetClarityValue": {"placeholders": {"percent": {"type": "int"}}},
-  "widgetClarityHint": "Kéo hết sang trái thì widget theo giao diện của app. Càng sang phải càng thấy rõ hình nền phía sau.",
+  "widgetClarityHint": "Kéo hết sang trái thì widget theo giao diện của app. Càng sang phải càng thấy rõ hình nền, 100% thì chỉ còn chữ.",
   "holidayLabel": "Ngày lễ",
   "lunarHeading": "Âm lịch",
   "monthOnly": "Tháng {month}",

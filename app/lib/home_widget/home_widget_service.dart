@@ -180,29 +180,34 @@ class HomeWidgetService {
 
   /// Khói đen trong suốt, chữ trắng, viền mảnh; đặt trên hình nền nào cũng đọc
   /// được. Nền càng trong thì bóng dưới chữ càng đậm.
-  Map<String, Object?> _clearPalette() => {
-    'panel': _smoke(1 - _settings.widgetClarity / 100),
-    'shadow': _smoke((_settings.widgetClarity / 100 - 0.4) * 1.6),
-    'card': 0x0FFFFFFF,
-    'text': 0xFFFFFFFF,
-    'muted': 0xD9FFFFFF,
-    'accent': 0xFFFFFFFF,
-    'shine': 0x66FFFFFF,
-    'today': 0xE6FFFFFF,
-    'onToday': 0xFF14161A,
-    'sunday': 0xFFFF9D92,
-    'lunarMark': 0xFFFFD97A,
-    'holiday': 0xFFFFC94D,
-    'event': 0xFF7CC0FF,
-    'memorial': 0xFFFF7F74,
-    'task': 0xFFC4C9D1,
-    'moon': 0xFFFFFFFF,
-    'sky': <int>[],
-    'glows': <Object>[],
-  };
+  Map<String, Object?> _clearPalette() {
+    final clarity = _settings.widgetClarity / 100;
+    // Viền và mặt ô nhạt dần từ 60%, tới 100% thì chỉ còn chữ.
+    final edge = ((1 - clarity) * 2.5).clamp(0.0, 1.0);
+    return {
+      'panel': _tint(0xFF0B0D10, 1 - clarity),
+      'shadow': _tint(0xFF0B0D10, ((clarity - 0.4) * 1.6).clamp(0, 0.9)),
+      'card': _tint(0xFFFFFFFF, 0.06 * edge),
+      'text': 0xFFFFFFFF,
+      'muted': 0xD9FFFFFF,
+      'accent': 0xFFFFFFFF,
+      'shine': _tint(0xFFFFFFFF, 0.4 * edge),
+      'today': 0xE6FFFFFF,
+      'onToday': 0xFF14161A,
+      'sunday': 0xFFFF9D92,
+      'lunarMark': 0xFFFFD97A,
+      'holiday': 0xFFFFC94D,
+      'event': 0xFF7CC0FF,
+      'memorial': 0xFFFF7F74,
+      'task': 0xFFC4C9D1,
+      'moon': 0xFFFFFFFF,
+      'sky': <int>[],
+      'glows': <Object>[],
+    };
+  }
 
-  static int _smoke(double alpha) =>
-      const Color(0xFF0B0D10).withValues(alpha: alpha.clamp(0, 0.9)).toARGB32();
+  static int _tint(int color, double alpha) =>
+      Color(color).withValues(alpha: alpha).toARGB32();
 
   Map<String, Object?> _palette(Brightness brightness) {
     final style = lookStyle(_settings.look, brightness);
