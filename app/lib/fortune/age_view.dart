@@ -7,29 +7,32 @@ import '../look/look_widgets.dart';
 import '../lunar/age.dart';
 import '../lunar/can_chi.dart';
 import '../lunar/lunar_calendar.dart';
-import '../settings/app_settings.dart';
 import 'fortune_parts.dart';
 import 'person_field.dart';
 
 /// Xem tuổi: can chi, mệnh, tuổi hợp, hướng nhà và vận hạn trong năm.
 class AgeView extends StatelessWidget {
-  const AgeView({super.key, required this.lunarYear});
+  const AgeView({
+    super.key,
+    required this.person,
+    required this.onChanged,
+    required this.today,
+  });
+
+  final Person? person;
+  final ValueChanged<Person> onChanged;
+  final DateTime today;
 
   /// Năm âm lịch đang ở.
-  final int lunarYear;
+  int get lunarYear => solarToLunar(today).year;
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final settings = SettingsScope.of(context);
-    final person = settings.person;
+    final person = this.person;
     return FortuneList(
       children: [
-        PersonField(
-          person: person,
-          lastYear: lunarYear,
-          onChanged: (value) => settings.person = value,
-        ),
+        PersonField(person: person, today: today, onChanged: onChanged),
         if (person == null)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -176,7 +179,7 @@ class _AgeHero extends StatelessWidget {
               style: small,
             ),
             Text(
-              '${person.birthYear}',
+              '${person.birth.year}',
               style: BlocPaper.digits(56, BlocPaper.cream),
             ),
             Text(name.toUpperCase(), style: small),
@@ -221,7 +224,7 @@ class _AgeHero extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '${person.birthYear}',
+                      '${person.birth.year}',
                       style: text.displayLarge?.copyWith(
                         fontSize: 56,
                         fontWeight: FontWeight.w700,
@@ -258,7 +261,7 @@ class _AgeHero extends StatelessWidget {
                 ),
                 child: FittedBox(
                   child: Text(
-                    '${person.birthYear}',
+                    '${person.birth.year}',
                     style: text.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: style.text,
@@ -270,7 +273,7 @@ class _AgeHero extends StatelessWidget {
               const MoonDisc(lunar: LunarDate(16, 1, 2026), size: 72),
             facts([
               if (!style.isGlass)
-                Text(l10n.bornIn('${person.birthYear}'), style: muted),
+                Text(l10n.bornOn(birthText(person.birth)), style: muted),
               title,
               menh,
               detail,

@@ -8,7 +8,7 @@ import 'package:lichta/lunar/good_days.dart';
 import 'package:lichta/lunar/lunar_calendar.dart';
 
 void main() {
-  const man = Person(birthYear: 1990, male: true);
+  final man = Person(birth: DateTime.utc(1990, 5, 12), male: true);
 
   test('Nam 1990: Canh Ngọ, mệnh Thổ, cung Khảm', () {
     expect(man.canChi, (Can.canh, Chi.ngo));
@@ -24,18 +24,12 @@ void main() {
   });
 
   test('Sinh trước Tết thì mang tuổi năm trước', () {
-    const early = Person(birthYear: 1990, male: true, beforeTet: true);
+    // Tết Canh Ngọ là 27/1/1990.
+    final early = Person(birth: DateTime.utc(1990, 1, 26), male: true);
     expect(early.canChi, (Can.ky, Chi.ti));
     expect(early.ageIn(2026), 38);
-  });
-
-  test('Ghi ra chữ rồi đọc lại; chữ lạ thì bỏ', () {
-    const other = Person(birthYear: 1993, male: false, beforeTet: true);
-    expect(Person.decode(man.encode()), man);
-    expect(Person.decode(other.encode()), other);
-    for (final text in [null, '', '1990', '90 m 0', '1990 x 0']) {
-      expect(Person.decode(text), isNull);
-    }
+    final onTet = Person(birth: DateTime.utc(1990, 1, 27), male: true);
+    expect(onTet.canChi, (Can.canh, Chi.ngo));
   });
 
   test('Mệnh khớp chữ cuối của nạp âm, mỗi hành sáu tên', () {

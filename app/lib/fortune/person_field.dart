@@ -6,7 +6,6 @@ import '../l10n/app_localizations.dart';
 import '../look/look.dart';
 import '../look/look_widgets.dart';
 import '../lunar/age.dart';
-import '../lunar/can_chi.dart';
 import '../lunar/lunar_calendar.dart';
 
 /// Ô bấm để chọn hoặc nhập, cao bằng nhau trên mọi thẻ con.
@@ -32,20 +31,21 @@ class FieldBox extends StatelessWidget {
   );
 }
 
-/// Năm sinh và nam nữ của một người. Chưa chọn thì chỉ có nút chọn năm sinh.
+/// Ngày sinh viết gọn, như 12/5/1990.
+String birthText(DateTime birth) => '${birth.day}/${birth.month}/${birth.year}';
+
+/// Ngày sinh và nam nữ của một người. Chưa nhập thì chỉ có nút nhập ngày sinh.
 class PersonField extends StatelessWidget {
   const PersonField({
     super.key,
     required this.person,
     required this.onChanged,
-    required this.lastYear,
+    required this.today,
   });
 
   final Person? person;
   final ValueChanged<Person> onChanged;
-
-  /// Năm sinh muộn nhất nhập được.
-  final int lastYear;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
@@ -65,13 +65,7 @@ class PersonField extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => onChanged(
-              Person(
-                birthYear: person.birthYear,
-                male: male,
-                beforeTet: person.beforeTet,
-              ),
-            ),
+            onTap: () => onChanged(Person(birth: person.birth, male: male)),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
               child: Center(
@@ -105,7 +99,7 @@ class PersonField extends StatelessWidget {
                 final picked = await showPersonDialog(
                   context,
                   person: person,
-                  lastYear: lastYear,
+                  today: today,
                 );
                 if (picked != null) onChanged(picked);
               },
@@ -113,13 +107,13 @@ class PersonField extends StatelessWidget {
                 children: [
                   Expanded(
                     child: person == null
-                        ? Text(l10n.chooseBirthYear, style: text)
+                        ? Text(l10n.chooseBirthDate, style: text)
                         : Text.rich(
                             TextSpan(
-                              text: '${l10n.birthYear} ',
+                              text: '${l10n.birthDate} ',
                               children: [
                                 TextSpan(
-                                  text: '${person.birthYear}',
+                                  text: birthText(person.birth),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -153,93 +147,134 @@ class PersonField extends StatelessWidget {
   }
 }
 
-/// Hỏi năm sinh, nam nữ, và có sinh trước Tết không. Trả về null nếu huỷ.
+/// Hỏi ngày sinh và nam nữ. Trả về null nếu huỷ.
 Future<Person?> showPersonDialog(
   BuildContext context, {
   required Person? person,
-  required int lastYear,
+  required DateTime today,
 }) => showDialog<Person>(
   context: context,
-  builder: (_) => _PersonDialog(person: person, lastYear: lastYear),
+  builder: (_) => _PersonDialog(person: person, today: today),
 );
 
 class _PersonDialog extends StatefulWidget {
-  const _PersonDialog({required this.person, required this.lastYear});
+  const _PersonDialog({required this.person, required this.today});
 
   final Person? person;
-  final int lastYear;
+  final DateTime today;
 
   @override
   State<_PersonDialog> createState() => _PersonDialogState();
 }
 
 class _PersonDialogState extends State<_PersonDialog> {
-  late final _year = TextEditingController(
-    text: widget.person == null ? '' : '${widget.person!.birthYear}',
-  );
+  late final _day = _field(widget.person?.birth.day);
+  late final _month = _field(widget.person?.birth.month);
+  late final _year = _field(widget.person?.birth.year);
   late bool _male = widget.person?.male ?? true;
-  late bool _beforeTet = widget.person?.beforeTet ?? false;
   bool _tried = false;
+
+  static TextEditingController _field(int? value) =>
+      TextEditingController(text: value == null ? '' : '$value');
 
   @override
   void dispose() {
+    _day.dispose();
+    _month.dispose();
     _year.dispose();
     super.dispose();
   }
 
-  int? get _validYear {
+  /// Ngày đã nhập, null khi thiếu, không có thật hoặc ở tương lai.
+  DateTime? get _birth {
+    final day = int.tryParse(_day.text);
+    final month = int.tryParse(_month.text);
     final year = int.tryParse(_year.text);
-    return year == null || year < minSupportedYear || year > widget.lastYear
-        ? null
-        : year;
+    if (day == null || month == null || year == null) return null;
+    if (year < minSupportedYear) return null;
+    final date = DateTime.utc(year, month, day);
+    return date.day == day && date.month == month && !date.isAfter(widget.today)
+        ? date
+        : null;
   }
 
   void _submit() {
-    final year = _validYear;
-    if (year == null) {
+    final birth = _birth;
+    if (birth == null) {
       setState(() => _tried = true);
       return;
     }
-    Navigator.pop(
-      context,
-      Person(birthYear: year, male: _male, beforeTet: _beforeTet),
-    );
+    Navigator.pop(context, Person(birth: birth, male: _male));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
     final buttons = MaterialLocalizations.of(context);
-    final year = _validYear;
-    final tet = year == null ? null : lunarToSolar(LunarDate(1, 1, year));
+    final text = Theme.of(context).textTheme.bodyMedium;
+    final birth = _birth;
+    final last = _year;
+
+    Widget number(
+      String key,
+      TextEditingController controller,
+      String label,
+      int length,
+      int flex,
+    ) => Expanded(
+      flex: flex,
+      child: TextField(
+        key: ValueKey(key),
+        controller: controller,
+        autofocus: controller == _day,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        textInputAction: controller == last
+            ? TextInputAction.done
+            : TextInputAction.next,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(length),
+        ],
+        decoration: InputDecoration(labelText: label),
+        onChanged: (value) {
+          setState(() {});
+          // Gõ đủ số thì tự sang ô sau.
+          if (controller != last && value.length == length) {
+            FocusScope.of(context).nextFocus();
+          }
+        },
+        onSubmitted: controller == last ? (_) => _submit() : null,
+      ),
+    );
+
     return AlertDialog(
-      title: Text(l10n.birthYear),
+      title: Text(l10n.birthDate),
       scrollable: true,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _year,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(4),
+          Row(
+            spacing: 10,
+            children: [
+              number('birthDay', _day, l10n.dayField, 2, 3),
+              number('birthMonth', _month, l10n.monthField, 2, 3),
+              number('birthYear', _year, l10n.yearField, 4, 4),
             ],
-            decoration: InputDecoration(
-              helperText: l10n.birthYearHint,
-              errorText: _tried && year == null
-                  ? l10n.birthYearInvalid(
-                      '$minSupportedYear',
-                      '${widget.lastYear}',
-                    )
-                  : null,
-              errorMaxLines: 3,
-              helperMaxLines: 3,
-            ),
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) => _submit(),
           ),
+          const SizedBox(height: 8),
+          if (birth != null)
+            Text(
+              l10n.birthDateLunar(l10n.lunarText(solarToLunar(birth))),
+              style: text,
+            )
+          else if (_tried)
+            Text(
+              l10n.birthDateInvalid,
+              style: text?.copyWith(color: Theme.of(context).colorScheme.error),
+            )
+          else
+            Text(l10n.birthDateHint, style: text),
           const SizedBox(height: 16),
           SegmentedButton<bool>(
             showSelectedIcon: false,
@@ -249,24 +284,6 @@ class _PersonDialogState extends State<_PersonDialog> {
             ],
             selected: {_male},
             onSelectionChanged: (value) => setState(() => _male = value.single),
-          ),
-          const SizedBox(height: 8),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l10n.beforeTet),
-            subtitle: tet == null
-                ? null
-                : Text(
-                    l10n.beforeTetHint(
-                      '$year',
-                      tet.day,
-                      tet.month,
-                      l10n.canChiText(canChiOfYear(year! - 1)),
-                    ),
-                  ),
-            value: _beforeTet,
-            onChanged: (value) => setState(() => _beforeTet = value!),
           ),
         ],
       ),

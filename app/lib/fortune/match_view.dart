@@ -5,7 +5,6 @@ import '../l10n/app_localizations.dart';
 import '../look/look.dart';
 import '../look/look_widgets.dart';
 import '../lunar/age.dart';
-import '../settings/app_settings.dart';
 import 'fortune_parts.dart';
 import 'person_field.dart';
 
@@ -13,16 +12,25 @@ enum _Rate { good, neutral, bad }
 
 /// So tuổi hai người theo từng cách xem, không cộng thành điểm.
 class MatchView extends StatelessWidget {
-  const MatchView({super.key, required this.lunarYear});
+  const MatchView({
+    super.key,
+    required this.person,
+    required this.partner,
+    required this.onPersonChanged,
+    required this.onPartnerChanged,
+    required this.today,
+  });
 
-  final int lunarYear;
+  final Person? person;
+  final Person? partner;
+  final ValueChanged<Person> onPersonChanged;
+  final ValueChanged<Person> onPartnerChanged;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
-    final settings = SettingsScope.of(context);
-    final a = settings.person;
-    final b = settings.partner;
+    final (a, b) = (person, partner);
     final style = LookStyle.of(context);
     final text = Theme.of(context).textTheme;
     final body = text.bodyMedium!.copyWith(
@@ -32,16 +40,8 @@ class MatchView extends StatelessWidget {
     );
     return FortuneList(
       children: [
-        PersonField(
-          person: a,
-          lastYear: lunarYear,
-          onChanged: (value) => settings.person = value,
-        ),
-        PersonField(
-          person: b,
-          lastYear: lunarYear,
-          onChanged: (value) => settings.partner = value,
-        ),
+        PersonField(person: a, today: today, onChanged: onPersonChanged),
+        PersonField(person: b, today: today, onChanged: onPartnerChanged),
         if (a == null || b == null)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -185,7 +185,7 @@ class _Pair extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '${p.male ? l10n.male : l10n.female} ${p.birthYear}',
+            '${p.male ? l10n.male : l10n.female} ${p.birth.year}',
             textAlign: TextAlign.center,
             style: body.copyWith(color: bloc ? BlocPaper.faint : style.muted),
           ),

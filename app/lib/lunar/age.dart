@@ -5,23 +5,18 @@ library;
 
 import 'almanac.dart';
 import 'can_chi.dart';
+import 'lunar_calendar.dart';
 
-/// Người cần xem. Chỉ cần năm sinh, không hỏi ngày tháng.
+/// Người cần xem, có đủ ngày sinh vì sinh trước Tết thì mang tuổi năm trước.
 class Person {
-  const Person({
-    required this.birthYear,
-    required this.male,
-    this.beforeTet = false,
-  });
+  Person({required this.birth, required this.male});
 
-  /// Năm sinh dương lịch.
-  final int birthYear;
+  /// Ngày sinh dương lịch, giờ UTC như mọi ngày trong app.
+  final DateTime birth;
   final bool male;
 
-  /// Sinh đầu năm dương lúc chưa qua Tết, nên vẫn mang tuổi của năm trước.
-  final bool beforeTet;
-
-  int get lunarYear => beforeTet ? birthYear - 1 : birthYear;
+  late final LunarDate lunarBirth = solarToLunar(birth);
+  int get lunarYear => lunarBirth.year;
 
   CanChi get canChi => canChiOfYear(lunarYear);
   Chi get chi => canChi.$2;
@@ -31,25 +26,6 @@ class Person {
 
   /// Tuổi ta: vừa sinh đã một tuổi, qua Tết thêm một tuổi.
   int ageIn(int lunarYear) => lunarYear - this.lunarYear + 1;
-
-  String encode() => '$birthYear ${male ? 'm' : 'f'} ${beforeTet ? 1 : 0}';
-
-  static Person? decode(String? text) {
-    final match = RegExp(r'^(\d{4}) ([mf]) ([01])$').firstMatch(text ?? '');
-    if (match == null) return null;
-    return Person(
-      birthYear: int.parse(match[1]!),
-      male: match[2] == 'm',
-      beforeTet: match[3] == '1',
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is Person && other.encode() == encode();
-
-  @override
-  int get hashCode => encode().hashCode;
 }
 
 /// Ngũ hành, hành trước sinh ra hành sau.

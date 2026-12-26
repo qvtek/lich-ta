@@ -11,7 +11,6 @@ import '../lunar/can_chi.dart';
 import '../lunar/good_days.dart';
 import '../lunar/lunar_calendar.dart';
 import '../planner/event_form.dart';
-import '../settings/app_settings.dart';
 import 'fortune_parts.dart';
 import 'person_field.dart';
 
@@ -24,11 +23,15 @@ class GoodDaysView extends StatefulWidget {
     required this.repository,
     required this.now,
     required this.today,
+    required this.person,
+    required this.onPersonChanged,
   });
 
   final PlannerRepository repository;
   final DateTime Function() now;
   final DateTime today;
+  final Person? person;
+  final ValueChanged<Person> onPersonChanged;
 
   @override
   State<GoodDaysView> createState() => _GoodDaysViewState();
@@ -41,7 +44,7 @@ class _GoodDaysViewState extends State<GoodDaysView>
   /// Số tháng tính từ tháng này.
   int _offset = 0;
 
-  /// Không xét tuổi, dù đã chọn năm sinh ở thẻ Xem tuổi.
+  /// Không xét tuổi, dù đã nhập ngày sinh ở thẻ Xem tuổi.
   bool _anyone = false;
 
   @override
@@ -49,14 +52,13 @@ class _GoodDaysViewState extends State<GoodDaysView>
 
   Future<void> _pickPerson(_Who who, Person? person) async {
     if (who == _Who.choose) {
-      final settings = SettingsScope.read(context);
       final picked = await showPersonDialog(
         context,
         person: person,
-        lastYear: solarToLunar(widget.today).year,
+        today: widget.today,
       );
       if (picked == null || !mounted) return;
-      settings.person = picked;
+      widget.onPersonChanged(picked);
     }
     setState(() => _anyone = who == _Who.anyone);
   }
@@ -78,7 +80,7 @@ class _GoodDaysViewState extends State<GoodDaysView>
     final style = LookStyle.of(context);
     final body = Theme.of(context).textTheme.bodyMedium!
         .copyWith(color: style.text, letterSpacing: 0, height: 1.4);
-    final saved = SettingsScope.of(context).person;
+    final saved = widget.person;
     final person = _anyone ? null : saved;
     final first = DateTime.utc(widget.today.year, widget.today.month + _offset);
     final days = goodDays(
@@ -152,7 +154,7 @@ class _GoodDaysViewState extends State<GoodDaysView>
               Expanded(
                 flex: 4,
                 child: PopupMenuButton<_Who>(
-                  tooltip: l10n.chooseBirthYear,
+                  tooltip: l10n.chooseBirthDate,
                   onSelected: (who) => _pickPerson(who, saved),
                   itemBuilder: (_) => [
                     PopupMenuItem(value: _Who.anyone, child: Text(l10n.anyone)),
@@ -163,7 +165,7 @@ class _GoodDaysViewState extends State<GoodDaysView>
                       ),
                     PopupMenuItem(
                       value: _Who.choose,
-                      child: Text(l10n.chooseBirthYear),
+                      child: Text(l10n.chooseBirthDate),
                     ),
                   ],
                   child: FieldBox(

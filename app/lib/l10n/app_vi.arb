@@ -780,50 +780,33 @@
   "fortuneMatch": "Hợp tuổi",
   "fortuneDays": "Tìm ngày tốt",
   "fortuneNote": "Theo quan niệm dân gian, mỗi sách ghi một khác, chỉ để tham khảo.",
-  "birthYear": "Năm sinh",
-  "birthYearHint": "Năm dương lịch, ví dụ 1990",
-  "birthYearInvalid": "Nhập năm từ {from} đến {to}",
-  "@birthYearInvalid": {
+  "birthDate": "Ngày sinh",
+  "birthDateHint": "Ngày sinh dương lịch",
+  "birthDateInvalid": "Ngày sinh chưa đúng, xem lại ngày, tháng, năm",
+  "birthDateLunar": "Âm lịch: {text}",
+  "@birthDateLunar": {
     "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
+      "text": {
         "type": "String"
       }
     }
   },
-  "chooseBirthYear": "Chọn năm sinh",
-  "beforeTet": "Sinh trước Tết năm đó",
-  "beforeTetHint": "Tết {year} là ngày {day}/{month}. Sinh trước ngày này thì tính tuổi {name}.",
-  "@beforeTetHint": {
-    "placeholders": {
-      "year": {
-        "type": "String"
-      },
-      "day": {
-        "type": "int"
-      },
-      "month": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "chooseBirthDate": "Nhập ngày sinh",
+  "dayField": "Ngày",
+  "monthField": "Tháng",
+  "yearField": "Năm",
   "male": "Nam",
   "female": "Nữ",
-  "bornIn": "Sinh năm {year}",
-  "@bornIn": {
+  "bornOn": "Sinh ngày {date}",
+  "@bornOn": {
     "placeholders": {
-      "year": {
+      "date": {
         "type": "String"
       }
     }
   },
-  "fortuneEmpty": "Chọn năm sinh để xem mệnh, tuổi hợp, hướng nhà và vận hạn trong năm.",
-  "matchEmpty": "Chọn năm sinh của hai người để so tuổi.",
+  "fortuneEmpty": "Nhập ngày sinh để xem mệnh, tuổi hợp, hướng nhà và vận hạn trong năm.",
+  "matchEmpty": "Nhập ngày sinh của hai người để so tuổi.",
   "chiAge": "Tuổi {chi}",
   "@chiAge": {
     "placeholders": {
