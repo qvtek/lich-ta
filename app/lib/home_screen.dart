@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'calendar/calendar_screen.dart';
 import 'data/planner_repository.dart';
+import 'fortune/fortune_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'look/look.dart';
 import 'look/look_widgets.dart';
@@ -9,7 +10,7 @@ import 'planner/tasks_screen.dart';
 import 'reminders/reminder_scope.dart';
 import 'transfer/file_gateway.dart';
 
-/// Khung chính với hai thẻ: lịch và công việc.
+/// Khung chính với ba thẻ: lịch, công việc và xem ngày.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -79,6 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     files: widget.files,
                   ),
                   TasksScreen(repository: widget.repository, now: widget.now),
+                  FortuneScreen(
+                    repository: widget.repository,
+                    now: widget.now,
+                    files: widget.files,
+                  ),
                 ],
               ),
             );
@@ -100,6 +106,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: const Icon(Icons.check_circle_outline),
                     selectedIcon: const Icon(Icons.check_circle),
                     label: l10n.tabTasks,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.star_outline),
+                    selectedIcon: const Icon(Icons.star),
+                    label: l10n.tabFortune,
                   ),
                 ],
               ),
@@ -180,6 +191,7 @@ class _GlassDock extends StatelessWidget {
                   children: [
                     item(0, Icons.calendar_month, l10n.tabCalendar),
                     item(1, Icons.check_circle_outline, l10n.tabTasks),
+                    item(2, Icons.star_outline, l10n.tabFortune),
                   ],
                 ),
               ),

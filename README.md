@@ -9,6 +9,7 @@ Bản mới nhất nằm ở trang [Releases](https://github.com/qvtek/lich-ta/r
 - Xem tháng, tuần, ngày, danh sách; ngày nào cũng có ngày âm, can chi, ngày lễ Việt Nam.
 - Sự kiện và công việc, lặp theo ngày dương hoặc ngày âm (giỗ, rằm, mùng 1).
 - Lịch vạn niên: tiết khí, trực, giờ hoàng đạo.
+- Xem tuổi, so tuổi hai người, tìm ngày tốt rồi thêm thẳng vào lịch.
 - Widget màn hình chính: hôm nay và lịch tháng.
 - Nhắc giờ, không cần mạng.
 - Bốn giao diện: Lịch bloc, Gọn rõ, Đêm trăng, Kính lỏng; có sáng và tối.
