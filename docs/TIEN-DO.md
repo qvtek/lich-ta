@@ -39,7 +39,7 @@
 - [x] Máy chủ tính ngày âm và ngày lặp khớp với app (bảng đáp án chung `shared/occurrence-test-vectors.json`)
 - [x] Trang cho phép Claude (chủ dự án đã duyệt mẫu), mỗi người một chìa riêng
 - [x] 12 lệnh cho Claude, đã chạy thử bằng thư viện MCP chính thức
-- [ ] Cập nhật máy chủ thật rồi nối với Claude thật
+- [x] Cập nhật máy chủ thật, nối với Claude thật, Claude thêm lịch được (26/12/2026)
 
 ## Giai đoạn 4: Widget, Windows, chia sẻ, Telegram
 
