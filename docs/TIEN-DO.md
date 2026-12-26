@@ -48,7 +48,7 @@
 - [x] Widget vẽ lại theo mẫu mới, mỗi giao diện một dáng riêng (chủ dự án duyệt 26/12/2026)
 - [x] Thanh kéo "Độ trong suốt của widget" trong Cài đặt, 0 là theo giao diện (chủ dự án yêu cầu 26/12/2026)
 - [x] Thử widget mới trên điện thoại, đúng mẫu
-- [ ] Thử thanh kéo độ trong suốt trên điện thoại bằng bản nháp 1.2.0
+- [x] Thử thanh kéo độ trong suốt trên điện thoại, chủ dự án ưng (26/12/2026)
 - [ ] Bản Windows
 - [ ] Chia sẻ lịch
 - [ ] Nhắc qua Telegram
