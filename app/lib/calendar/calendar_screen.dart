@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/days.dart';
+import '../app_menu.dart';
 import '../data/planner_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../look/look.dart';
@@ -12,10 +13,7 @@ import '../planner/day_agenda.dart';
 import '../planner/event_form.dart';
 import '../planner/planner_items.dart';
 import '../planner/task_form.dart';
-import '../reminders/reminder_screen.dart';
 import '../settings/app_settings.dart';
-import '../settings/settings_screen.dart';
-import '../transfer/backup_screen.dart';
 import '../transfer/file_gateway.dart';
 import 'agenda_list.dart';
 import 'date_pager.dart';
@@ -496,66 +494,16 @@ class _CalendarScreenState extends State<CalendarScreen>
               ),
             ),
           ),
-          PopupMenuButton<Widget>(
-            tooltip: l10n.menu,
-            onSelected: (screen) => Navigator.push(
-              context,
-              MaterialPageRoute<void>(builder: (_) => screen),
-            ),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: const ReminderScreen(),
-                child: Text(l10n.reminders),
-              ),
-              PopupMenuItem(
-                value: BackupScreen(
-                  repository: widget.repository,
-                  now: widget.now,
-                  files: widget.files,
-                ),
-                child: Text(l10n.backup),
-              ),
-              PopupMenuItem(
-                value: const SettingsScreen(),
-                child: Text(l10n.settings),
-              ),
-            ],
+          AppMenu(
+            repository: widget.repository,
+            now: widget.now,
+            files: widget.files,
           ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(50),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.3,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
-              child: LookPanel(
-                radius: LookStyle.of(context).isGlass ? 24 : 13,
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: TabBar(
-                    controller: _tabs,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    onTap: (i) => _show(CalendarView.values[i]),
-                    tabs: [
-                      for (final name in [
-                        l10n.viewMonth,
-                        l10n.viewWeek,
-                        l10n.viewDay,
-                        l10n.viewList,
-                      ])
-                        Tab(
-                          height: 34,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(name),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+        bottom: LookTabBar(
+          controller: _tabs,
+          onTap: (i) => _show(CalendarView.values[i]),
+          names: [l10n.viewMonth, l10n.viewWeek, l10n.viewDay, l10n.viewList],
         ),
       ),
       floatingActionButton: FloatingActionButton(

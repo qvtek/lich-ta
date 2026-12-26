@@ -239,14 +239,9 @@ class HomeWidgetService {
       ])
         name: color.toARGB32(),
       'shadow': 0,
-      // Trời đêm của kiểu Đêm trăng, từ trên xuống.
       'sky': [
         if (style.look == Look.moon)
-          for (final color
-              in dark
-                  ? const [0xFF0C1130, 0xFF1B2458, 0xFF3A3473]
-                  : const [0xFFC5CDF0, 0xFFE9ECFA, 0xFFF6E9DC])
-            color,
+          for (final color in nightSky(brightness)) color.toARGB32(),
       ],
       'glows': [
         for (final glow in style.glows)

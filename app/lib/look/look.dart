@@ -105,6 +105,11 @@ LookStyle lookStyle(Look look, Brightness brightness) {
   };
 }
 
+/// Trời đêm của kiểu Đêm trăng, từ trên xuống.
+List<Color> nightSky(Brightness brightness) => brightness == Brightness.dark
+    ? const [Color(0xFF0C1130), Color(0xFF1B2458), Color(0xFF3A3473)]
+    : const [Color(0xFFC5CDF0), Color(0xFFE9ECFA), Color(0xFFF6E9DC)];
+
 const _white = Color(0xFFFFFFFF);
 
 const _blocDark = LookStyle(

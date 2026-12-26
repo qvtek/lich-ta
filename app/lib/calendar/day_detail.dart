@@ -130,19 +130,6 @@ class _BlocSheet extends StatelessWidget {
 
   final DateTime date;
 
-  static const _red = Color(0xFFC1291F);
-  static const _cream = Color(0xFFFFF6E6);
-  static const _ink = Color(0xFF2A1D16);
-
-  static TextStyle _digits(double size, Color color) => TextStyle(
-    fontFamily: 'LichTaSo',
-    fontFeatures: const [FontFeature.liningFigures()],
-    fontSize: size,
-    height: 1.12,
-    letterSpacing: 0,
-    color: color,
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = L10n.of(context);
@@ -154,82 +141,51 @@ class _BlocSheet extends StatelessWidget {
       fontWeight: FontWeight.w500,
       letterSpacing: 0,
       height: 1.4,
-      color: const Color(0xFF735E4D),
-    );
-    Widget half(int flex, Color color, List<Widget> children) => Expanded(
-      flex: flex,
-      child: ColoredBox(
-        color: color,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          // Tờ lịch cao cố định, chữ to quá thì co lại cho vừa.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(mainAxisSize: MainAxisSize.min, children: children),
-          ),
-        ),
-      ),
+      color: BlocPaper.faint,
     );
     return Semantics(
       label: '${l10n.solarText(date)}. ${l10n.lunarText(lunar)}',
       excludeSemantics: true,
-      child: Container(
-        height: 156,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x33000000),
-              blurRadius: 14,
-              offset: Offset(0, 5),
+      child: BlocPaper(
+        red: [
+          Text(
+            l10n.weekdayLong('d${date.weekday}').toUpperCase(),
+            style: small.copyWith(color: BlocPaper.cream),
+          ),
+          Text('${date.day}', style: BlocPaper.digits(84, BlocPaper.cream)),
+          Text(
+            l10n.monthOnly('${date.month}').toUpperCase(),
+            style: small.copyWith(color: BlocPaper.cream),
+          ),
+        ],
+        paper: [
+          Text(
+            l10n.lunarHeading.toUpperCase(),
+            style: small.copyWith(color: BlocPaper.brown),
+          ),
+          Text('${lunar.day}', style: BlocPaper.digits(42, BlocPaper.redColor)),
+          Text(
+            l10n.monthOnly(l10n.lunarMonthText(lunar)),
+            style: small.copyWith(
+              fontSize: 13,
+              letterSpacing: 0,
+              color: BlocPaper.ink,
             ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            half(8, _red, [
-              Text(
-                l10n.weekdayLong('d${date.weekday}').toUpperCase(),
-                style: small.copyWith(color: _cream),
-              ),
-              Text('${date.day}', style: _digits(84, _cream)),
-              Text(
-                l10n.monthOnly('${date.month}').toUpperCase(),
-                style: small.copyWith(color: _cream),
-              ),
-            ]),
-            half(7, _cream, [
-              Text(
-                l10n.lunarHeading.toUpperCase(),
-                style: small.copyWith(color: const Color(0xFF9A4A22)),
-              ),
-              Text('${lunar.day}', style: _digits(42, _red)),
-              Text(
-                l10n.monthOnly(l10n.lunarMonthText(lunar)),
-                style: small.copyWith(
-                  fontSize: 13,
-                  letterSpacing: 0,
-                  color: _ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.dayCanChi(l10n.canChiText(canChiOfDay(date))),
-                style: detail,
-              ),
-              Text(
-                l10n.monthCanChi(l10n.canChiText(canChiOfMonth(lunar))),
-                style: detail,
-              ),
-              Text(
-                l10n.yearCanChi(l10n.canChiText(canChiOfYear(lunar.year))),
-                style: detail,
-              ),
-            ]),
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.dayCanChi(l10n.canChiText(canChiOfDay(date))),
+            style: detail,
+          ),
+          Text(
+            l10n.monthCanChi(l10n.canChiText(canChiOfMonth(lunar))),
+            style: detail,
+          ),
+          Text(
+            l10n.yearCanChi(l10n.canChiText(canChiOfYear(lunar.year))),
+            style: detail,
+          ),
+        ],
       ),
     );
   }

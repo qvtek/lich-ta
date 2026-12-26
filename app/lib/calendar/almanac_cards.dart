@@ -112,7 +112,6 @@ class AlmanacCards extends StatelessWidget {
           ),
         );
 
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -162,14 +161,14 @@ class AlmanacCards extends StatelessWidget {
                   children: [
                     advice(
                       Icons.check_circle,
-                      dark ? const Color(0xFF7FDDA8) : const Color(0xFF17663F),
+                      goodColor(context),
                       l10n.adviceDo,
                       l10n.trucDo(truc.name),
                     ),
                     const SizedBox(width: 16),
                     advice(
                       Icons.warning_rounded,
-                      dark ? const Color(0xFFFF9A8C) : const Color(0xFFA8261B),
+                      badColor(context),
                       l10n.adviceAvoid,
                       l10n.trucAvoid(truc.name),
                     ),

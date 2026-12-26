@@ -152,6 +152,125 @@ class _PanelPainter extends CustomPainter {
       old.style != style || old.corner != corner || old.color != color;
 }
 
+/// Thanh chọn cách xem nằm dưới tên màn hình.
+class LookTabBar extends StatelessWidget implements PreferredSizeWidget {
+  const LookTabBar({
+    super.key,
+    required this.controller,
+    required this.names,
+    this.onTap,
+  });
+
+  final TabController controller;
+  final List<String> names;
+  final ValueChanged<int>? onTap;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(50);
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.3,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+      child: LookPanel(
+        radius: LookStyle.of(context).isGlass ? 24 : 13,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: TabBar(
+            controller: controller,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            onTap: onTap,
+            tabs: [
+              for (final name in names)
+                Tab(
+                  height: 34,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(name)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Tờ lịch bloc: nửa đỏ và nửa kem.
+class BlocPaper extends StatelessWidget {
+  const BlocPaper({
+    super.key,
+    required this.red,
+    required this.paper,
+    this.height = 156,
+  });
+
+  final List<Widget> red;
+  final List<Widget> paper;
+  final double height;
+
+  static const redColor = Color(0xFFC1291F);
+  static const cream = Color(0xFFFFF6E6);
+  static const ink = Color(0xFF2A1D16);
+  static const brown = Color(0xFF9A4A22);
+  static const faint = Color(0xFF735E4D);
+
+  static TextStyle digits(double size, Color color) => TextStyle(
+    fontFamily: 'LichTaSo',
+    fontFeatures: const [FontFeature.liningFigures()],
+    fontSize: size,
+    height: 1.12,
+    letterSpacing: 0,
+    color: color,
+  );
+
+  static Widget _half(int flex, Color color, List<Widget> children) => Expanded(
+    flex: flex,
+    child: ColoredBox(
+      color: color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        // Tờ lịch cao cố định, chữ to quá thì co lại cho vừa.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x33000000),
+          blurRadius: 14,
+          offset: Offset(0, 5),
+        ),
+      ],
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [_half(8, redColor, red), _half(7, cream, paper)],
+    ),
+  );
+}
+
+/// Màu chữ cho điều tốt, đọc được trên mọi giao diện.
+Color goodColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFF7FDDA8)
+    : const Color(0xFF17663F);
+
+/// Màu chữ cho điều nên tránh.
+Color badColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFFFF9A8C)
+    : const Color(0xFFA8261B);
+
 /// Thẻ cho một sự kiện, công việc hoặc ngày lễ.
 class LookCard extends StatelessWidget {
   const LookCard({super.key, required this.child});
