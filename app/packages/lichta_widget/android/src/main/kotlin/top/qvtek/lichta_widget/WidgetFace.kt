@@ -33,6 +33,10 @@ internal class Fonts(context: Context) {
     /** Số kiểu lịch treo tường, chỉ có 0 đến 9. */
     val calendar = load("LichTaSo", Typeface.create(Typeface.SERIF, Typeface.BOLD))
 
+    /** Phông đang dùng của điện thoại, cho tờ lịch bên trái của widget Hôm nay. */
+    val phone: Typeface = Typeface.DEFAULT
+    val phoneBold: Typeface = Typeface.DEFAULT_BOLD
+
     private fun load(name: String, fallback: Typeface) =
         runCatching { Typeface.createFromAsset(assets, "flutter_assets/fonts/$name.ttf") }
             .getOrDefault(fallback)
@@ -642,23 +646,23 @@ internal class WidgetFace(
                 stack(
                     red,
                     listOfNotNull(
-                        Line(weekday.uppercase(), 11.5f, fonts.bold, PAPER, 5f, 0.08f),
-                        Line(number, 66f, fonts.calendar, PAPER, 7f),
-                        Line(month, 11.5f, fonts.bold, PAPER, 0f, 0.08f).takeIf { roomy },
+                        Line(weekday.uppercase(), 11.5f, fonts.phoneBold, PAPER, 5f, 0.08f),
+                        Line(number, 66f, fonts.phoneBold, PAPER, 7f),
+                        Line(month, 11.5f, fonts.phoneBold, PAPER, 0f, 0.08f).takeIf { roomy },
                     ),
                 )
                 stack(
                     paper,
                     if (roomy) {
                         listOfNotNull(
-                            Line(data.lunarHeading.uppercase(), 11f, fonts.bold, PAPER_MARK, 4f),
-                            Line("${info.lunarDay}", 34f, fonts.calendar, PAPER_RED, 5f),
-                            Line(info.lunarMonth, 11.5f, fonts.bold, PAPER_TEXT, 2f),
-                            Line(info.canChi, 10.5f, fonts.regular, PAPER_MUTED, 0f)
+                            Line(data.lunarHeading.uppercase(), 11f, fonts.phoneBold, PAPER_MARK, 4f),
+                            Line("${info.lunarDay}", 34f, fonts.phoneBold, PAPER_RED, 5f),
+                            Line(info.lunarMonth, 11.5f, fonts.phoneBold, PAPER_TEXT, 2f),
+                            Line(info.canChi, 10.5f, fonts.phone, PAPER_MUTED, 0f)
                                 .takeIf { tall || sideBySide },
                         )
                     } else {
-                        listOf(Line(info.lunar, 13f, fonts.bold, PAPER_RED, 0f))
+                        listOf(Line(info.lunar, 13f, fonts.phoneBold, PAPER_RED, 0f))
                     },
                 )
                 if (sideBySide) {
@@ -669,29 +673,29 @@ internal class WidgetFace(
                 stack(
                     sheet,
                     listOfNotNull(
-                        Line(weekday, 15f, fonts.bold, colors["accent"], 6f),
-                        Line(number, 58f, fonts.bold, colors["text"], 8f),
-                        Line(info.month, 13f, fonts.regular, colors["muted"], if (tall) 22f else 3f)
+                        Line(weekday, 15f, fonts.phoneBold, colors["accent"], 6f),
+                        Line(number, 58f, fonts.phoneBold, colors["text"], 8f),
+                        Line(info.month, 13f, fonts.phone, colors["muted"], if (tall) 22f else 3f)
                             .takeIf { roomy },
-                        Line(info.lunar, 14f, fonts.bold, colors["accent"], 2f),
-                        Line(info.canChi, 12f, fonts.regular, colors["muted"], 0f).takeIf { tall },
+                        Line(info.lunar, 14f, fonts.phoneBold, colors["accent"], 2f),
+                        Line(info.canChi, 12f, fonts.phone, colors["muted"], 0f).takeIf { tall },
                     ),
                 )
             MOON ->
                 stack(
                     sheet,
                     listOfNotNull(
-                        Line("", 84f, fonts.bold, 0, 8f, moon = true),
-                        Line(info.lunarTitle, 16f, fonts.bold, colors["accent"], 2f),
-                        Line(info.canChi, 12f, fonts.regular, colors["muted"], if (tall) 12f else 4f)
+                        Line("", 84f, fonts.phoneBold, 0, 8f, moon = true),
+                        Line(info.lunarTitle, 16f, fonts.phoneBold, colors["accent"], 2f),
+                        Line(info.canChi, 12f, fonts.phone, colors["muted"], if (tall) 12f else 4f)
                             .takeIf { roomy },
-                        Line(weekday, 14.5f, fonts.bold, colors["text"], 1f).takeIf { tall },
+                        Line(weekday, 14.5f, fonts.phoneBold, colors["text"], 1f).takeIf { tall },
                         Line(
                             "$number/${today.get(Calendar.MONTH) + 1}".let {
                                 if (tall) "$number ${info.month.lowercase()}" else "$weekday, $it"
                             },
                             12f,
-                            if (tall) fonts.regular else fonts.semiBold,
+                            if (tall) fonts.phone else fonts.phoneBold,
                             colors["text"],
                             0f,
                         ),
@@ -708,12 +712,12 @@ internal class WidgetFace(
                 stack(
                     box,
                     listOfNotNull(
-                        Line(weekday, 14.5f, fonts.bold, colors["text"], 6f),
-                        Line(number, 56f, fonts.bold, colors["text"], 8f),
-                        Line(info.month, 13f, fonts.regular, colors["muted"], if (tall) 14f else 4f)
+                        Line(weekday, 14.5f, fonts.phoneBold, colors["text"], 6f),
+                        Line(number, 56f, fonts.phoneBold, colors["text"], 8f),
+                        Line(info.month, 13f, fonts.phone, colors["muted"], if (tall) 14f else 4f)
                             .takeIf { roomy },
-                        Line(info.lunar, 13f, fonts.bold, lunarMark, if (tall) 11f else 2f, pill = tall),
-                        Line(info.canChi, 11.5f, fonts.regular, colors["muted"], 0f).takeIf { tall },
+                        Line(info.lunar, 13f, fonts.phoneBold, lunarMark, if (tall) 11f else 2f, pill = tall),
+                        Line(info.canChi, 11.5f, fonts.phone, colors["muted"], 0f).takeIf { tall },
                     ),
                 )
             }
