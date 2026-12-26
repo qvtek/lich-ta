@@ -3,7 +3,7 @@ Lịch: lịch âm dương cho người Việt, miễn phí, không quảng cáo
 **Mới trong bản 1.2.0**
 
 - App đổi tên từ "Lịch Ta" thành "Lịch". Cài đè như thường, dữ liệu còn nguyên.
-- Hai widget cho màn hình chính: "Hôm nay" và "Lịch tháng", có ngày âm, mỗi giao diện một dáng riêng. Nhấn giữ màn hình chính, chọn Tiện ích, tìm "Lịch".
+- Hai widget cho màn hình chính: "Hôm nay" và "Lịch tháng", có ngày âm, mỗi giao diện một dáng riêng, hoặc bật nền trong suốt trong Cài đặt. Nhấn giữ màn hình chính, chọn Tiện ích, tìm "Lịch".
 - Lịch vạn niên trong màn hình tháng: nạp âm, tiết khí, thần sát, trực, giờ hoàng đạo, việc nên làm và nên tránh theo quan niệm dân gian.
 
 **Có gì**

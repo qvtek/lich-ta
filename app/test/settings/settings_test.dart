@@ -119,6 +119,8 @@ void main() {
     await tester.tap(find.byTooltip('Thêm mục khác'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Cài đặt');
+    await tester.ensureVisible(find.text('Giới thiệu'));
+    await tester.pumpAndSettle();
     await tapText(tester, 'Giới thiệu');
     expect(find.text('1.2.3 (bản dựng 4)'), findsOneWidget);
     expect(find.textContaining('Hồ Ngọc Đức'), findsOneWidget);

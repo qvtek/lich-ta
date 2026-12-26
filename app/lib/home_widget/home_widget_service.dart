@@ -88,6 +88,7 @@ class HomeWidgetService {
 
   /// Những gì gửi sang phần Android, xem WidgetData.kt.
   Future<Map<String, Object?>> data() async {
+    final clear = _settings.clearWidget;
     final today = dayOf(_now());
     // Lưới tháng này hiện cả vài ngày cuối tháng trước.
     final first = firstGridDay(today, _settings.weekStart);
@@ -102,16 +103,18 @@ class HomeWidgetService {
     ];
     return {
       'version': version,
-      'look': _settings.look.name,
+      // Nền trong suốt dùng chung bố cục với kiểu kính.
+      'look': (clear ? Look.glass : _settings.look).name,
       'weekStart': _settings.weekStart,
       'weekdays': [for (var i = 1; i <= 7; i++) _l10n.weekdayShort('d$i')],
       'today': _l10n.today,
       'free': _l10n.widgetFree,
       'lunarHeading': _l10n.lunarHeading,
       'stale': _l10n.widgetStale,
-      'brightness': _settings.brightness.name,
-      'light': _palette(Brightness.light),
-      'dark': _palette(Brightness.dark),
+      // Nền trong suốt chỉ có một bản, sáng hay tối đều như nhau.
+      'brightness': (clear ? ThemeMode.dark : _settings.brightness).name,
+      'light': clear ? _clearPalette : _palette(Brightness.light),
+      'dark': clear ? _clearPalette : _palette(Brightness.dark),
       'days': {for (final d in days) _iso(d): _day(d, today, items)},
     };
   }
@@ -173,6 +176,28 @@ class HomeWidgetService {
     'title': title,
     'kind': kind,
     'note': note,
+  };
+
+  /// Khói đen trong suốt, chữ trắng, viền mảnh; đặt trên hình nền nào cũng đọc
+  /// được.
+  static const Map<String, Object?> _clearPalette = {
+    'panel': 0x850B0D10,
+    'card': 0x0FFFFFFF,
+    'text': 0xFFFFFFFF,
+    'muted': 0xD9FFFFFF,
+    'accent': 0xFFFFFFFF,
+    'shine': 0x66FFFFFF,
+    'today': 0xE6FFFFFF,
+    'onToday': 0xFF14161A,
+    'sunday': 0xFFFF9D92,
+    'lunarMark': 0xFFFFD97A,
+    'holiday': 0xFFFFC94D,
+    'event': 0xFF7CC0FF,
+    'memorial': 0xFFFF7F74,
+    'task': 0xFFC4C9D1,
+    'moon': 0xFFFFFFFF,
+    'sky': <int>[],
+    'glows': <Object>[],
   };
 
   Map<String, Object?> _palette(Brightness brightness) {

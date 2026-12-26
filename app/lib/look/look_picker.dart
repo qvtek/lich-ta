@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -62,6 +63,18 @@ class LookPicker extends StatelessWidget {
               onSelectionChanged: (modes) => settings.brightness = modes.single,
             ),
           ),
+          // Chỉ Android mới có widget.
+          if (defaultTargetPlatform == TargetPlatform.android)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.clearWidget),
+                subtitle: Text(l10n.clearWidgetHint),
+                value: settings.clearWidget,
+                onChanged: (value) => settings.clearWidget = value,
+              ),
+            ),
         ],
       ),
     );

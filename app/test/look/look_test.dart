@@ -101,6 +101,36 @@ void main() {
     expect((saved.look, saved.brightness), (Look.glass, ThemeMode.dark));
   });
 
+  testWidgets('Bật tắt widget trong suốt trong Cài đặt, màn nhỏ không tràn', (
+    tester,
+  ) async {
+    for (final (size, scale) in [
+      (const Size(390, 844), 1.0),
+      (const Size(320, 568), 2.0),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await pumpApp(tester, now: now, size: size);
+      await tap(tester, find.byTooltip('Thêm mục khác'));
+      await tap(tester, find.text('Cài đặt'));
+      final option = find.text('Widget trong suốt');
+      await tester.scrollUntilVisible(
+        option,
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+      expect((await AppSettings.load()).clearWidget, false);
+      await tap(tester, option);
+      expect((await AppSettings.load()).clearWidget, true);
+      await tap(tester, option);
+      expect((await AppSettings.load()).clearWidget, false);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('Kính lỏng: thanh nổi chuyển thẻ được, nút thêm bấm được', (
     tester,
   ) async {

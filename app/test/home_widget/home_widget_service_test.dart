@@ -137,6 +137,31 @@ void main() {
     expect(saved.length, greaterThan(count));
   });
 
+  test('Widget trong suốt: chung một kiểu cho mọi giao diện', () async {
+    final normal = await service.data();
+    service.start();
+    settings.clearWidget = true;
+    await pumpEventQueue();
+    final clear = saved.last;
+    expect((clear['look'], clear['brightness']), ('glass', 'dark'));
+    final palette = clear['dark']! as Map;
+    expect(palette.keys, (normal['dark']! as Map).keys);
+    // Nền phải trong, chữ phải đặc.
+    expect((palette['panel'] as int) >> 24, inInclusiveRange(1, 200));
+    expect((palette['text'] as int) >> 24, 255);
+    expect(jsonDecode(jsonEncode(clear)), clear);
+    settings.look = Look.moon;
+    await pumpEventQueue();
+    expect(saved.last['dark'], palette);
+    settings.clearWidget = false;
+    await pumpEventQueue();
+    expect(saved.last['look'], 'moon');
+    expect((await AppSettings.load()).clearWidget, false);
+    settings.clearWidget = true;
+    await pumpEventQueue();
+    expect((await AppSettings.load()).clearWidget, true);
+  });
+
   test('Gửi hỏng một lần thì lần sau vẫn chạy', () async {
     var broken = true;
     final fragile = HomeWidgetService(

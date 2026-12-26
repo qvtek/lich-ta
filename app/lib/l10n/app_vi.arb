@@ -544,6 +544,8 @@
   "brightnessSystem": "Theo máy",
   "brightnessLight": "Sáng",
   "brightnessDark": "Tối",
+  "clearWidget": "Widget trong suốt",
+  "clearWidgetHint": "Widget trên màn hình chính có nền khói mờ, nhìn thấy hình nền phía sau",
   "holidayLabel": "Ngày lễ",
   "lunarHeading": "Âm lịch",
   "monthOnly": "Tháng {month}",
