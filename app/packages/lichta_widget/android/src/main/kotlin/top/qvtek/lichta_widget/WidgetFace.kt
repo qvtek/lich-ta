@@ -116,7 +116,7 @@ internal class WidgetFace(
         }
         // Launcher không cho làm mờ hình nền phía sau, nên kính lấy màu loang
         // của app và chỉ hơi trong để chữ vẫn rõ.
-        paint.color = colors["panel"].withAlpha(0.8f)
+        paint.color = colors["panel"]
         canvas.drawRoundRect(whole, corner, corner, paint)
         for (glow in colors.glows) {
             val radius = glow.radius * max(width, height) * 0.62f

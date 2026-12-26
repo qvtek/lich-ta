@@ -182,7 +182,12 @@ class HomeWidgetService {
     final fillsCell = style.look == Look.moon || style.isGlass;
     return {
       for (final (name, color) in [
-        ('panel', style.solidCard),
+        (
+          'panel',
+          style.isGlass
+              ? style.solidCard.withValues(alpha: 0.8)
+              : style.solidCard,
+        ),
         ('card', style.card),
         ('text', style.text),
         ('muted', style.muted),
